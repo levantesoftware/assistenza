@@ -1,0 +1,12 @@
+{
+ "versione": "1.109.18",
+ "canale": "stabile",
+ "data": "2026-11-29",
+ "novita": [
+  "Bug fix"
+ ],
+ "pacchetto": "aggiornamento_1.109.18.zip",
+ "sha256": "a84ecc2f6b6e5150a716d6bbf1630afaaaf4421cb4f172e1da90e5c5418d1b4f",
+ "firma": "XRHhqNkNAk_qiP1tAyYoGiWEtZHU_CEUXXJU2xEeHsSzocoMvCamP91DwS5_elndSrtG1PCPAvuq302VMF3fBw",
+ "dimensione": 1519306
+}
