@@ -1,12 +1,12 @@
 {
- "versione": "1.109.16",
+ "versione": "1.109.18",
  "canale": "stabile",
- "data": "2026-11-28",
+ "data": "2026-11-29",
  "novita": [
   "Bug fix"
  ],
- "pacchetto": "aggiornamento_1.109.16.zip",
- "sha256": "a6c894d0a73628070387632a3d0968c1a603c07822b3344192f953c0de3f9126",
- "firma": "ljJicsKhUdAjPXQjj3PIDX0gl46F_EEoS-S1o5pkOm_UO_zbL_ohy8vqYcZ7mdnIXziW5ShMnNReH-IkoHtcDw",
- "dimensione": 1517037
+ "pacchetto": "aggiornamento_1.109.18.zip",
+ "sha256": "a84ecc2f6b6e5150a716d6bbf1630afaaaf4421cb4f172e1da90e5c5418d1b4f",
+ "firma": "XRHhqNkNAk_qiP1tAyYoGiWEtZHU_CEUXXJU2xEeHsSzocoMvCamP91DwS5_elndSrtG1PCPAvuq302VMF3fBw",
+ "dimensione": 1519306
 }
