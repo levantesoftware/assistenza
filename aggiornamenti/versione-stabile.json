@@ -1,12 +1,12 @@
 {
- "versione": "1.110.12",
+ "versione": "1.111.0",
  "canale": "stabile",
  "data": "2026-11-29",
  "novita": [
-  "Bug fix"
+  "Implementato Notifiche in APP"
  ],
- "pacchetto": "aggiornamento_1.110.12.zip",
- "sha256": "5c68a1f0ef247cbec7950167a01db5548b891cbe3db77d8d1f1542a60a81320a",
- "firma": "HaFSEmrlnMHM0Pj_sM5cCGrvYYrvYn-XFF1sSxKzw8dBZMd4ArxxdUc3vK4-KRKtlvhDkxMC8QdLSDAyaXuKDA",
- "dimensione": 1654524
+ "pacchetto": "aggiornamento_1.111.0.zip",
+ "sha256": "575982d512b428037fd5afdc33a596dee4dfc889a16e30f74937c99521ef1b7d",
+ "firma": "crr1K3ZMkUMGtCXZZpan_Yp7FBzwo8e8fkXYYGlliUUwTZxFr51OVcLw1ZPGPnUMvpafqyplKUpTnzihW9j_BQ",
+ "dimensione": 1656609
 }
