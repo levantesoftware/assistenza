@@ -1074,6 +1074,10 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <div class="campo solo-tec"><label class="spunta"><input type="checkbox" id="i-posizione"> Registra la posizione quando tocco «Adesso» su arrivo e fine</label>
       <p class="aiuto" style="margin:4px 0 0">Il telefono chiede il permesso la prima volta. La posizione si legge solo in quel momento, non in continuo, e resta nel rapportino per l'ufficio.</p></div>
     <div class="campo solo-tec"><label for="i-email-ufficio">Email dell'ufficio (per inviare i documenti)</label><input type="email" id="i-email-ufficio" inputmode="email" autocomplete="off" placeholder="ufficio@tuaazienda.it"></div>
+    <div class="campo solo-tec" id="avv-box" hidden><span class="etichetta">Avvisi dall'ufficio</span>
+      <p class="aiuto" style="margin:2px 0 6px">Quando l'ufficio ti manda l'agenda per mail, il telefono ti avvisa con una notifica. Va attivato una volta sola.</p>
+      <div class="azioni"><button class="btn" id="b-avv-on" type="button">Attiva gli avvisi</button><button class="btn chiaro" id="b-avv-off" type="button" hidden>Disattiva</button></div>
+      <p class="aiuto" id="avv-msg" role="status" style="margin:6px 0 0"></p></div>
     <div class="campo solo-tec"><span class="etichetta">La tua firma per l'RCEE (si fa una volta sola)</span>
       <div class="firma"><canvas id="firma-tec"></canvas><div class="linea"></div></div>
       <div class="strumenti"><span>Firma con il dito</span><button class="btn chiaro piccolo" id="b-cancella-firma-tec" type="button">Cancella firma</button></div></div>
@@ -1307,6 +1311,12 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       </div>
 
       <h2 class="giorno" style="margin-top:18px">Invio ai tecnici</h2>
+      <details id="avv-uff" class="avviso info solo-server" hidden style="margin:0 0 12px">
+      <summary><b>Avvisi sul telefono dei tecnici</b> <span class="chip" id="avv-uff-stato">nessun tecnico</span></summary>
+      <p class="aiuto" style="margin:8px 0">Dopo ogni invio dell'agenda per mail, il telefono del tecnico mostra una notifica. Ogni tecnico li attiva dalle sue Impostazioni («Avvisi dall'ufficio») e ti manda un file di attivazione: appena arriva nella posta in arrivo, compare qui. Il PC deve essere acceso e collegato a internet.</p>
+      <div id="avv-uff-lista"></div>
+      <p class="aiuto" id="avv-uff-msg" role="status" style="margin:6px 0 0"></p>
+      </details>
       <details id="smtp-box" class="avviso info solo-server" hidden style="margin:0 0 12px">
       <summary><b>Invio dei file per mail ai tecnici</b> <span class="chip" id="smtp-stato">non impostato</span></summary>
       <p class="aiuto" style="margin:8px 0">Imposta una volta la posta in uscita: poi i file dei tecnici partono con un clic, già allegati, senza aprire il programma di posta. Con il server di posta la password resta salvata in modo protetto su questo PC; con Outlook non serve nessuna password.</p>
@@ -7179,7 +7189,7 @@ async function inviaRichiesta(){
   m.textContent = 'Preparo la richiesta…';
   let pos = null; if ($('#rq-pos').checked) { pos = await new Promise(ok => leggiPosizione(p => ok(p), () => ok(null))); if (!pos) m.textContent = 'Non sono riuscito a leggere la posizione: invio senza.'; }
   const ora = new Date(), g = isoGiorno(ora), hm = hhmm(ora);
-  const o = {assist: 'richiesta', v: 1, id: 'rq-' + ora.getTime(), data: g, ora: hm, tecnico: chi, testo, file: []}; if (pos) o.pos = pos; if (voceRq) o.voce = voceRq;
+  const o = {assist: 'richiesta', v: 1, id: 'rq-' + ora.getTime(), data: g, ora: hm, tecnico: chi, testo, file: []}; if (impostazioni.avvSub) o.avv = impostazioni.avvSub; if (pos) o.pos = pos; if (voceRq) o.voce = voceRq;
   const base = 'Richiesta_' + slugNome(chi) + '_' + g + '_' + hm.replace(':', '');
   let fl = [new File([JSON.stringify(o)], 'Dati_' + base + '.txt', {type: 'text/plain'})];
   try { if (protezioneAttiva() && scaricaPossibile) fl = await Promise.all(fl.map(cifraFile)); } catch(e) { m.textContent = 'Non sono riuscito a preparare il file (' + ((e && e.message) || e) + ').'; return; }
@@ -8385,7 +8395,7 @@ function pacchettoPer(id, completo){
   apps.forEach(a => (a.rc || []).forEach(r => { if (r._tpl && datiLevante.modelli[r._tpl]) modelli[r._tpl] = datiLevante.modelli[r._tpl]; }));
   const files = {};
   apps.forEach(a => (a.docs || []).forEach(d => { if (datiLevante.files[d.id] && !giaMandati.has(d.id)) files[d.id] = datiLevante.files[d.id]; }));
-  return {formato:'assistenza-v1', tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
+  return {formato:'assistenza-v1', push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
     pratiche: datiLevante.pratiche || [], cantieri: cantieriAttivi() ? (datiLevante.cantieri || []) : [], operaio: (cantieriAttivi() && operaioDi(id)) ? (({k, n, op}) => ({k, n, op: op || 0}))(operaioDi(id)) : null, tipiOre: (cantieriAttivi() && (datiLevante.cantieri || []).length) ? (datiLevante.tipiOre || []) : []};
 }
 let salvataggioDati = {ok: true, kb: 0, senzaModelli: false};
@@ -8427,7 +8437,13 @@ async function inviaMailTecnico(id, auto){
   const testo = `Ciao ${nome},\n\nin allegato ${leggero ? 'l\'aggiornamento della tua agenda' : 'la tua agenda'} (${nApp} ${nApp === 1 ? 'appuntamento' : 'appuntamenti'}).\n\nApri l'app Assistenza, tocca «Carica i dati» e scegli il file allegato: vedrai subito cosa è nuovo.${prot ? '\n\n(Il file è protetto: l\'app lo apre col codice di sicurezza che trovi in Impostazioni.)' : ''}\n\n${nomeAziendaMail()}`;
   try {
     const r = await chiamaJson('posta-invia', {a, oggetto: (leggero ? 'Aggiornamento agenda ' : 'Agenda ') + nome + ' – ' + dataIT(isoGiorno(new Date())), testo, allegati: [{nome: fn, tipo: 'text/plain', b64: btoa(bin)}]});
-    if (r.ok) { salvaInviato(id, pk.appuntamenti, pk.chiamate, pk.cantieri); listinoInviato(nome, pk); }
+    if (r.ok) {
+      salvaInviato(id, pk.appuntamenti, pk.chiamate, pk.cantieri); listinoInviato(nome, pk);
+      if ((impostazioni.avvisi || {})[nome]) {            // avviso sul telefono: non blocca mai l'invio
+        const ra = await avvisaTecnico(nome, leggero ? 'Agenda aggiornata' : 'Nuova agenda', nApp + (nApp === 1 ? ' appuntamento' : ' appuntamenti') + ' · apri la mail dell\'ufficio e carica il file nell\'app.');
+        if (typeof r.messaggio === 'string') r.messaggio += ra.ok ? ' Avviso mandato sul telefono.' : '';
+      }
+    }
     return r;
   } catch(e) { return {ok: false, messaggio: 'Il servizio non risponde.'}; }
 }
@@ -8451,7 +8467,7 @@ const mostraMetodoSmtp = () => { const ol = $('#sm-metodo').value === 'outlook';
 const presetDi = srv => { srv = String(srv || '').trim().toLowerCase(); for (const k in PRESET_SMTP) if (PRESET_SMTP[k][0] === srv) return k; return ''; };
 const PRESET_SMTP = {gmail: ['smtp.gmail.com', 465, 'ssl'], aruba: ['smtps.aruba.it', 465, 'ssl'], arubapec: ['smtps.pec.aruba.it', 465, 'ssl'], outlook: ['smtp.office365.com', 587, 'starttls'], libero: ['smtp.libero.it', 465, 'ssl']};
 function avviaSmtp(){
-  caricaSmtp(); avviaCercaPosta();
+  caricaSmtp(); caricaPushChiave(); avviaCercaPosta();
   $('#sm-metodo').onchange = mostraMetodoSmtp;
   $('#sm-preset').onchange = e => { const p = PRESET_SMTP[e.target.value]; if (p) { $('#sm-server').value = p[0]; $('#sm-porta').value = p[1]; $('#sm-sic').value = p[2]; } };
   $('#sm-server').oninput = e => { $('#sm-preset').value = presetDi(e.target.value); };
@@ -8574,7 +8590,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.109.18 (28/11/2026)';
+const VERSIONE_APP = '1.110.0 (29/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -9721,8 +9737,83 @@ function impPerUfficio(w){
     return {tot: c.tot, imponibile: c.imponibile, iva: c.iva, modo: c.modo, incassato: c.inc, residuo: c.residuo, canone: (w.imp && w.imp.canone) || 'ora',
       righe: c.righe.map(x => ({d: x.d, q: x.q, p: x.p, iva: ivaDi(x.iv)[0], ive: ivaCorta(x.iv), imp: x.imp, k: x.k, on: x.k === 'ctr' ? !!x.on : undefined, c: x.c || '', um: x.um || '', pk: x.k === 'man' ? ((w.imp.righe[x.n] || {}).k || '') : ''})), incluse: c.incluse}; } catch(e) { return undefined; }
 }
+/* ---- AVVISI (Web Push): il telefono del tecnico riceve una notifica quando l'ufficio manda l'agenda ---- */
+const avvChiave = () => (datiReali && datiReali.push && datiReali.push.k) || '';
+const avvSupporto = () => !!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
+function avvBytes(b){ b = String(b).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; const t = atob(b), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+const avvIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent || '');
+const avvInstallata = () => !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+async function avvStato(){
+  const box = $('#avv-box'); if (!box || inUfficio) return;
+  const m = $('#avv-msg'), on = $('#b-avv-on'), off = $('#b-avv-off');
+  if (!avvSupporto()) { box.hidden = false; on.hidden = true; off.hidden = true; m.textContent = avvIos() && !avvInstallata() ? 'Su iPhone gli avvisi funzionano solo con l\'app aggiunta alla schermata Home (iOS 16.4 o più recente).' : 'Questo telefono non supporta gli avvisi: l\'agenda arriva comunque per mail.'; return; }
+  box.hidden = false;
+  let sub = null; try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) sub = await reg.pushManager.getSubscription(); } catch(e) {}
+  const attivi = !!(sub && impostazioni.avvSub && Notification.permission === 'granted');
+  on.hidden = attivi; off.hidden = !attivi;
+  m.textContent = attivi ? '✔ Avvisi attivi su questo telefono.' : (Notification.permission === 'denied' ? 'Le notifiche sono bloccate per questa app: riattivale dalle impostazioni del telefono.' : (avvChiave() ? '' : 'Prima carica un file aggiornato dall\'ufficio.'));
+}
+async function avvInvia(){
+  const o = {assist: 'avvisi', v: 1, tecnico: impostazioni.tecnico, sub: impostazioni.avvSub};
+  let dati = new TextEncoder().encode(JSON.stringify(o));
+  if (protezioneAttiva()) dati = await CIFRA.cifra(dati, codiceSic());
+  const f = new File([dati], 'Avvisi_' + slugNome(impostazioni.tecnico) + '.txt', {type: 'text/plain'});
+  if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f], title: 'Attivazione avvisi', text: 'Attivazione avvisi di ' + impostazioni.tecnico}); return 'condiviso'; } catch(e) { if (e && e.name === 'AbortError') return 'annullato'; } }
+  scaricaBlob(f, f.name); return 'scaricato';
+}
+async function avvAttiva(){
+  const m = $('#avv-msg');
+  if (!impostazioni.tecnico) { m.textContent = 'Scrivi prima il tuo nome nel campo «Nome del tecnico».'; return; }
+  const k = avvChiave(); if (!k) { m.textContent = 'Prima carica un file aggiornato dall\'ufficio: serve per collegare gli avvisi.'; return; }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(); if (!reg) { m.textContent = 'L\'app non è ancora pronta: riaprila e riprova.'; return; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { m.textContent = 'Senza il permesso le notifiche non possono arrivare. Puoi riprovare dalle impostazioni del telefono.'; return; }
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && impostazioni.avvK !== k) { try { await sub.unsubscribe(); } catch(e) {} sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: avvBytes(k)});
+    impostazioni.avvSub = sub.toJSON(); impostazioni.avvK = k; salvaImpostazioni();
+    const r = await avvInvia();
+    m.textContent = r === 'annullato' ? 'Avvisi attivati su questo telefono, ma l\'ufficio non lo sa ancora: tocca di nuovo «Attiva gli avvisi» e invia il file.' : '✔ Avvisi attivati. ' + (r === 'scaricato' ? 'Manda all\'ufficio il file Avvisi_… appena scaricato.' : 'Ho mandato il file all\'ufficio: appena lo carica, gli avvisi partono.');
+    avvStato().then(() => {}); 
+  } catch(e) { m.textContent = 'Non sono riuscito ad attivare gli avvisi' + (e && e.message ? ' (' + e.message + ')' : '') + '. L\'agenda arriva comunque per mail.'; }
+}
+async function avvDisattiva(){
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e) {}
+  delete impostazioni.avvSub; delete impostazioni.avvK; salvaImpostazioni(); avvStato();
+}
+/* ufficio: gli avvisi dei tecnici */
+let pushChiaveUff = '';
+async function caricaPushChiave(){
+  try { const r = await (await fetch('push-chiave', {cache: 'no-store'})).json(); if (r && r.ok) pushChiaveUff = r.chiave; } catch(e) {}
+  try { disegnaAvvisiUff(); } catch(e) {}
+}
+function avvisiRegistra(nome, sub){
+  if (!nome || !sub || !sub.endpoint || !sub.keys) return false;
+  const m = impostazioni.avvisi = impostazioni.avvisi || {}, v = m[nome];
+  if (v && v.endpoint === sub.endpoint && v.keys && v.keys.auth === sub.keys.auth) return false;
+  m[nome] = {endpoint: sub.endpoint, keys: {p256dh: sub.keys.p256dh, auth: sub.keys.auth}, dal: isoGiorno(new Date())};
+  salvaImpostazioni(); try { disegnaAvvisiUff(); } catch(e) {} return true;
+}
+async function avvisaTecnico(nome, titolo, testo){
+  const sub = (impostazioni.avvisi || {})[nome]; if (!sub) return {ok: false, nessuno: true};
+  try {
+    const r = await chiamaJson('push-invia', {sub, titolo, testo, apri: ''});
+    if (r && r.scaduta) { delete impostazioni.avvisi[nome]; salvaImpostazioni(); try { disegnaAvvisiUff(); } catch(e) {} }
+    return r || {ok: false};
+  } catch(e) { return {ok: false, messaggio: 'Il servizio non risponde.'}; }
+}
+function disegnaAvvisiUff(){
+  const box = $('#avv-uff'); if (!box) return;
+  box.hidden = !pushChiaveUff; if (!pushChiaveUff) return;
+  const L = Object.keys(impostazioni.avvisi || {}).sort();
+  $('#avv-uff-stato').textContent = L.length ? L.length + (L.length === 1 ? ' tecnico' : ' tecnici') : 'nessun tecnico';
+  $('#avv-uff-lista').innerHTML = L.length ? L.map(n => '<div class="azioni" style="align-items:center;margin:4px 0"><span style="flex:1">' + esc(n) + ' <span class="aiuto">· dal ' + esc(dataIT((impostazioni.avvisi[n].dal) || isoGiorno(new Date()))) + '</span></span><button class="btn chiaro piccolo" type="button" data-avv-prova="' + esc(n) + '">Avviso di prova</button><button class="btn chiaro piccolo" type="button" data-avv-tolgi="' + esc(n) + '">Togli</button></div>').join('') : '<p class="aiuto">Nessun tecnico ha ancora attivato gli avvisi.</p>';
+  box.querySelectorAll('[data-avv-prova]').forEach(b => b.onclick = async () => { const n = b.dataset.avvProva, m = $('#avv-uff-msg'); m.textContent = 'Invio…'; const r = await avvisaTecnico(n, 'Assistenza', 'Avviso di prova dall\'ufficio.'); m.textContent = n + ': ' + (r.ok ? 'avviso inviato.' : (r.messaggio || 'non inviato.')); });
+  box.querySelectorAll('[data-avv-tolgi]').forEach(b => b.onclick = () => { delete impostazioni.avvisi[b.dataset.avvTolgi]; salvaImpostazioni(); disegnaAvvisiUff(); });
+}
 function datiIntervento(w, pdf, cliFile){
-  return {assist: 'intervento', v: 1, id: w.id, data: w.data, cliente: w.cliente, indirizzo: w.indirizzo || '', tecnico: w.tecnico || '', esito: w.esito,
+  return {assist: 'intervento', v: 1, avv: impostazioni.avvSub || undefined, id: w.id, data: w.data, cliente: w.cliente, indirizzo: w.indirizzo || '', tecnico: w.tecnico || '', esito: w.esito,
     li: (w.levante && w.levante.li) || '', tipoInt: w.tipo || '', pratica: w.pratica ? {id: w.pratica.id, c: w.pratica.c || '', n: w.pratica.n || ''} : undefined,
     squadra: (w.squadra && (w.squadra.nome || (w.squadra.membri || []).some(m => m.p !== false))) ? {nome: w.squadra.nome || '', capoOp: w.squadra.capoOp != null ? w.squadra.capoOp : null, membri: (w.squadra.membri || []).filter(m => m.p !== false).map(m => ({n: m.n, dal: m.dal || '', al: m.al || '', ore: m.ore || '', op: m.op != null ? m.op : null}))} : undefined,
     orari: orariDaMostrare(w).map(o => { const x = {data: o.data || w.data, dal: o.dal || '', al: o.al || ''}; if (pausaMin(o)) { x.pausa = String(pausaMin(o)); if (o.pdal && o.pal) { x.pdal = o.pdal; x.pal = o.pal; } } return x; }), ore: w.oreMan || '',
@@ -10162,7 +10253,7 @@ function scaricaIncassi(){
 }
 const ESITI_BREVI = {concluso: 'Concluso', da_completare: 'Da completare', non_eseguito: 'Non eseguito'};
 async function leggiPosta(files){
-  let nuovi = 0, nuoviRq = 0, agg = 0, pdf = 0, altri = 0, nZip = 0, protetti = 0, motivoProt = '', nPass = 0;
+  let nuovi = 0, nuoviRq = 0, agg = 0, pdf = 0, altri = 0, nZip = 0, protetti = 0, motivoProt = '', nPass = 0, nAvv = 0;
   if (files.length) {            // i file protetti si aprono col codice di sicurezza; quelli che non si riescono ad aprire restano nella cartella «arrivo»
     const aperti = [];
     for (const f of files) { try { aperti.push(await decifraSeCifrato(f)); } catch(e) { protetti++; motivoProt = e.codice === 'manca' ? 'manca il codice di sicurezza (Impostazioni)' : (e.codice === 'errato' ? 'il codice di sicurezza non corrisponde' : 'file protetto danneggiato'); } }
@@ -10182,9 +10273,11 @@ async function leggiPosta(files){
     if (/\.pdf$/i.test(f.name)) { pdfPosta[f.name.normalize('NFC')] = f; salvaAllegato(f); pdfLetti.push(f); pdf++; continue; }
     try {
       const o = JSON.parse(await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = ko; fr.readAsText(f); }));
+      if (o && o.assist === 'avvisi') { if (avvisiRegistra(o.tecnico, o.sub)) nAvv++; continue; }
       if (o && o.assist === 'passaggio') { passaggioRegistra(o, f); nPass++; continue; }
       if (!o || (o.assist !== 'intervento' && o.assist !== 'cantiere' && o.assist !== 'richiesta')) { altri++; continue; }
       if (o.assist === 'richiesta') { o.rich = true; o.cliente = 'Richiesta chiamate · ' + (o.tecnico || 'tecnico'); o.indirizzo = ''; o.esito = ''; o.file = []; vocRicevi(o); lette.push({o, origine: f.origine || '', arrivo: f.arrivo || ''}); continue; }
+      if (o.avv) { try { avvisiRegistra(o.tecnico, o.avv); } catch(e) {} }
       if (o.ric) { try { ricRegistra(o.ric); } catch(e) {} }
       if (o.assist === 'cantiere') {               // la registrazione di un operaio su un cantiere: sta nella posta, accanto agli interventi
         const cn = o.cantiere || {}; o.cant = true; o.cliente = ((cn.cod ? cn.cod + ' · ' : '') + (cn.descr || cn.nome || 'Cantiere') + (cn.descr && cn.nome ? ' (' + cn.nome + ')' : '')).trim(); o.indirizzo = [cn.cli, cn.ind].filter(Boolean).join(' · ');
@@ -10213,6 +10306,7 @@ async function leggiPosta(files){
   }
   salvaPosta();
   $('#posta-msg').textContent = (nuoviRq ? nuoviRq + (nuoviRq === 1 ? ' richiesta di chiamate' : ' richieste di chiamate') + ' (nella sezione Richieste dei tecnici), ' : '') + nuovi + (nuovi === 1 ? ' intervento nuovo' : ' interventi nuovi') + (agg ? ', ' + agg + ' aggiornati' : '') + (pdf ? ', ' + pdf + ' PDF caricati' : '') + (nZip ? ' (da ' + (nZip === 1 ? 'uno zip' : nZip + ' zip') + ')' : '') + (altri ? '. ' + altri + ' file non riconosciuti (ignorati)' : '') + '.' + (protetti ? ' ⚠ ' + protetti + (protetti === 1 ? ' file protetto non letto' : ' file protetti non letti') + ': ' + motivoProt + '.' : '');
+  if (nAvv) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nAvv + (nAvv === 1 ? ' tecnico ha attivato gli avvisi.' : ' tecnici hanno attivato gli avvisi.'); }
   if (nPass) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nPass + (nPass === 1 ? ' passaggio tra tecnici.' : ' passaggi tra tecnici.'); }
   disegnaPosta();
   try { disegnaRichieste(); } catch(e) {}
@@ -11509,7 +11603,7 @@ function avvia(){
     document.querySelectorAll('input[name="stampa-dpi"]').forEach(r => r.checked = (+r.value === +st.dpi));
     document.querySelectorAll('input[name="foto-q"]').forEach(r => r.checked = (r.value === (FOTO_LIVELLI[impostazioni.fotoQualita] ? impostazioni.fotoQualita : 'leggera')));
     document.querySelectorAll('input[name="foto-pp"]').forEach(r => r.checked = (+r.value === ([1, 2, 4, 6].indexOf(+impostazioni.fotoPerFoglio) >= 0 ? +impostazioni.fotoPerFoglio : 4)));
-    mostra('impostazioni'); aggiornaTile(); preparaFirmaTec(); disegnaVociPred(); tentativiStato = 0; aggiornaStatoApp();
+    mostra('impostazioni'); aggiornaTile(); preparaFirmaTec(); disegnaVociPred(); tentativiStato = 0; try { avvStato(); } catch(e) {} aggiornaStatoApp();
     { const bi = $('#b-impostazioni'), ni = document.querySelector('[data-nav="impostazioni"]'), cl = x => !!(x && x.classList); if (cl(bi) && bi.classList.contains('agg-nuovo') || cl(ni) && ni.classList.contains('agg-nuovo')) impApri('Aggiornamenti del programma'); if (cl(bi) && bi.classList.contains('prot-manca') || cl(ni) && ni.classList.contains('prot-manca')) impApri('Protezione dei file'); }
   };
   const salvaStampa = () => { const r = document.querySelector('input[name="stampa-formato"]:checked'), d = document.querySelector('input[name="stampa-dpi"]:checked'); impostazioni.stampa = {formato: r ? r.value : 'pdf', bn: $('#stampa-bn').checked, dpi: d ? +d.value : 200}; salvaImpostazioni(); aggiornaTile(); };
@@ -11525,6 +11619,7 @@ function avvia(){
   $('#i-azienda').oninput = e => { impostazioni.azienda = e.target.value.trim(); salvaImpostazioni(); };
   $('#i-posizione').onchange = e => { impostazioni.posizione = e.target.checked; salvaImpostazioni(); if (e.target.checked) leggiPosizione(function(){}, function(m){ alert(m); }); };
   $('#i-tecnico').oninput = e => { impostazioni.tecnico = e.target.value.trim(); salvaImpostazioni(); };
+  $('#b-avv-on').onclick = avvAttiva; $('#b-avv-off').onclick = avvDisattiva;
   const aggiornaCodiceStato = () => { const c = codiceSic(), el = $('#codice-stato'); if (el) el.textContent = c ? (c.length < 12 ? '⚠ Codice troppo corto: usa «Crea un nuovo codice».' : '🔒 Protezione attiva. Non perdere questo codice: senza non si aprono i file protetti.') : '⚠ Protezione NON attiva: agende, interventi e copie di sicurezza viaggiano in chiaro. Scrivi un codice (o usa «Crea un nuovo codice»).'; try { disegnaAvvisoProt(); } catch(e) {} };
   $('#chk-cantieri').onchange = e => { impostazioni.cantieri = e.target.checked; salvaImpostazioni(); try { ricalcolaOperai(); disegnaUfficio(); } catch(x) {} };
   { const pg = $('#pass-giorni'); if (pg) pg.onchange = () => { const v = Math.max(1, Math.min(60, Math.round(+pg.value) || 10)); pg.value = v; impostazioni.passaggiGiorni = v; salvaImpostazioni(); try { disegnaPosta(); etichettaPosta(); } catch(x) {} }; }

@@ -5,7 +5,7 @@
      arrivano da soli); se la rete manca o e' troppo lenta si usa la copia memorizzata;
    - il resto (icone, librerie) si usa dalla copia memorizzata.
    Se aggiungi file nuovi all'app, cambia VERSIONE qui sotto e aggiungili all'elenco. */
-const VERSIONE = 'v303';
+const VERSIONE = 'v304';
 const CACHE_APP = 'assistenza-app-' + VERSIONE;
 const CACHE_USCITA = 'assistenza-uscita';           // iOS vecchi: i PDF da aprire/condividere si servono come veri indirizzi (…/uscita/nome.pdf)
 const CACHE_RICEVUTI = 'assistenza-ricevuti';       // file arrivati dal menu Condividi di Android (per esempio da WhatsApp)
@@ -89,3 +89,17 @@ self.addEventListener('fetch', e => {
 });
 
 self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
+
+/* avvisi dall'ufficio (Web Push): la notifica arriva anche ad app chiusa */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = {b: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.t || 'Assistenza', {body: d.b || '', icon: 'icona-192.png', badge: 'icona-192.png', tag: 'assistenza-ufficio', renotify: true, data: {u: d.u || ''}}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {
+    for (const c of l) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
+  }));
+});
