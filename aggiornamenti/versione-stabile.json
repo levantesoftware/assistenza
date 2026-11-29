@@ -1,12 +1,12 @@
 {
- "versione": "1.109.18",
+ "versione": "1.110.0",
  "canale": "stabile",
  "data": "2026-11-29",
  "novita": [
-  "Bug fix"
+  "Notifiche Push sull app"
  ],
- "pacchetto": "aggiornamento_1.109.18.zip",
- "sha256": "a84ecc2f6b6e5150a716d6bbf1630afaaaf4421cb4f172e1da90e5c5418d1b4f",
- "firma": "XRHhqNkNAk_qiP1tAyYoGiWEtZHU_CEUXXJU2xEeHsSzocoMvCamP91DwS5_elndSrtG1PCPAvuq302VMF3fBw",
- "dimensione": 1519306
+ "pacchetto": "aggiornamento_1.110.0.zip",
+ "sha256": "dc88430a755fbdbd2310c8f58392361847d52d2c9ddc8f8bc5fa4890897935b2",
+ "firma": "Ucvehuvw847QmlhzbK6d42jX7efUge3SJk2qcKMy7KqTkq8xfYjQENXiq9eXCnFynhq94zsbxu87UhM5KGcECA",
+ "dimensione": 1526774
 }
