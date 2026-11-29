@@ -735,9 +735,12 @@ button.pos{margin-top:4px;font-size:13px}
 #vm-modale .ed-fogli,#rq-modale .ed-fogli{max-height:88vh;overflow:auto}
 
 /* novita' */
-#nov-prog,#agg-dlg,#cli-dlg,#novita-modale{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-#nov-prog[hidden],#agg-dlg[hidden],#cli-dlg[hidden],#novita-modale[hidden]{display:none}
-#agg-dlg,#cli-dlg{align-items:center;padding:16px;box-sizing:border-box}
+#nov-prog,#agg-dlg,#cli-dlg,#avvl-dlg,#novita-modale{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#nov-prog[hidden],#agg-dlg[hidden],#cli-dlg[hidden],#avvl-dlg[hidden],#novita-modale[hidden]{display:none}
+.avv-n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#d92d20;color:#fff;font-size:12px;line-height:18px;text-align:center}
+.avv-n[hidden]{display:none}
+.avv-voce{border-top:1px solid rgba(128,128,128,.3);padding:8px 0}.avv-voce b{display:block}.avv-voce.nuova b::before{content:'● ';color:#d92d20}
+#agg-dlg,#cli-dlg,#avvl-dlg{align-items:center;padding:16px;box-sizing:border-box}
 #agg-dlg .ed-fogli,#cli-dlg .ed-fogli{border-radius:14px;max-width:520px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:88vh;overflow:auto}
 #nov-prog{align-items:center;padding:16px;box-sizing:border-box}
 #nov-prog .ed-fogli{border-radius:14px;max-width:520px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -883,6 +886,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   <section id="v-agenda" class="view attiva">
     <header class="barra" style="flex-wrap:wrap">
       <h1 style="flex:1;min-width:0">Appuntamenti</h1>
+      <button class="btn chiaro piccolo" id="b-avvisi" type="button" hidden>Avvisi<span class="avv-n" id="avv-n" hidden></span></button>
       <button class="btn chiaro piccolo" id="b-impostazioni" type="button">Impostazioni</button>
       <span style="flex-basis:100%;height:0" aria-hidden="true"></span>
       <p class="sotto sotto-riga" id="sotto-agenda"></p>
@@ -941,6 +945,13 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <div id="cli-dlg-file"></div>
       <p class="aiuto" id="cli-dlg-msg" role="status" style="margin:8px 0"></p>
       <div class="azioni" style="margin-top:10px"><button class="btn pieno" id="cli-dlg-invia" type="button">Invia</button><button class="btn sec" id="cli-dlg-posta" type="button">Apri nella mia posta</button><button class="btn chiaro" id="cli-dlg-chiudi" type="button">Annulla</button></div>
+    </div>
+  </div>
+  <div id="avvl-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="avvl-titolo">
+    <div class="ed-fogli">
+      <h2 id="avvl-titolo" style="margin:0 0 6px">Avvisi dall'ufficio</h2>
+      <div id="avvl-lista" style="max-height:55vh;overflow:auto"></div>
+      <div class="azioni" style="margin-top:12px"><button class="btn chiaro" id="avvl-svuota" type="button">Svuota l'elenco</button><button class="btn pieno" id="avvl-chiudi" type="button">Chiudi</button></div>
     </div>
   </div>
   <div id="agg-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="agg-dlg-titolo">
@@ -1802,7 +1813,9 @@ let ultimoPdf = null;
 let ultimiAllegati = [];
 let ultimoPdfCliente = null, destInvio = 'uff';      // documenti dell'appuntamento che si possono allegare all'invio
 
-const salvaImpostazioni = () => { store.set('ass_impostazioni', impostazioni); aggiornaSola(); };
+/* l'app ufficio puo' girare in due copie (la pagina aperta e quella invisibile): gli avvisi registrati dall'una si uniscono a quelli dell'altra */
+function avvUnisci(){ try { const a = (store.get('ass_impostazioni', {}) || {}).avvisi; if (a && typeof a === 'object') { const m = impostazioni.avvisi = impostazioni.avvisi || {}; Object.keys(a).forEach(k => { if (!m[k]) m[k] = a[k]; }); } } catch(e) {} }
+const salvaImpostazioni = (senzaUnire) => { if (senzaUnire !== true) avvUnisci(); store.set('ass_impostazioni', impostazioni); aggiornaSola(); };
 const salvaBozze = () => store.set('ass_bozze', bozze);
 
 let vistaCorrente = 'agenda', storia = false;
@@ -8591,7 +8604,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.110.14 (29/11/2026)';
+const VERSIONE_APP = '1.111.0 (29/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -9738,6 +9751,40 @@ function impPerUfficio(w){
     return {tot: c.tot, imponibile: c.imponibile, iva: c.iva, modo: c.modo, incassato: c.inc, residuo: c.residuo, canone: (w.imp && w.imp.canone) || 'ora',
       righe: c.righe.map(x => ({d: x.d, q: x.q, p: x.p, iva: ivaDi(x.iv)[0], ive: ivaCorta(x.iv), imp: x.imp, k: x.k, on: x.k === 'ctr' ? !!x.on : undefined, c: x.c || '', um: x.um || '', pk: x.k === 'man' ? ((w.imp.righe[x.n] || {}).k || '') : ''})), incluse: c.incluse}; } catch(e) { return undefined; }
 }
+/* ---- Avvisi ricevuti: elenco nel telefono (archivio 'ass-avvisi', scritto dal service worker quando arriva la notifica) ---- */
+function avvDb(){ return new Promise((ok, ko) => { try { const q = indexedDB.open('ass-avvisi', 1); q.onupgradeneeded = () => q.result.createObjectStore('n', {keyPath: 'id', autoIncrement: true}); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); } catch(e) { ko(e); } }); }
+async function avvLeggiTutti(){
+  try { const db = await avvDb(); return await new Promise((ok, ko) => { const r = db.transaction('n').objectStore('n').getAll(); r.onsuccess = () => ok((r.result || []).sort((a, b) => b.q - a.q)); r.onerror = () => ko(r.error); }); } catch(e) { return []; }
+}
+async function avvScrivi(fn){ try { const db = await avvDb(); await new Promise((ok, ko) => { const t = db.transaction('n', 'readwrite'); fn(t.objectStore('n')); t.oncomplete = ok; t.onerror = () => ko(t.error); }); } catch(e) {} }
+let avvElenco = [];
+async function avvAggiorna(){
+  if (inUfficio) return;
+  avvElenco = await avvLeggiTutti();
+  const nl = avvElenco.filter(x => !x.l).length, b = $('#b-avvisi'), n = $('#avv-n'); if (!b) return;
+  b.hidden = !(avvElenco.length || impostazioni.avvSub);
+  n.hidden = !nl; n.textContent = nl;
+  try { if (nl) { if (navigator.setAppBadge) navigator.setAppBadge(nl); } else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch(e) {}
+}
+function avvQuando(q){ const d = new Date(q), g = isoGiorno(d), oggi = isoGiorno(new Date()), ieri = isoGiorno(new Date(Date.now() - 864e5)); return (g === oggi ? 'Oggi' : g === ieri ? 'Ieri' : dataIT(g)) + ' alle ' + hhmm(d); }
+async function avvApri(){
+  await avvAggiorna();
+  const L = avvElenco;
+  $('#avvl-lista').innerHTML = L.length ? L.map(x => '<div class="avv-voce' + (x.l ? '' : ' nuova') + '"><b>' + esc(x.t || 'Assistenza') + '</b>' + esc(x.b || '') + '<div class="aiuto" style="margin:2px 0 0">' + esc(avvQuando(x.q)) + '</div></div>').join('') : '<p class="aiuto">Nessun avviso ricevuto.</p>';
+  $('#avvl-dlg').hidden = false;
+  const nonLetti = L.filter(x => !x.l);
+  if (nonLetti.length) { await avvScrivi(st => nonLetti.forEach(x => st.put(Object.assign({}, x, {l: true})))); setTimeout(avvAggiorna, 50); }
+}
+function avviaAvvisiRicevuti(){
+  if (inUfficio) return;
+  $('#b-avvisi').onclick = avvApri;
+  $('#avvl-chiudi').onclick = () => { $('#avvl-dlg').hidden = true; };
+  $('#avvl-svuota').onclick = async () => { await avvScrivi(st => st.clear()); $('#avvl-lista').innerHTML = '<p class="aiuto">Nessun avviso ricevuto.</p>'; avvAggiorna(); };
+  avvAggiorna();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) avvAggiorna(); });
+  window.addEventListener('focus', avvAggiorna);
+  try { navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'avviso') avvAggiorna(); }); } catch(e) {}
+}
 /* ---- AVVISI (Web Push): il telefono del tecnico riceve una notifica quando l'ufficio manda l'agenda ---- */
 const avvChiave = () => (datiReali && datiReali.push && datiReali.push.k) || '';
 const avvSupporto = () => !!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
@@ -9746,6 +9793,7 @@ const avvIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent || '');
 const avvInstallata = () => !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
 async function avvStato(){
   const box = $('#avv-box'); if (!box || inUfficio) return;
+  try { avvAggiorna(); } catch(e) {}
   const m = $('#avv-msg'), on = $('#b-avv-on'), off = $('#b-avv-off'), rim = $('#b-avv-rimanda');
   if (!avvSupporto()) { box.hidden = false; on.hidden = true; off.hidden = true; rim.hidden = true; m.textContent = avvIos() && !avvInstallata() ? 'Su iPhone gli avvisi funzionano solo con l\'app aggiunta alla schermata Home (iOS 16.4 o più recente).' : 'Questo telefono non supporta gli avvisi: l\'agenda arriva comunque per mail.'; return; }
   box.hidden = false;
@@ -9798,6 +9846,7 @@ async function caricaPushChiave(){
   try { disegnaAvvisiUff(); } catch(e) {}
 }
 function avvisiRegistra(nome, sub){
+  avvUnisci();
   if (!nome || !sub || !sub.endpoint || !sub.keys) return false;
   const m = impostazioni.avvisi = impostazioni.avvisi || {}, v = m[nome];
   if (v && v.endpoint === sub.endpoint && v.keys && v.keys.auth === sub.keys.auth) return false;
@@ -9806,6 +9855,7 @@ function avvisiRegistra(nome, sub){
 }
 /* il tecnico scrive il suo nome sul telefono (es. «Mario»), l'ufficio lo conosce come in Levante (es. «Mario Rossi»): li abbino anche se non sono identici */
 function avvNomeRegistrato(nome){
+  avvUnisci();
   const m = impostazioni.avvisi || {}; if (m[nome]) return nome;
   const k = Object.keys(m), n = normNome(nome); if (!n) return '';
   const e = k.filter(x => normNome(x) === n); if (e.length === 1) return e[0];
@@ -9817,18 +9867,18 @@ async function avvisaTecnico(nome, titolo, testo){
   const chiave = avvNomeRegistrato(nome), sub = chiave ? impostazioni.avvisi[chiave] : null; if (!sub) return {ok: false, nessuno: true};
   try {
     const r = await chiamaJson('push-invia', {sub, titolo, testo, apri: ''});
-    if (r && r.scaduta) { delete impostazioni.avvisi[chiave]; salvaImpostazioni(); try { disegnaAvvisiUff(); } catch(e) {} }
+    if (r && r.scaduta) { delete impostazioni.avvisi[chiave]; salvaImpostazioni(true); try { disegnaAvvisiUff(); } catch(e) {} }
     return r || {ok: false};
   } catch(e) { return {ok: false, messaggio: 'Il servizio non risponde.'}; }
 }
 function disegnaAvvisiUff(){
-  const box = $('#avv-uff'); if (!box) return;
+  const box = $('#avv-uff'); if (!box) return; avvUnisci();
   box.hidden = !pushChiaveUff; if (!pushChiaveUff) return;
   const L = Object.keys(impostazioni.avvisi || {}).sort();
   $('#avv-uff-stato').textContent = L.length ? L.length + (L.length === 1 ? ' tecnico' : ' tecnici') : 'nessun tecnico';
   $('#avv-uff-lista').innerHTML = L.length ? L.map(n => '<div class="azioni" style="align-items:center;margin:4px 0"><span style="flex:1">' + esc(n) + ' <span class="aiuto">· dal ' + esc(dataIT((impostazioni.avvisi[n].dal) || isoGiorno(new Date()))) + '</span></span><button class="btn chiaro piccolo" type="button" data-avv-prova="' + esc(n) + '">Avviso di prova</button><button class="btn chiaro piccolo" type="button" data-avv-tolgi="' + esc(n) + '">Togli</button></div>').join('') : '<p class="aiuto">Nessun tecnico ha ancora attivato gli avvisi.</p>';
   box.querySelectorAll('[data-avv-prova]').forEach(b => b.onclick = async () => { const n = b.dataset.avvProva, m = $('#avv-uff-msg'); m.textContent = 'Invio…'; const r = await avvisaTecnico(n, 'Assistenza', 'Avviso di prova dall\'ufficio.'); m.textContent = n + ': ' + (r.ok ? 'avviso inviato.' : (r.messaggio || 'non inviato.')); });
-  box.querySelectorAll('[data-avv-tolgi]').forEach(b => b.onclick = () => { delete impostazioni.avvisi[b.dataset.avvTolgi]; salvaImpostazioni(); disegnaAvvisiUff(); });
+  box.querySelectorAll('[data-avv-tolgi]').forEach(b => b.onclick = () => { delete impostazioni.avvisi[b.dataset.avvTolgi]; salvaImpostazioni(true); disegnaAvvisiUff(); });
 }
 function datiIntervento(w, pdf, cliFile){
   return {assist: 'intervento', v: 1, avv: impostazioni.avvSub || undefined, id: w.id, data: w.data, cliente: w.cliente, indirizzo: w.indirizzo || '', tecnico: w.tecnico || '', esito: w.esito,
@@ -11714,6 +11764,7 @@ function avvia(){
   collegaForm(); collegaImporti(); collegaFirmaTec();
   document.body.dataset.vista = 'agenda';
   disegnaAgenda();
+  try { avviaAvvisiRicevuti(); } catch(e) {}
   ricevutiDaCondivisione();
 }
 avvia();

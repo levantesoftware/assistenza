@@ -5,7 +5,7 @@
      arrivano da soli); se la rete manca o e' troppo lenta si usa la copia memorizzata;
    - il resto (icone, librerie) si usa dalla copia memorizzata.
    Se aggiungi file nuovi all'app, cambia VERSIONE qui sotto e aggiungili all'elenco. */
-const VERSIONE = 'v318';
+const VERSIONE = 'v320';
 const CACHE_APP = 'assistenza-app-' + VERSIONE;
 const CACHE_USCITA = 'assistenza-uscita';           // iOS vecchi: i PDF da aprire/condividere si servono come veri indirizzi (…/uscita/nome.pdf)
 const CACHE_RICEVUTI = 'assistenza-ricevuti';       // file arrivati dal menu Condividi di Android (per esempio da WhatsApp)
@@ -90,11 +90,34 @@ self.addEventListener('fetch', e => {
 
 self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 
-/* avvisi dall'ufficio (Web Push): la notifica arriva anche ad app chiusa */
+/* avvisi dall'ufficio (Web Push): la notifica arriva anche ad app chiusa e resta nell'elenco «Avvisi» dell'app */
+function avvDb() {
+  return new Promise((ok, ko) => {
+    const q = indexedDB.open('ass-avvisi', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('n', {keyPath: 'id', autoIncrement: true});
+    q.onsuccess = () => ok(q.result);
+    q.onerror = () => ko(q.error);
+  });
+}
+async function avvSalva(voce) {
+  const db = await avvDb();
+  await new Promise((ok, ko) => { const t = db.transaction('n', 'readwrite'); t.objectStore('n').add(voce); t.oncomplete = ok; t.onerror = () => ko(t.error); });
+  return new Promise((ok, ko) => {
+    const r = db.transaction('n').objectStore('n').getAll();
+    r.onsuccess = () => ok((r.result || []).filter(x => !x.l).length);
+    r.onerror = () => ko(r.error);
+  });
+}
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {b: e.data ? e.data.text() : ''}; }
-  e.waitUntil(self.registration.showNotification(d.t || 'Assistenza', {body: d.b || '', icon: 'icona-192.png', badge: 'icona-192.png', tag: 'assistenza-ufficio', renotify: true, data: {u: d.u || ''}}));
+  e.waitUntil((async () => {
+    let nl = 0;
+    try { nl = await avvSalva({t: d.t || 'Assistenza', b: d.b || '', q: Date.now(), l: false}); } catch (x) {}
+    try { if (nl && self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(nl); } catch (x) {}
+    try { const l = await self.clients.matchAll({type: 'window', includeUncontrolled: true}); l.forEach(c => c.postMessage('avviso')); } catch (x) {}
+    await self.registration.showNotification(d.t || 'Assistenza', {body: d.b || '', icon: 'icona-192.png', badge: 'icona-192.png', tag: 'assistenza-ufficio', renotify: true, data: {u: d.u || ''}});
+  })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
