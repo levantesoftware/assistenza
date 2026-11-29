@@ -1,12 +1,12 @@
 {
- "versione": "1.111.0",
+ "versione": "1.111.1",
  "canale": "stabile",
  "data": "2026-11-29",
  "novita": [
-  "Implementato Notifiche in APP"
+  "Aggiunta Campanella Avvisi"
  ],
- "pacchetto": "aggiornamento_1.111.0.zip",
- "sha256": "575982d512b428037fd5afdc33a596dee4dfc889a16e30f74937c99521ef1b7d",
- "firma": "crr1K3ZMkUMGtCXZZpan_Yp7FBzwo8e8fkXYYGlliUUwTZxFr51OVcLw1ZPGPnUMvpafqyplKUpTnzihW9j_BQ",
- "dimensione": 1656609
+ "pacchetto": "aggiornamento_1.111.1.zip",
+ "sha256": "4938a2bd7db0a1a50e552cab0246a5a796dcf9d2635ab15298adc9199944f478",
+ "firma": "Osqsj0LPDSqyLctxZ3T6I1EOzquSe3lbQQqFDmeIuE3SDZH3ImxCvfzRfSkbwlziwOv3Meod0gIoz_FtN7RcAg",
+ "dimensione": 1656890
 }
