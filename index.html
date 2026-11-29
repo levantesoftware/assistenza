@@ -1077,6 +1077,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <div class="campo solo-tec" id="avv-box" hidden><span class="etichetta">Avvisi dall'ufficio</span>
       <p class="aiuto" style="margin:2px 0 6px">Quando l'ufficio ti manda l'agenda per mail, il telefono ti avvisa con una notifica. Va attivato una volta sola.</p>
       <div class="azioni"><button class="btn" id="b-avv-on" type="button">Attiva gli avvisi</button><button class="btn chiaro" id="b-avv-off" type="button" hidden>Disattiva</button></div>
+      <div class="azioni" style="margin-top:6px"><button class="btn chiaro" id="b-avv-rimanda" type="button" hidden>Rimanda il file all'ufficio</button></div>
       <p class="aiuto" id="avv-msg" role="status" style="margin:6px 0 0"></p></div>
     <div class="campo solo-tec"><span class="etichetta">La tua firma per l'RCEE (si fa una volta sola)</span>
       <div class="firma"><canvas id="firma-tec"></canvas><div class="linea"></div></div>
@@ -8439,9 +8440,9 @@ async function inviaMailTecnico(id, auto){
     const r = await chiamaJson('posta-invia', {a, oggetto: (leggero ? 'Aggiornamento agenda ' : 'Agenda ') + nome + ' – ' + dataIT(isoGiorno(new Date())), testo, allegati: [{nome: fn, tipo: 'text/plain', b64: btoa(bin)}]});
     if (r.ok) {
       salvaInviato(id, pk.appuntamenti, pk.chiamate, pk.cantieri); listinoInviato(nome, pk);
-      if ((impostazioni.avvisi || {})[nome]) {            // avviso sul telefono: non blocca mai l'invio
+      if (Object.keys(impostazioni.avvisi || {}).length) {            // avviso sul telefono: non blocca mai l'invio
         const ra = await avvisaTecnico(nome, leggero ? 'Agenda aggiornata' : 'Nuova agenda', nApp + (nApp === 1 ? ' appuntamento' : ' appuntamenti') + ' · apri la mail dell\'ufficio e carica il file nell\'app.');
-        if (typeof r.messaggio === 'string') r.messaggio += ra.ok ? ' Avviso mandato sul telefono.' : '';
+        if (typeof r.messaggio === 'string') r.messaggio += ra.ok ? ' Avviso mandato sul telefono.' : (ra.nessuno ? '' : ' Avviso sul telefono non partito: ' + (ra.messaggio || 'errore') );
       }
     }
     return r;
@@ -8590,7 +8591,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.110.12 (29/11/2026)';
+const VERSIONE_APP = '1.110.14 (29/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -9745,12 +9746,12 @@ const avvIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent || '');
 const avvInstallata = () => !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
 async function avvStato(){
   const box = $('#avv-box'); if (!box || inUfficio) return;
-  const m = $('#avv-msg'), on = $('#b-avv-on'), off = $('#b-avv-off');
-  if (!avvSupporto()) { box.hidden = false; on.hidden = true; off.hidden = true; m.textContent = avvIos() && !avvInstallata() ? 'Su iPhone gli avvisi funzionano solo con l\'app aggiunta alla schermata Home (iOS 16.4 o più recente).' : 'Questo telefono non supporta gli avvisi: l\'agenda arriva comunque per mail.'; return; }
+  const m = $('#avv-msg'), on = $('#b-avv-on'), off = $('#b-avv-off'), rim = $('#b-avv-rimanda');
+  if (!avvSupporto()) { box.hidden = false; on.hidden = true; off.hidden = true; rim.hidden = true; m.textContent = avvIos() && !avvInstallata() ? 'Su iPhone gli avvisi funzionano solo con l\'app aggiunta alla schermata Home (iOS 16.4 o più recente).' : 'Questo telefono non supporta gli avvisi: l\'agenda arriva comunque per mail.'; return; }
   box.hidden = false;
   let sub = null; try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) sub = await reg.pushManager.getSubscription(); } catch(e) {}
   const attivi = !!(sub && impostazioni.avvSub && Notification.permission === 'granted');
-  on.hidden = attivi; off.hidden = !attivi;
+  on.hidden = attivi; off.hidden = !attivi; rim.hidden = !attivi;
   m.textContent = attivi ? '✔ Avvisi attivi su questo telefono.' : (Notification.permission === 'denied' ? 'Le notifiche sono bloccate per questa app: riattivale dalle impostazioni del telefono.' : (avvChiave() ? '' : 'Prima carica un file aggiornato dall\'ufficio.'));
 }
 async function avvInvia(){
@@ -9780,6 +9781,12 @@ async function avvAttiva(){
     avvStato().then(() => {}); 
   } catch(e) { m.textContent = 'Non sono riuscito ad attivare gli avvisi' + (e && e.message ? ' (' + e.message + ')' : '') + '. L\'agenda arriva comunque per mail.'; }
 }
+async function avvRimanda(){
+  const m = $('#avv-msg');
+  if (!impostazioni.tecnico) { m.textContent = 'Scrivi prima il tuo nome nel campo «Nome del tecnico».'; return; }
+  if (!impostazioni.avvSub) { m.textContent = 'Gli avvisi non sono attivi: tocca «Attiva gli avvisi».'; return; }
+  try { const r = await avvInvia(); m.textContent = r === 'annullato' ? 'Invio annullato.' : '✔ File con il nome «' + impostazioni.tecnico + '» ' + (r === 'scaricato' ? 'scaricato: mandalo all\'ufficio.' : 'mandato all\'ufficio.'); } catch(e) { m.textContent = 'Non sono riuscito a preparare il file.'; }
+}
 async function avvDisattiva(){
   try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e) {}
   delete impostazioni.avvSub; delete impostazioni.avvK; salvaImpostazioni(); avvStato();
@@ -9797,11 +9804,20 @@ function avvisiRegistra(nome, sub){
   m[nome] = {endpoint: sub.endpoint, keys: {p256dh: sub.keys.p256dh, auth: sub.keys.auth}, dal: isoGiorno(new Date())};
   salvaImpostazioni(); try { disegnaAvvisiUff(); } catch(e) {} return true;
 }
+/* il tecnico scrive il suo nome sul telefono (es. «Mario»), l'ufficio lo conosce come in Levante (es. «Mario Rossi»): li abbino anche se non sono identici */
+function avvNomeRegistrato(nome){
+  const m = impostazioni.avvisi || {}; if (m[nome]) return nome;
+  const k = Object.keys(m), n = normNome(nome); if (!n) return '';
+  const e = k.filter(x => normNome(x) === n); if (e.length === 1) return e[0];
+  const tn = n.split(' '), incl = (a, b) => a.every(t => b.indexOf(t) >= 0);
+  const c = k.filter(x => { const tx = normNome(x).split(' '); return tx[0] && (incl(tx, tn) || incl(tn, tx)); });
+  return c.length === 1 ? c[0] : '';
+}
 async function avvisaTecnico(nome, titolo, testo){
-  const sub = (impostazioni.avvisi || {})[nome]; if (!sub) return {ok: false, nessuno: true};
+  const chiave = avvNomeRegistrato(nome), sub = chiave ? impostazioni.avvisi[chiave] : null; if (!sub) return {ok: false, nessuno: true};
   try {
     const r = await chiamaJson('push-invia', {sub, titolo, testo, apri: ''});
-    if (r && r.scaduta) { delete impostazioni.avvisi[nome]; salvaImpostazioni(); try { disegnaAvvisiUff(); } catch(e) {} }
+    if (r && r.scaduta) { delete impostazioni.avvisi[chiave]; salvaImpostazioni(); try { disegnaAvvisiUff(); } catch(e) {} }
     return r || {ok: false};
   } catch(e) { return {ok: false, messaggio: 'Il servizio non risponde.'}; }
 }
@@ -11621,7 +11637,7 @@ function avvia(){
   $('#i-azienda').oninput = e => { impostazioni.azienda = e.target.value.trim(); salvaImpostazioni(); };
   $('#i-posizione').onchange = e => { impostazioni.posizione = e.target.checked; salvaImpostazioni(); if (e.target.checked) leggiPosizione(function(){}, function(m){ alert(m); }); };
   $('#i-tecnico').oninput = e => { impostazioni.tecnico = e.target.value.trim(); salvaImpostazioni(); };
-  $('#b-avv-on').onclick = avvAttiva; $('#b-avv-off').onclick = avvDisattiva;
+  $('#b-avv-on').onclick = avvAttiva; $('#b-avv-off').onclick = avvDisattiva; $('#b-avv-rimanda').onclick = avvRimanda;
   const aggiornaCodiceStato = () => { const c = codiceSic(), el = $('#codice-stato'); if (el) el.textContent = c ? (c.length < 12 ? '⚠ Codice troppo corto: usa «Crea un nuovo codice».' : '🔒 Protezione attiva. Non perdere questo codice: senza non si aprono i file protetti.') : '⚠ Protezione NON attiva: agende, interventi e copie di sicurezza viaggiano in chiaro. Scrivi un codice (o usa «Crea un nuovo codice»).'; try { disegnaAvvisoProt(); } catch(e) {} };
   $('#chk-cantieri').onchange = e => { impostazioni.cantieri = e.target.checked; salvaImpostazioni(); try { ricalcolaOperai(); disegnaUfficio(); } catch(x) {} };
   { const pg = $('#pass-giorni'); if (pg) pg.onchange = () => { const v = Math.max(1, Math.min(60, Math.round(+pg.value) || 10)); pg.value = v; impostazioni.passaggiGiorni = v; salvaImpostazioni(); try { disegnaPosta(); etichettaPosta(); } catch(x) {} }; }
