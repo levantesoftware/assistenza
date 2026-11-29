@@ -8557,7 +8557,7 @@ async function caricaPacchetto(file){
     try { ricImporta(d.ric); } catch(e) {}
     let nListino = 0, tsvL = ''; try { if (typeof d.listinoZ === 'string' && d.listinoZ.length > 10) { await caricaScript(['pako.min.js']); tsvL = pako.inflate(bytesDaB64(d.listinoZ), {to: 'string'}); } else if (typeof d.listino === 'string') tsvL = d.listino; } catch(e) { esitoImport += ' Attenzione: listino non leggibile.'; }
     if (tsvL.length > 10) { try { nListino = await salvaListino(tsvL); } catch(e) { esitoImport += ' Attenzione: il listino non si è salvato su questo dispositivo.'; } }
-    await salvaDati({generato:d.generato, tecnico:d.tecnico || null, appuntamenti:d.appuntamenti, chiamate:Array.isArray(d.chiamate) ? d.chiamate : [], cantieri:Array.isArray(d.cantieri) ? d.cantieri : [], pratiche: Array.isArray(d.pratiche) ? d.pratiche.slice(0, 300) : [], operaio:d.operaio || null, colleghi: Array.isArray(d.colleghi) ? d.colleghi.filter(c => c && c.n).slice(0, 150).map(c => ({n: String(c.n).slice(0, 60), op: c.op != null ? +c.op : null})) : [], meOp: d.meOp != null ? +d.meOp : null, tipiOre:Array.isArray(d.tipiOre) ? d.tipiOre : [], iva:(d.iva && typeof d.iva === 'object') ? d.iva : {}, cfg: cfgPulita(d.cfg), cm: (d.cm && typeof d.cm === 'object') ? d.cm : undefined, voci:(d.voci && typeof d.voci === 'object') ? d.voci : {}, tipiInt:Array.isArray(d.tipiInt) ? d.tipiInt.map(x => String(x).trim()).filter(Boolean).slice(0, 30) : [], modelli:d.modelli || {}, azienda:d.azienda || null, files:d.files || {}}, leggero);
+    await salvaDati({generato:d.generato, push: (d.push && d.push.k) ? {k: String(d.push.k)} : undefined, tecnico:d.tecnico || null, appuntamenti:d.appuntamenti, chiamate:Array.isArray(d.chiamate) ? d.chiamate : [], cantieri:Array.isArray(d.cantieri) ? d.cantieri : [], pratiche: Array.isArray(d.pratiche) ? d.pratiche.slice(0, 300) : [], operaio:d.operaio || null, colleghi: Array.isArray(d.colleghi) ? d.colleghi.filter(c => c && c.n).slice(0, 150).map(c => ({n: String(c.n).slice(0, 60), op: c.op != null ? +c.op : null})) : [], meOp: d.meOp != null ? +d.meOp : null, tipiOre:Array.isArray(d.tipiOre) ? d.tipiOre : [], iva:(d.iva && typeof d.iva === 'object') ? d.iva : {}, cfg: cfgPulita(d.cfg), cm: (d.cm && typeof d.cm === 'object') ? d.cm : undefined, voci:(d.voci && typeof d.voci === 'object') ? d.voci : {}, tipiInt:Array.isArray(d.tipiInt) ? d.tipiInt.map(x => String(x).trim()).filter(Boolean).slice(0, 30) : [], modelli:d.modelli || {}, azienda:d.azienda || null, files:d.files || {}}, leggero);
     try { ctrlRegUnisci(d.reg); } catch(e) {}
     if (d.tecnico && d.tecnico.nome && !impostazioni.tecnico) { impostazioni.tecnico = d.tecnico.nome; salvaImpostazioni(); }
     const chNuove = (Array.isArray(d.chiamate) ? d.chiamate : []).filter(c => !((prima && prima.chiamate) || []).some(x => x.id === c.id));
@@ -8590,7 +8590,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.110.0 (29/11/2026)';
+const VERSIONE_APP = '1.110.2 (29/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -9762,12 +9762,14 @@ async function avvInvia(){
   scaricaBlob(f, f.name); return 'scaricato';
 }
 async function avvAttiva(){
-  const m = $('#avv-msg');
+  const m = $('#avv-msg'); m.textContent = 'Attivo gli avvisi…';
   if (!impostazioni.tecnico) { m.textContent = 'Scrivi prima il tuo nome nel campo «Nome del tecnico».'; return; }
   const k = avvChiave(); if (!k) { m.textContent = 'Prima carica un file aggiornato dall\'ufficio: serve per collegare gli avvisi.'; return; }
   try {
     const reg = await navigator.serviceWorker.getRegistration(); if (!reg) { m.textContent = 'L\'app non è ancora pronta: riaprila e riprova.'; return; }
+    m.textContent = 'Il telefono ti sta chiedendo il permesso per le notifiche: tocca «Consenti» (sul computer il messaggio compare in alto a sinistra, vicino all\'indirizzo).';
     const perm = await Notification.requestPermission();
+    m.textContent = 'Collego gli avvisi…';
     if (perm !== 'granted') { m.textContent = 'Senza il permesso le notifiche non possono arrivare. Puoi riprovare dalle impostazioni del telefono.'; return; }
     let sub = await reg.pushManager.getSubscription();
     if (sub && impostazioni.avvK !== k) { try { await sub.unsubscribe(); } catch(e) {} sub = null; }
