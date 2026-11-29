@@ -339,6 +339,7 @@ button,a,label,summary,select{touch-action:manipulation}
 #v-agenda>.barra{row-gap:4px}
 html.no-flexgap #v-agenda>.barra>.sotto-riga,html.no-flexgap #v-agenda>.barra>span[aria-hidden]{margin-left:0}
 @media (max-width:340px){#v-agenda>.barra h1{font-size:22px}}
+@media (max-width:400px){#v-agenda>.barra h1{font-size:20px}}
 .spunta-p{font-size:14px;font-weight:500;color:var(--tenue);align-items:center}.spunta-p input{width:18px;height:18px;margin:0}
 .avviso.cmp{padding:8px 12px}.avviso.cmp>summary,.cmp-d>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;list-style:none}
 .avviso.cmp>summary::-webkit-details-marker,.cmp-d>summary::-webkit-details-marker{display:none}
@@ -737,7 +738,8 @@ button.pos{margin-top:4px;font-size:13px}
 /* novita' */
 #nov-prog,#agg-dlg,#cli-dlg,#avvl-dlg,#novita-modale{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 #nov-prog[hidden],#agg-dlg[hidden],#cli-dlg[hidden],#avvl-dlg[hidden],#novita-modale[hidden]{display:none}
-.avv-n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#d92d20;color:#fff;font-size:12px;line-height:18px;text-align:center}
+#b-avvisi{position:relative;padding-left:9px;padding-right:9px}
+#b-avvisi .avv-n{position:absolute;top:-7px;right:-6px;margin-left:0;min-width:18px;padding:0 5px;box-sizing:border-box;box-shadow:0 0 0 2px #fff;border-radius:9px;background:#d92d20;color:#fff;font-size:12px;line-height:18px;text-align:center}
 .avv-n[hidden]{display:none}
 .avv-voce{border-top:1px solid rgba(128,128,128,.3);padding:8px 0}.avv-voce b{display:block}.avv-voce.nuova b::before{content:'● ';color:#d92d20}
 #agg-dlg,#cli-dlg,#avvl-dlg{align-items:center;padding:16px;box-sizing:border-box}
@@ -886,7 +888,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   <section id="v-agenda" class="view attiva">
     <header class="barra" style="flex-wrap:wrap">
       <h1 style="flex:1;min-width:0">Appuntamenti</h1>
-      <button class="btn chiaro piccolo" id="b-avvisi" type="button" hidden>Avvisi<span class="avv-n" id="avv-n" hidden></span></button>
+      <button class="btn chiaro piccolo" id="b-avvisi" type="button" hidden aria-label="Avvisi dall'ufficio" title="Avvisi dall'ufficio"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="display:block"><path fill="currentColor" d="M12 22a2.4 2.4 0 0 0 2.4-2.4h-4.8A2.4 2.4 0 0 0 12 22zm7-6.2v-5.1c0-3.2-1.7-5.9-4.7-6.6V3.4a2.3 2.3 0 0 0-4.6 0v.7C6.7 4.8 5 7.5 5 10.7v5.1l-2 2v1h18v-1l-2-2z"/></svg><span class="avv-n" id="avv-n" hidden></span></button>
       <button class="btn chiaro piccolo" id="b-impostazioni" type="button">Impostazioni</button>
       <span style="flex-basis:100%;height:0" aria-hidden="true"></span>
       <p class="sotto sotto-riga" id="sotto-agenda"></p>
@@ -8604,7 +8606,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.111.0 (29/11/2026)';
+const VERSIONE_APP = '1.111.1 (29/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
