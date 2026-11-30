@@ -1398,6 +1398,11 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <p class="aiuto" style="margin:4px 0 0">Parte da sola, qualche minuto dopo l'esportazione, solo per i tecnici con novità e con l'email scritta. Fuori dalla fascia oraria aspetta l'apertura. Puoi tenerlo acceso insieme all'invio serale: chi ha già ricevuto il file non lo riceve due volte. Spento all'installazione.</p>
       <p class="aiuto" style="margin:4px 0 0">Parte da sola solo per i tecnici con novità e con l'email scritta, usando l'ultima esportazione letta. Serve che l'app resti aperta su questo PC. Togli la spunta per tornare all'invio a mano.</p>
     </div>
+      <div id="menu-uff" class="avviso info" hidden style="margin:0 0 12px">
+      <b>Voci del menu in alto</b>
+      <p class="aiuto" style="margin:4px 0 8px">Togli la spunta alle voci che la tua azienda non usa: spariscono dal menu e dal Riepilogo, così non creano confusione. Si possono riaccendere quando vuoi (tutto resta com'è).</p>
+      <div id="menu-uff-lista"></div>
+    </div>
       <div id="auto-lev" class="avviso info" hidden style="margin:0 0 12px">
       <b>Automazioni verso Levante</b>
       <p class="aiuto" style="margin:4px 0 8px">Tutte spente all'installazione: puoi cominciare col metodo tradizionale (i pulsanti dentro ogni intervento, che restano sempre) e passare all'automatico quando ti fidi. Valgono solo per gli interventi che arrivano dopo l'accensione, mai per quelli già presenti.</p>
@@ -1820,6 +1825,7 @@ function rinfresca(){
   try { if (vistaCorrente === 'ufficio' && datiLevante) disegnaUfficio(); } catch(e) {}
   try { disegnaAutoInvio(); } catch(e) {}
   try { disegnaAutoLev(); } catch(e) {}
+  try { disegnaMenuUff(); applicaMenuUff(); } catch(e) {}
   try { if (vistaCorrente === 'agenda') disegnaAgenda(); } catch(e) {}
   try { if (vistaCorrente === 'calendario') disegnaCalendario(); } catch(e) {}
 }
@@ -2069,6 +2075,7 @@ function tabTecnici(elenco){
 let campanelloPrima = null;
 function aggiornaNav(){
   document.body.classList.toggle('uff', !!inUfficio);
+  try { applicaMenuUff(); } catch(e) {}
   const att = (vistaCorrente === 'calendario' || (tornaCal && vistaCorrente === 'dettaglio')) ? 'calendario' : vistaCorrente === 'posta' ? 'posta' : vistaCorrente === 'ufficio' ? 'ufficio' : vistaCorrente === 'impostazioni' ? 'impostazioni' : vistaCorrente === 'incassi' ? 'incassi' : vistaCorrente === 'richieste' ? 'richieste' : vistaCorrente === 'carichi' ? 'carichi' : 'agenda';
   document.querySelectorAll('#nav-uff [data-nav]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nav === att));
   let nPs = 0; try { nPs = inUfficio ? passaggiAttivi().length : 0; } catch(e) {}
@@ -2171,7 +2178,8 @@ function riepilogoUfficio(){          // ufficio: cosa c'e' da fare, con un tocc
   const chS = ch.filter(c => !c.tecnico_id).length;
   let nov = 0; try { if (datiLevante) { const per = costruisciPer(), inv = leggiInviati(); nov = Object.keys(per).filter(id => haNovita(id, per, inv, og)).length; } } catch(e) {}
   let sq = []; try { sq = sqAvvisi(); } catch(e) {}
-  const riga = (az, tit, sotto, n, tono) => `<button type="button" class="riep-r ${tono || ''}" data-riep="${az}"><span>${tit}${sotto ? '<small>' + sotto + '</small>' : ''}</span><span class="n">${n}</span></button>`;
+  const MAPN = {cal: 'calendario', posta: 'posta', richieste: 'richieste', carichi: 'carichi', invio: 'ufficio'};
+  const riga = (az, tit, sotto, n, tono) => (MAPN[az] && !menuOn(MAPN[az])) ? '' : `<button type="button" class="riep-r ${tono || ''}" data-riep="${az}"><span>${tit}${sotto ? '<small>' + sotto + '</small>' : ''}</span><span class="n">${n}</span></button>`;
   let h = '<div class="riep">' + riga('cal', 'Oggi in agenda', oggiL.length > oggiN ? (oggiL.length - oggiN) + ' già fatti o registrati' : (oggiN ? '' : 'Nessun appuntamento'), oggiN, '');
   h += riga('posta', 'Interventi da registrare', 'arrivati dai tecnici', daReg, daReg ? 'arancio' : 'ok');
   if (rich) h += riga('richieste', 'Richieste dei tecnici', 'da gestire', rich, 'arancio');
@@ -2185,6 +2193,7 @@ function riepilogoUfficio(){          // ufficio: cosa c'e' da fare, con un tocc
   box.innerHTML = h;
 }
 function disegnaAgenda(){
+  try { applicaBottoniAgenda(); } catch(e) {}
   aggiornaNav();
   disegnaBanner(); disegnaDaInviare(); disegnaNovita(); disegnaDaCompletare();
   { const sr = $('#s-riep'); if (sr) sr.setAttribute('aria-pressed', String(!(periodo === 'chiamate' || periodo === 'cantieri'))); }
@@ -3514,7 +3523,7 @@ let timer = null;
 
 /* ---- sezioni attive per questo tecnico: le decide l'ufficio (Impostazioni) e arrivano nel pacchetto ----
    Senza configurazione tutto resta com'e'. Una sezione spenta compare comunque se contiene gia' dei dati o se Levante la richiede (per esempio un'operazione «estintori»). */
-const SEZ_CFG = [['altre', 'Altre operazioni'], ['rcee', 'Altri rapporti di efficienza energetica'], ['ctrl', 'Controlli e verifiche'], ['fgas', 'F-gas'], ['portato', 'Materiale portato'], ['materiali', 'Materiali'], ['importi', 'Importi e pagamento'], ['foto', 'Foto'], ['passa', 'Passa a un collega']];
+const SEZ_CFG = [['altre', 'Altre operazioni'], ['rcee', 'Altri rapporti di efficienza energetica'], ['ctrl', 'Controlli e verifiche'], ['fgas', 'F-gas'], ['portato', 'Materiale portato'], ['materiali', 'Materiali'], ['importi', 'Importi e pagamento'], ['foto', 'Foto'], ['passa', 'Passa a un collega'], ['libero', 'Sono libero: chiedi una chiamata all\'ufficio'], ['carico', 'Carico / Scarico cantiere']];
 /* profili: [chiave, nome, sezioni spente, controlli spenti] */
 const CFG_PROFILI = [['tutto', 'Tutte le sezioni', [], []], ['termo', 'Termoidraulico', [], ['idranti', 'estintori']], ['antincendio', 'Antincendio', ['rcee', 'fgas'], ['centrale', 'addolcitore']], ['frigo', 'Frigorista (F-gas e pompe di calore)', ['ctrl'], []]];
 /* libreria schede di manutenzione (impostazioni.ctrlModuli): al tecnico vanno quelle non spente per lui */
@@ -3554,6 +3563,9 @@ function sezElemento(k){
     case 'foto': { const h = Array.prototype.find.call(document.querySelectorAll('#form h2'), x => x.textContent.trim() === 'Foto'); return h && h.closest('.passo'); }
   }
   return null;
+}
+function applicaBottoniAgenda(){          // pulsanti dell'agenda del tecnico che l'ufficio puo' spegnere
+  [['libero', '#b-richiesta'], ['carico', '#b-carico']].forEach(x => { const b = $(x[1]); if (b) b.style.display = sezOff(x[0]) ? 'none' : ''; });
 }
 function applicaSezioni(){
   if (typeof lavoro === 'undefined' || !lavoro) return;
@@ -7235,6 +7247,7 @@ function carichiRegistra(o){
   const cn = o.cantiere && typeof o.cantiere === 'object' ? o.cantiere : null;
   carichi.unshift({k, tecnico: String(o.tecnico || ''), data: String(o.data || ''), ora: String(o.ora || ''), dir: o.dir === 'rientro' ? 'rientro' : 'carico', cid: cn ? String(cn.id || '') : '',
     nome: cn ? ((cn.cod ? cn.cod + ' ' : '') + (cn.nome || '')).trim() : String(o.nome || '').trim(),
+    breve: cn ? String(cn.nome || '').trim() : String(o.nome || '').trim(),
     righe: (Array.isArray(o.righe) ? o.righe : []).slice(0, 300).map(r => ({c: String(r.c || '').slice(0, 25), d: String(r.d || '').slice(0, 200), u: String(r.u || '').slice(0, 2), q: String(r.q || '')})).filter(r => r.c || r.d), rec: Date.now()});
   carichi = carichi.filter(x => !x.mandato || Date.now() - (x.rec || 0) < 90 * 86400000).slice(0, 400); salvaCarichi(); return true;
 }
@@ -7275,7 +7288,7 @@ async function mandaCarico(gk, modo, btn){
   const txt = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Invio…'; }
   const esiti = [];
   for (const d of docs) {
-    let r = null; try { r = await chiamaJson('bacheca-invia', {palmare: true, num: '', data: isoGiorno(new Date()), cliente: '', ragsoc: (d.t + ' ' + nome).slice(0, 60), pratica: pid, descpratica: nome.slice(0, 60), righe: d.righe, sostituisci: false}); } catch(e) {}
+    let r = null; try { r = await chiamaJson('bacheca-invia', {palmare: true, titolo: d.t, cantiere_nome: nome, cantiere_breve: String(L[0].breve || ''), num: '', data: isoGiorno(new Date()), cliente: '', ragsoc: (d.t + ' ' + nome).slice(0, 60), pratica: pid, descpratica: nome.slice(0, 60), righe: d.righe, sostituisci: false}); } catch(e) {}
     if (r && r.ok) { d.L.forEach(x => { x.mandato = {quando: new Date().toISOString(), docs: [r.etichetta]}; }); salvaCarichi(); esiti.push(d.t + ': ' + r.etichetta + ' (' + r.righe + ' righe).'); }
     else { esiti.push(d.t + ': NON mandato. ' + (r ? (r.messaggio || 'errore') : 'il servizio non risponde.')); break; }
   }
@@ -8456,7 +8469,7 @@ function impostaTabUff(t){
   const a = $('#uff-t-invio'), b = $('#uff-t-imp'); if (!a || !b) return;
   a.hidden = t !== 'invio'; b.hidden = t !== 'imp';
   document.querySelectorAll('[data-uff-tab]').forEach(x => { if (x.closest('#uff-tab')) x.setAttribute('aria-pressed', x.dataset.uffTab === t ? 'true' : 'false'); });
-  const v = $('#uff-imp-vuoto'); if (v) v.hidden = ['#uff-servizio', '#smtp-box', '#auto-inv', '#auto-esp', '#auto-lev'].some(k => { const x = $(k); return x && !x.hidden; });
+  const v = $('#uff-imp-vuoto'); if (v) v.hidden = ['#uff-servizio', '#smtp-box', '#auto-inv', '#auto-esp', '#auto-lev', '#menu-uff'].some(k => { const x = $(k); return x && !x.hidden; });
   window.scrollTo(0, 0);
 }
 function bloccoListino(id, nome){
@@ -8849,7 +8862,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.115.2 (30/11/2026)';
+const VERSIONE_APP = '1.116.0 (30/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -11159,7 +11172,7 @@ function avviaExtraUfficio(){
   document.addEventListener('keydown', e => { if (e.key === '/' && inUfficio && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); inp.focus(); inp.select(); } });
   disegnaAutoInvio(); disegnaNotif(); avviaLicenzaBackup();
   setInterval(() => { giroAutoInvio(); giroDopoEsportazione(); disegnaAutoInvio(); giroAutoLevante(); }, 60000);
-  avviaAutoLevante();
+  avviaAutoLevante(); avviaMenuUff();
   setTimeout(giroAutoInvio, 8000); setTimeout(giroDopoEsportazione, 12000);
 }
 
@@ -11449,6 +11462,27 @@ function cliBacheca(r){          // codice del cliente in Levante: dall'appuntam
     if (dl && n) { const l = (dl.appuntamenti || []).concat(dl.chiamate || []); for (let i = 0; i < l.length; i++) { const x = l[i]; if (x && x.r && String(x.r.li) === n && x.r.c && x.r.c.k) return String(x.r.c.k); } }
   } catch(e) {}
   return '';
+}
+/* ---- MENU IN ALTO dell'app ufficio: le voci che l'azienda non usa si possono spegnere (impostazioni.menuOff) ---- */
+const MENU_UFF = [['calendario', 'Calendario'], ['agenda', 'Riepilogo'], ['posta', 'Interventi in arrivo'], ['richieste', 'Richieste dei tecnici'], ['carichi', 'Carico/Scarico cantiere'], ['ufficio', 'Invio ai tecnici'], ['incassi', 'Incassi']];
+function menuOn(k){ return !(Array.isArray(impostazioni.menuOff) && impostazioni.menuOff.indexOf(k) >= 0); }
+function applicaMenuUff(){
+  document.querySelectorAll('#nav-uff [data-nav]').forEach(b => { const k = b.dataset.nav; b.style.display = (k === 'impostazioni' || menuOn(k)) ? '' : 'none'; });
+}
+function disegnaMenuUff(){
+  const box = $('#menu-uff'); if (!box) return; box.hidden = !inUfficio; if (!inUfficio) return;
+  const L = $('#menu-uff-lista'); if (L.contains(document.activeElement)) return;
+  L.innerHTML = MENU_UFF.map(x => '<label class="spunta"><input type="checkbox" data-menu="' + x[0] + '"' + (menuOn(x[0]) ? ' checked' : '') + (inRemoto ? ' disabled' : '') + '> ' + esc(x[1]) + '</label>').join('');
+}
+function avviaMenuUff(){
+  const L = $('#menu-uff-lista'); if (!L || L.dataset.pronto) return; L.dataset.pronto = '1';
+  L.addEventListener('change', e => {
+    const k = e.target.dataset.menu; if (!k) return;
+    const off = (Array.isArray(impostazioni.menuOff) ? impostazioni.menuOff : []).filter(x => x !== k); if (!e.target.checked) off.push(k);
+    if (off.length >= MENU_UFF.length) { e.target.checked = true; mostraAvviso('Lascia acceso almeno una voce.'); return; }
+    impostazioni.menuOff = off; salvaImpostazioni(); applicaMenuUff(); try { aggiornaNav(); disegnaAgenda(); } catch(x) {}
+  });
+  disegnaMenuUff(); applicaMenuUff();
 }
 /* ---- AUTOMAZIONI VERSO LEVANTE: bacheca e allegati senza premere i pulsanti (spente all'installazione) ---- */
 const cfgLev = () => Object.assign({bach: false, alleg: false, foto: false, prova: true}, impostazioni.autoLev || {});
