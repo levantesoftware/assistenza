@@ -822,6 +822,7 @@ select.rc-add{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margi
 #ctrl-d .copt[aria-pressed="true"]::before{content:'\2713\00a0'}
 /* gerarchia: le sezioni principali (striscia chiara, titolo grande) si staccano dalle sottosezioni (scheda bianca con freccetta a destra) */
 details.passo.rcee-blocco{margin-top:34px}
+#pdf-fatto,#pdf-lista p,#pdf-allegati{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 details.passo.rcee-blocco>summary{padding:8px 12px;background:var(--petrolio-c);border-radius:10px}
 details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
 #ctrl-d details.cm,#fg-d details.fa,#fg-d details.fi{background:#fff}
@@ -3412,6 +3413,7 @@ function disegnaScheda(){
       <div id="orari">${righeOrari()}</div>
       <div class="campo" style="margin:10px 0 0;max-width:220px"><label for="ore-man">Totale ore</label><input type="text" id="ore-man" inputmode="decimal" data-k="oreMan" maxlength="6" autocomplete="off" value="${esc(w.oreMan || '')}" placeholder="es. 3,5"><span class="aiuto" id="ore-man-h"></span></div>
       <div class="totale" id="ore-tot"></div>
+      <label class="spunta" style="margin:8px 0 0"><input type="checkbox" data-orecli="1"${w.oreNoCli ? '' : ' checked'}><span>Mostra le ore nel rapporto per il cliente</span></label>
       ${squadraHtml()}
       <button class="btn sec piccolo" type="button" id="b-add-orario"${w.orari.length >= 5 ? ' disabled' : ''}>Aggiungi una fascia</button>
       <div style="margin-top:14px;max-width:200px">${campoTesto('km', 'Km percorsi', {inputmode:'decimal'})}</div>
@@ -3731,6 +3733,7 @@ function collegaForm(){
     const t = e.target, d = t.dataset;
     if (d.tipoSel !== undefined) { const x = $('#f-tipo'); if (t.value === '__altro') { lavoro.tipoLibero = true; if (x) { x.hidden = false; x.value = ''; try { x.focus(); } catch(er) {} } lavoro.tipo = ''; } else { lavoro.tipoLibero = false; lavoro.tipo = t.value; if (x) { x.hidden = true; x.value = ''; } } bozzaModificata(); return; }
     if (d.allega !== undefined) { ultimiAllegati[+d.allega][destInvio === 'cli' ? 'onCli' : 'on'] = t.checked; aggiornaPulsantiInvio(); }
+    else if (d.orecli !== undefined) { lavoro.oreNoCli = !t.checked; bozzaModificata(); }
     else if (d.dc !== undefined) { lavoro.dc = t.checked; impSincronizzaChiamata(); bozzaModificata(); }
     else if (d.prat !== undefined) scegliCantiere(t.value);
     else if (t.id === 'sq-add') { if (t.value === '__altro') { const a = $('#sq-nome'), b2 = $('#sq-ok'); if (a) { a.style.display = ''; try { a.focus(); } catch(er) {} } if (b2) b2.style.display = ''; } else if (t.value !== '') { const c = sqColLiberi()[+t.value]; if (c) sqAggiungi(c.n, c.op); } }
@@ -3966,8 +3969,9 @@ function costruisciPdf(w, ctx){
 
   const oreManuali = numOre(w.oreMan) > 0;
   let tot = oreManuali ? Math.round(numOre(w.oreMan) * 60) : w.orari.reduce((s, o) => s + minFascia(o), 0);
-  titolo('Orari');
-  orariDaMostrare(w).forEach(o => coppia('Giorno ' + dataIT(o.data), (o.dal || '—') + ' – ' + (o.al || '—') + (pausaMin(o) ? ' (pausa ' + pausaTesto(o) + ')' : ''), !ctx.perCliente && (o.p_dal || o.p_al) ? 'Posizione registrata' : '', !ctx.perCliente && (o.p_dal || o.p_al) ? ((o.p_dal ? 'arrivo ' + o.p_dal.la + ', ' + o.p_dal.lo : '') + (o.p_al ? (o.p_dal ? ' · ' : '') + 'fine ' + o.p_al.la + ', ' + o.p_al.lo : '')) : ''));
+  const senzaOre = !!(ctx.perCliente && w.oreNoCli);          // il tecnico ha scelto di non far vedere le ore al cliente
+  if (!senzaOre) titolo('Orari');
+  if (!senzaOre) orariDaMostrare(w).forEach(o => coppia('Giorno ' + dataIT(o.data), (o.dal || '—') + ' – ' + (o.al || '—') + (pausaMin(o) ? ' (pausa ' + pausaTesto(o) + ')' : ''), !ctx.perCliente && (o.p_dal || o.p_al) ? 'Posizione registrata' : '', !ctx.perCliente && (o.p_dal || o.p_al) ? ((o.p_dal ? 'arrivo ' + o.p_dal.la + ', ' + o.p_dal.lo : '') + (o.p_al ? (o.p_dal ? ' · ' : '') + 'fine ' + o.p_al.la + ', ' + o.p_al.lo : '')) : ''));
   if (!ctx.perCliente && !oreManuali) w.orari.forEach(o => {
     const L = [[o.p_dal, 'Apri la posizione di arrivo in Google Maps'], [o.p_al, 'Apri la posizione di fine in Google Maps']].filter(x => x[0]);
     if (!L.length) return;
@@ -3975,7 +3979,8 @@ function costruisciPdf(w, ctx){
     L.forEach(x => { doc.textWithLink(x[1], M, y + 3, {url: linkMappa(x[0])}); y += 5.5; });
     y += 1;
   });
-  coppia('Ore totali', tot ? fmtOre(tot) : '', 'Km percorsi', w.km);
+  if (senzaOre) { if (w.km) { titolo('Viaggio'); coppia('Km percorsi', w.km, '', ''); } }
+  else coppia('Ore totali', tot ? fmtOre(tot) : '', 'Km percorsi', w.km);
 
   titolo('Materiali');
   const mats = (w.materiali || []).filter(m => m.descr || m.codice || m.qta);
@@ -8864,7 +8869,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.116.2 (30/11/2026)';
+const VERSIONE_APP = '1.117.0 (30/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -9837,7 +9842,7 @@ function passaggioHtml(w){
   const cc = passaggioColleghi(w);
   const prec = (w.storia || []).length ? `<p class="aiuto" style="margin:0 0 8px">Questo intervento è già passato per: ${(w.storia || []).map(s => '<b>' + esc(s.n) + '</b>' + (passaggioFasce(s) ? ' (' + esc(passaggioFasce(s)) + ')' : '')).join(', ')}.</p>` : '';
   const dec = w.passatoA ? `<div class="avviso info" style="margin:0 0 10px"><b>${esc(passA(w.passatoA.n))}</b> il ${esc(dataIT(isoGiorno(new Date(w.passatoA.quando))))} alle ${esc(hhmm(new Date(w.passatoA.quando)))}. L'intervento è in sola lettura. <button class="btn chiaro piccolo" id="b-pass-annulla" type="button">Lo riprendo io</button></div>` : '';
-  return `<details class="passo" id="pass-d"><summary><h2>Passa a un collega</h2><span class="aiuto">se non riesci a finire</span></summary>
+  return `<details class="passo rcee-blocco" id="pass-d"><summary><h2>Passa a un collega</h2><span class="aiuto">se non riesci a finire</span></summary>
     <div>${prec}${dec}
     <p class="aiuto" style="margin:0 0 8px">Il collega riceve tutto quello che hai compilato (relazione, materiali, foto, orari) e continua lui. Le tue ore restano tue: l'ufficio vede chi ha fatto cosa. Se l'orario di fine è vuoto lo chiudo all'ora del passaggio.</p>
     <div class="campo"><label for="pass-col">Collega</label><select id="pass-col"><option value="">— scegli —</option>${cc.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join('')}<option value="__uff">Non so: lo decide l'ufficio</option><option value="__altro">Altro (scrivo il nome)</option></select>
@@ -10152,7 +10157,7 @@ function datiIntervento(w, pdf, cliFile){
     importi: impPerUfficio(w),
     ric: w.ric || undefined, voce: vocDati('int:' + w.id), ctrl: (w.ctrl || []).length ? ctrlDati(w) : undefined, fg: (w.fg || []).length ? fgDati(w) : undefined,
     portato: (w.portato || []).filter(pp => ptResto(w, pp) > 0 || !qNum(pp.qta) && !portatoUsato(w, pp)).map(pp => ({codice: pp.codice || '', descr: pp.descr || '', qta: qNum(pp.qta) ? qtaTesto(ptResto(w, pp)) : (pp.qta || ''), um: pp.um || ''})),
-    storia: (w.storia || []).length ? w.storia : undefined, tecnicoOp: ((w.storia || []).length && datiReali && datiReali.meOp != null) ? datiReali.meOp : undefined,
+    storia: (w.storia || []).length ? w.storia : undefined, tecnicoOp: (datiReali && datiReali.meOp != null) ? datiReali.meOp : undefined,
     cli: w.inviatoCli || 0, cliMail: !!String(w.email || '').trim(), cliEmail: String(w.email || '').trim() || undefined, cliFile: cliFile ? [cliFile] : undefined,
     file: pdf || [], inviato: Date.now()};
 }
@@ -10233,7 +10238,7 @@ function ripartizione(r){
   if (Array.isArray(r.rip) && r.rip.length) return r.rip;
   const sp = sqPersone(r);
   if (sp) return sp.map(x => ({c: codiceDi(c, x.op) || (man[0] || {cod: 'M0'}).cod, o: x.min ? csvNum(Math.round(x.min / 60 * 100) / 100, true) : '', p: x.n}));
-  return [{c: (man[0] || {cod: 'M0'}).cod, o: tot ? csvNum(tot, true) : ''}];
+  return [{c: codiceDi(c, r.tecnicoOp) || (man[0] || {cod: 'M0'}).cod, o: tot ? csvNum(tot, true) : ''}];
 }
 function minutiTotali(r){ const man = Math.round(numOre(r.ore) * 60); return man > 0 ? man : (r.orari || []).reduce((s, o) => s + minFascia(o), 0); }
 function csvNum(v, virg){
