@@ -839,7 +839,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   <button type="button" data-nav="agenda" aria-pressed="true">Riepilogo</button>
   <button type="button" data-nav="posta" aria-pressed="false">Interventi in arrivo<span class="badge" id="nav-badge" hidden></span></button>
   <button type="button" data-nav="richieste" aria-pressed="false">Richieste dei tecnici<span class="badge" id="nav-badge-rq" hidden></span></button>
-  <button type="button" data-nav="carichi" aria-pressed="false">Carichi cantiere<span class="badge" id="nav-badge-car" hidden></span></button>
+  <button type="button" data-nav="carichi" aria-pressed="false">Carico/Scarico cantiere<span class="badge" id="nav-badge-car" hidden></span></button>
   <button type="button" data-nav="ufficio" aria-pressed="false">Invio ai tecnici<span class="badge" id="nav-badge-inv" hidden></span></button>
   <button type="button" data-nav="incassi" aria-pressed="false">Incassi</button>
   <button type="button" data-nav="impostazioni" aria-pressed="false">Impostazioni</button>
@@ -996,8 +996,8 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   <div id="cs-modale" hidden>
     <div class="ed-fogli">
       <b>Carico / Scarico cantiere</b>
-      <p class="aiuto" style="margin:2px 0 8px">La lista del materiale che esce dal magazzino per un cantiere (<b>Carico</b>) o che torna indietro (<b>Rientro</b>). L'ufficio la manda nella bacheca di Levante.</p>
-      <div style="display:flex;gap:8px;margin:0 0 8px"><button class="btn" type="button" data-csdir="carico" id="cs-d-carico" style="flex:1;margin:0">Carico</button><button class="btn sec" type="button" data-csdir="rientro" id="cs-d-rientro" style="flex:1;margin:0">Rientro</button></div>
+      <p class="aiuto" style="margin:2px 0 8px">La lista del materiale che esce dal magazzino per un cantiere (<b>Carico</b>) o che torna indietro (<b>Scarico</b>). L'ufficio la manda nella bacheca di Levante.</p>
+      <div style="display:flex;gap:8px;margin:0 0 8px"><button class="btn" type="button" data-csdir="carico" id="cs-d-carico" style="flex:1;margin:0">Carico</button><button class="btn sec" type="button" data-csdir="rientro" id="cs-d-rientro" style="flex:1;margin:0">Scarico</button></div>
       <label for="cs-cant" style="font-weight:700">Cantiere</label>
       <select id="cs-cant"></select>
       <input type="text" id="cs-nome" placeholder="Nome del cantiere (se non è nell'elenco)" autocomplete="off" style="margin-top:6px">
@@ -1447,9 +1447,9 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   <section id="v-carichi" class="view">
     <header class="barra fissa">
       <button class="btn chiaro piccolo" id="b-indietro-carichi" type="button">Indietro</button>
-      <h1>Carichi cantiere</h1>
+      <h1>Carico/Scarico cantiere</h1>
     </header>
-    <p class="aiuto" style="margin:0 0 8px">Le liste del materiale che i tecnici portano dal magazzino ai cantieri (o riportano indietro). «Manda in bacheca» crea in Levante un documento <b>Palmare</b>: lo trovi nella bacheca e lo carichi sul cantiere. Ogni invio è un documento nuovo, mai una sostituzione.</p>
+    <p class="aiuto" style="margin:0 0 8px">Le liste di <b>Carico</b> e di <b>Scarico</b> del materiale dei cantieri, arrivate dai tecnici (stesso elenco per tutte e due). «Manda in bacheca» crea in Levante un documento <b>Palmare</b>: lo trovi nella bacheca e lo carichi sul cantiere. Ogni invio è un documento nuovo, mai una sostituzione.</p>
     <label class="spunta"><input type="checkbox" id="car-tutti"> Mostra anche le liste già mandate</label>
     <div id="car-elenco" style="margin-top:12px"></div>
   </section>
@@ -1690,7 +1690,7 @@ const maius = s => s.charAt(0).toUpperCase() + s.slice(1);
 const giornoLungo = d => maius(d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'}));
 const dataIT = iso => { if (!iso) return ''; const [y,m,d] = iso.slice(0,10).split('-'); return `${d}/${m}/${y}`; };
 /* ---- piu' postazioni: lo stato dell'app (interventi ricevuti, invii, impostazioni) e' condiviso dal servizio del PC server ---- */
-const CONDIVISE = ['ass_posta', 'ass_inviati', 'ass_auto_inv', 'ass_impostazioni', 'ass_passaggi_uff'];
+const CONDIVISE = ['ass_posta', 'ass_inviati', 'ass_auto_inv', 'ass_impostazioni', 'ass_passaggi_uff', 'ass_carichi_uff', 'ass_auto_exp', 'ass_auto_reg'];
 const sync = {on: false, login: false, rev: {}, base: {}, ultima: 0, attesa: {}, occupato: false, inviando: false, t: 0, ui: 0};
 const jsonUguale = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const chiaveP = r => (r.id || '') + '|' + (r.data || '') + '|' + (r.cliente || '');
@@ -1718,6 +1718,21 @@ function unisci(k, base, loc, rem, init){
     if (!Array.isArray(loc) || !Array.isArray(rem)) return Array.isArray(rem) ? rem : loc;
     const m = new Map(); rem.concat(loc).forEach(x => { if (!x || !x.k) return; const v = m.get(x.k); if (!v) { m.set(x.k, x); return; } const o = Object.assign({}, v, x); o.completo = !!(v.completo || x.completo); o.a = x.a || v.a || ''; o.scelto = !!(v.scelto || x.scelto); o.nascosto = !!(v.nascosto || x.nascosto) || undefined; o.mandato = x.mandato || v.mandato; o.src = Array.from(new Set((v.src || []).concat(x.src || []))); if (v.completo && !x.completo) o.via = v.via; m.set(x.k, o); });
     return Array.from(m.values());
+  }
+  if (k === 'ass_carichi_uff') {          // liste Carico/Scarico cantiere: unione per chiave; «mandato» e «nascosto» non si perdono
+    if (!Array.isArray(loc) || !Array.isArray(rem)) return Array.isArray(rem) ? rem : loc;
+    const m = new Map(); rem.concat(loc).forEach(x => { if (!x || !x.k) return; const v = m.get(x.k); if (!v) { m.set(x.k, x); return; } const o = Object.assign({}, v, x); if (v.mandato || x.mandato) o.mandato = x.mandato || v.mandato; if (v.nascosto || x.nascosto) o.nascosto = true; m.set(x.k, o); });
+    return Array.from(m.values()).sort((a, b) => (b.rec || 0) - (a.rec || 0)).slice(0, 400);
+  }
+  if (k === 'ass_auto_reg') {          // registro delle automazioni: unione delle voci, le piu' recenti prima
+    if (!Array.isArray(loc) || !Array.isArray(rem)) return Array.isArray(rem) ? rem : loc;
+    const m = new Map(); rem.concat(loc).forEach(x => { if (x) m.set((x.q || 0) + '|' + x.tipo + '|' + x.cli + '|' + x.t, x); });
+    return Array.from(m.values()).sort((a, b) => (b.q || 0) - (a.q || 0)).slice(0, 100);
+  }
+  if (k === 'ass_auto_exp') {          // invio dopo l'esportazione: vale lo stato piu' recente; gli invii gia' fatti ai tecnici si sommano
+    const a = loc || {}, b = rem || {}, ult = (a.agg || 0) > (b.agg || 0) ? a : (a.agg || 0) < (b.agg || 0) ? b : (init ? b : a), o = Object.assign({}, ult);
+    o.per = Object.assign({}, b.per || {}, a.per || {}); Object.keys(o.per).forEach(t => { o.per[t] = Math.max((a.per || {})[t] || 0, (b.per || {})[t] || 0); });
+    return o;
   }
   if (k === 'ass_inviati') {
     const o = Object.assign({}, rem); Object.keys(loc || {}).forEach(id => { if (!o[id] || String((loc[id] || {}).quando || '') >= String(o[id].quando || '')) o[id] = loc[id]; }); return o;
@@ -1790,6 +1805,7 @@ function applicaLocale(k, v){
     if (!inWorker && workerVivo && notificaPostaOk) { const nr = posta.filter(r => !r.fatto && r.rich && !prima.has(chiavePosta(r))).length; if (nr) { try { avvisaDesktop('Un tecnico è libero', nr === 1 ? 'Nuova richiesta di chiamate dai tecnici.' : nr + ' nuove richieste di chiamate dai tecnici.'); } catch(e) {} } const n = posta.filter(r => !r.fatto && !r.rich && !prima.has(chiavePosta(r))).length; if (n) { try { avvisaDesktop('Nuovo intervento in arrivo', n === 1 ? 'Un intervento da registrare.' : n + ' interventi da registrare.'); } catch(e) {} } }
   }
   if (k === 'ass_passaggi_uff') { passaggi = Array.isArray(copia) ? copia : []; }
+  if (k === 'ass_carichi_uff') { carichi = Array.isArray(copia) ? copia : []; }
   if (k === 'ass_impostazioni') { impostazioni = Object.assign({azienda: '', tecnico: ''}, copia || {}); try { limiteTecniciCambiato(); } catch(e) {} }
   clearTimeout(sync.ui); sync.ui = setTimeout(rinfresca, 150);
 }
@@ -2159,7 +2175,7 @@ function riepilogoUfficio(){          // ufficio: cosa c'e' da fare, con un tocc
   let h = '<div class="riep">' + riga('cal', 'Oggi in agenda', oggiL.length > oggiN ? (oggiL.length - oggiN) + ' già fatti o registrati' : (oggiN ? '' : 'Nessun appuntamento'), oggiN, '');
   h += riga('posta', 'Interventi da registrare', 'arrivati dai tecnici', daReg, daReg ? 'arancio' : 'ok');
   if (rich) h += riga('richieste', 'Richieste dei tecnici', 'da gestire', rich, 'arancio');
-  try { const nc = carichi.filter(x => !x.mandato && !x.nascosto).length; if (nc) h += riga('carichi', 'Carichi cantiere', 'da mandare in bacheca', nc, 'arancio'); } catch(e) {}
+  try { const nc = carichi.filter(x => !x.mandato && !x.nascosto).length; if (nc) h += riga('carichi', 'Carico/Scarico cantiere', 'da mandare in bacheca', nc, 'arancio'); } catch(e) {}
   if (sr.length) h += `<details class="riep-d"><summary class="riep-r rosso"><span>Appuntamenti senza rapporto<small>ultimi 7 giorni, non è arrivato nessun intervento</small></span><span class="n">${sr.length}</span></summary>${sr.slice(0, 40).map(a => `<button type="button" class="riep-v" data-rid="${esc(a.id)}"><b>${esc(dataIT(isoGiorno(a.inizio)).slice(0, 5))} ${esc(hhmm(a.inizio))}</b> ${esc(a.titolo)}<small>${esc(a.tecnico_nome || 'senza tecnico')}</small></button>`).join('')}</details>`;
   if (ch.length) h += riga('chiamate', 'Chiamate aperte', chS ? chS + (chS === 1 ? ' senza tecnico' : ' senza tecnico') : 'tutte assegnate', ch.length, chS ? 'rosso' : '');
   if (nov) h += riga('invio', 'Novità da inviare ai tecnici', 'apri «Invio ai tecnici»', nov, 'arancio');
@@ -7133,7 +7149,7 @@ function csDisegna(){
   sel.innerHTML = '<option value="">' + (ca.length ? 'Un altro cantiere (scrivi il nome)' : 'Scrivi il nome del cantiere') + '</option>' + ca.map(c => '<option value="' + esc(csIdCant(c)) + '"' + (s.cant === csIdCant(c) ? ' selected' : '') + '>' + esc((c.cod ? c.cod + ' · ' : '') + titoloCn(c)) + '</option>').join('');
   const nm = $('#cs-nome'); nm.hidden = !!s.cant; if (document.activeElement !== nm) nm.value = s.nome || '';
   const L = $('#cs-lista');
-  L.innerHTML = s.righe.length ? '<p class="aiuto" style="margin:6px 0 0"><b>' + s.righe.length + (s.righe.length === 1 ? ' articolo' : ' articoli') + '</b> · ' + (s.dir === 'carico' ? 'escono dal magazzino' : 'rientrano in magazzino') + '</p>' + s.righe.map((r, i) => '<div class="cs-riga"><div>' + esc(r.d || r.c) + '<span class="cd">' + esc(r.c || 'senza codice') + ' · ' + esc(r.u || 'pz') + '</span></div><input type="text" inputmode="decimal" data-csq="' + i + '" value="' + esc(r.q) + '" aria-label="Quantità" autocomplete="off"><button class="togli" type="button" data-csdel="' + i + '" aria-label="Togli">×</button></div>').join('') : '<p class="aiuto" style="margin:8px 0">Ancora nessun articolo: cercalo, scansionalo o scrivilo a mano.</p>';
+  L.innerHTML = s.righe.length ? '<p class="aiuto" style="margin:6px 0 0"><b>' + s.righe.length + (s.righe.length === 1 ? ' articolo' : ' articoli') + '</b> · ' + (s.dir === 'carico' ? 'escono dal magazzino' : 'tornano in magazzino') + '</p>' + s.righe.map((r, i) => '<div class="cs-riga"><div>' + esc(r.d || r.c) + '<span class="cd">' + esc(r.c || 'senza codice') + ' · ' + esc(r.u || 'pz') + '</span></div><input type="text" inputmode="decimal" data-csq="' + i + '" value="' + esc(r.q) + '" aria-label="Quantità" autocomplete="off"><button class="togli" type="button" data-csdel="' + i + '" aria-label="Togli">×</button></div>').join('') : '<p class="aiuto" style="margin:8px 0">Ancora nessun articolo: cercalo, scansionalo o scrivilo a mano.</p>';
 }
 function csAggiungi(a, q){
   q = q > 0 ? q : 1; const s = csLeggi(), cod = String(a[0] || '').trim();
@@ -7158,11 +7174,11 @@ async function csInvia(){
   const ora = new Date(), g = isoGiorno(ora), hm = hhmm(ora), etC = ca ? ((ca.cod ? ca.cod + ' ' : '') + ca.nome).trim() : nome;
   const o = {assist: 'carico', v: 1, id: 'cs-' + ora.getTime(), data: g, ora: hm, tecnico: chi, dir: s.dir, cantiere: ca, nome, righe: righe.map(r => ({c: r.c, d: r.d, u: r.u, q: String(csNum(r.q)).replace('.', ',')}))};
   if (impostazioni.avvSub) o.avv = impostazioni.avvSub;
-  const base = (s.dir === 'carico' ? 'Carico_' : 'Rientro_') + slugNome(etC) + '_' + g + '_' + hm.replace(':', '');
+  const base = (s.dir === 'carico' ? 'Carico_' : 'Scarico_') + slugNome(etC) + '_' + g + '_' + hm.replace(':', '');
   let fl = [new File([JSON.stringify(o)], 'Dati_' + base + '.txt', {type: 'text/plain'})];
   try { if (protezioneAttiva() && scaricaPossibile) fl = await Promise.all(fl.map(cifraFile)); } catch(e) { m.textContent = 'Non sono riuscito a preparare il file (' + ((e && e.message) || e) + ').'; return; }
-  const oggetto = (s.dir === 'carico' ? 'Carico cantiere - ' : 'Rientro da cantiere - ') + etC + ' - ' + chi + ' - ' + dataIT(g) + ' ' + hm;
-  const corpo = (s.dir === 'carico' ? 'Carico cantiere' : 'Rientro da cantiere') + '\nCantiere: ' + etC + '\nTecnico: ' + chi + '\n' + dataIT(g) + ' ' + hm + '\n\n' + righe.map(r => (r.c ? r.c + ' ' : '') + r.d + ' x ' + r.q).join('\n');
+  const oggetto = (s.dir === 'carico' ? 'Carico cantiere - ' : 'Scarico cantiere - ') + etC + ' - ' + chi + ' - ' + dataIT(g) + ' ' + hm;
+  const corpo = (s.dir === 'carico' ? 'Carico cantiere' : 'Scarico cantiere') + '\nCantiere: ' + etC + '\nTecnico: ' + chi + '\n' + dataIT(g) + ' ' + hm + '\n\n' + righe.map(r => (r.c ? r.c + ' ' : '') + r.d + ' x ' + r.q).join('\n');
   const fatto = () => { s.righe = []; csSalva(); csDisegna(); try { mostraAvviso('Lista inviata all\'ufficio.'); } catch(e) {} };
   if (navigator.canShare && navigator.canShare({files: fl})) {
     try {
@@ -7232,12 +7248,12 @@ function disegnaCarichi(){
     const da = g.L.filter(i => !carichi[i].mandato), dirs = new Set(da.map(i => carichi[i].dir));
     return '<div class="car-g" data-g="' + esc(g.k) + '"><b>' + esc(g.nome) + '</b>' + g.L.map(i => {
       const x = carichi[i], tot = x.righe.length;
-      return '<div class="car-l"><label class="spunta" style="display:flex;gap:8px"><input type="checkbox" data-carsel="' + i + '"' + (x.mandato ? ' disabled' : ' checked') + '> <span><b>' + (x.dir === 'carico' ? 'Carico' : 'Rientro') + '</b> · ' + esc(x.tecnico) + ' · ' + esc(dataIT(x.data)) + ' ' + esc(x.ora) + ' · ' + tot + (tot === 1 ? ' riga' : ' righe') + '</span></label>'
+      return '<div class="car-l"><label class="spunta" style="display:flex;gap:8px"><input type="checkbox" data-carsel="' + i + '"' + (x.mandato ? ' disabled' : ' checked') + '> <span><b>' + (x.dir === 'carico' ? 'Carico' : 'Scarico') + '</b> · ' + esc(x.tecnico) + ' · ' + esc(dataIT(x.data)) + ' ' + esc(x.ora) + ' · ' + tot + (tot === 1 ? ' riga' : ' righe') + '</span></label>'
         + (x.mandato ? '<div class="aiuto" style="margin:2px 0 0 26px">Mandata in bacheca come ' + esc((x.mandato.docs || []).join(', ')) + ' · ' + esc(dataIT(String(x.mandato.quando || '').slice(0, 10))) + '</div>' : '')
         + '<details style="margin:2px 0 0 26px"><summary class="aiuto">Vedi le righe</summary>' + x.righe.map(r => '<div class="aiuto" style="margin:2px 0">' + esc(r.c ? r.c + ' · ' : '') + esc(r.d) + ' × ' + esc(r.q) + (r.u ? ' ' + esc(r.u) : '') + '</div>').join('') + '</details>'
         + (x.mandato ? '' : '<button class="btn chiaro piccolo" type="button" data-carnasc="' + i + '" style="margin:4px 0 0 26px">Non serve</button>') + '</div>';
     }).join('')
-    + (da.length ? (dirs.size > 1 ? '<div style="margin:8px 0 4px"><label class="spunta" style="display:flex;gap:8px"><input type="radio" name="car-modo-' + esc(g.k) + '" value="uno" checked> <span>Un solo documento: il rientro va in negativo e Levante fa la somma</span></label><label class="spunta" style="display:flex;gap:8px"><input type="radio" name="car-modo-' + esc(g.k) + '" value="due"> <span>Due documenti: «Carico cantiere» e «Scarico cantiere», quantità tutte positive</span></label></div>' : '')
+    + (da.length ? (dirs.size > 1 ? '<div style="margin:8px 0 4px"><label class="spunta" style="display:flex;gap:8px"><input type="radio" name="car-modo-' + esc(g.k) + '" value="uno" checked> <span>Un solo documento: lo scarico va in negativo e Levante fa la somma</span></label><label class="spunta" style="display:flex;gap:8px"><input type="radio" name="car-modo-' + esc(g.k) + '" value="due"> <span>Due documenti: «Carico cantiere» e «Scarico cantiere», quantità tutte positive</span></label></div>' : '')
       + '<button class="btn piccolo" type="button" data-carmanda="' + esc(g.k) + '"' + (inRemoto ? ' disabled' : '') + ' style="margin:8px 0 0">Manda in bacheca</button>' : '') + '</div>';
   }).join('');
 }
@@ -8833,7 +8849,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.115.0 (30/11/2026)';
+const VERSIONE_APP = '1.115.2 (30/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -10607,7 +10623,7 @@ async function leggiPosta(files){
   $('#posta-msg').textContent = (nuoviRq ? nuoviRq + (nuoviRq === 1 ? ' richiesta di chiamate' : ' richieste di chiamate') + ' (nella sezione Richieste dei tecnici), ' : '') + nuovi + (nuovi === 1 ? ' intervento nuovo' : ' interventi nuovi') + (agg ? ', ' + agg + ' aggiornati' : '') + (pdf ? ', ' + pdf + ' PDF caricati' : '') + (nZip ? ' (da ' + (nZip === 1 ? 'uno zip' : nZip + ' zip') + ')' : '') + (altri ? '. ' + altri + ' file non riconosciuti (ignorati)' : '') + '.' + (protetti ? ' ⚠ ' + protetti + (protetti === 1 ? ' file protetto non letto' : ' file protetti non letti') + ': ' + motivoProt + '.' : '');
   if (nAvv) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nAvv + (nAvv === 1 ? ' tecnico ha attivato gli avvisi.' : ' tecnici hanno attivato gli avvisi.'); }
   if (nPass) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nPass + (nPass === 1 ? ' passaggio tra tecnici.' : ' passaggi tra tecnici.'); }
-  if (nCar) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nCar + (nCar === 1 ? ' lista di carico cantiere (sezione Carichi cantiere).' : ' liste di carico cantiere (sezione Carichi cantiere).'); try { aggiornaNav(); } catch(e) {} }
+  if (nCar) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nCar + (nCar === 1 ? ' lista di carico/scarico cantiere (sezione Carico/Scarico cantiere).' : ' liste di carico/scarico cantiere (sezione Carico/Scarico cantiere).'); try { aggiornaNav(); } catch(e) {} }
   disegnaPosta();
   try { disegnaRichieste(); } catch(e) {}
   try { disegnaCarichi(); } catch(e) {}
@@ -10983,12 +10999,13 @@ function avviaServizio(){
 /* ---- 1.19: invio automatico serale, avvisi sul desktop, ricerca globale (solo ufficio) ---- */
 const cfgAuto = () => Object.assign({attivo: false, ora: '18:00', weekend: false}, impostazioni.autoInvio || {});
 /* invio automatico anche subito dopo ogni esportazione da Levante (spento all'installazione) */
+const scriviExp = st => { st.agg = Date.now(); store.set('ass_auto_exp', st); };
 const cfgExp = () => Object.assign({attivo: false, da: '07:00', a: '19:00', min: 30}, impostazioni.autoExp || {});
 function notaEsportazione(nome){
   const c = cfgExp(); if (!c.attivo || !nome) return;
   let st = store.get('ass_auto_exp', {});
-  if (!st.nome) { st = Object.assign(st, {nome, daFare: false}); store.set('ass_auto_exp', st); return; }          // la prima esportazione vista fa solo da riferimento
-  if (st.nome !== nome) { st.nome = nome; st.daFare = true; st.visto = Date.now(); st.tent = 0; delete st.ultimo; store.set('ass_auto_exp', st); }
+  if (!st.nome) { st = Object.assign(st, {nome, daFare: false}); scriviExp(st); return; }          // la prima esportazione vista fa solo da riferimento
+  if (st.nome !== nome) { st.nome = nome; st.daFare = true; st.visto = Date.now(); st.tent = 0; delete st.ultimo; scriviExp(st); }
 }
 async function giroDopoEsportazione(){
   const c = cfgExp(); if (!inUfficio || inRemoto || !c.attivo || !smtpPronto || !datiLevante || autoOccupato || !faAutomatismi()) return;
@@ -11002,7 +11019,7 @@ async function giroDopoEsportazione(){
   const per = costruisciPer(), ultimi = st.per || {}, inAttesa = [];
   const da = idDaMandare(per, leggiInviati(), og).filter(id => { const t = ultimi[id]; if (t && Date.now() - t < c.min * 60000) { inAttesa.push(id); return false; } return true; });
   if (!da.length) {
-    if (!inAttesa.length) { st.daFare = false; st.esito = 'nessun tecnico con novità (controllo alle ' + hhmm(ora) + ').'; store.set('ass_auto_exp', st); disegnaAutoInvio(); }
+    if (!inAttesa.length) { st.daFare = false; st.esito = 'nessun tecnico con novità (controllo alle ' + hhmm(ora) + ').'; scriviExp(st); disegnaAutoInvio(); }
     return;
   }
   if (sync.on) { const cl = await chiamaSync('stato-claim', {nome: 'autoinvio-exp', secondi: 180}); if (!cl || !cl.preso) return; }
@@ -11018,7 +11035,7 @@ async function giroDopoEsportazione(){
     }
     if (!ko && !inAttesa.length) st.daFare = false;
     st.esito = 'inviato alle ' + hhmm(new Date()) + ' dopo l\'esportazione – ' + out.join(' · ') + (ko ? (st.tent < 3 ? ' (riprovo tra 15 minuti)' : ' (ho smesso di riprovare: invia a mano)') : '') + (inAttesa.length ? ' (' + inAttesa.length + (inAttesa.length === 1 ? ' tecnico aspetta' : ' tecnici aspettano') + ' l\'intervallo minimo)' : '');
-    store.set('ass_auto_exp', st);
+    scriviExp(st);
     mostraAvviso('Invio dopo l\'esportazione: ' + out.join(' · '), '', null, 20000);
   } finally { autoOccupato = false; disegnaAutoInvio(); try { disegnaUfficio(); } catch(e) {} }
 }
@@ -11125,7 +11142,7 @@ function avviaExtraUfficio(){
   $('#ai-ora').onchange = e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) salvaAuto({ora: e.target.value}); };
   $('#ai-weekend').onchange = e => salvaAuto({weekend: e.target.checked});
   const salvaExp = patch => { impostazioni.autoExp = Object.assign(cfgExp(), patch); salvaImpostazioni(); disegnaAutoInvio(); };
-  $('#ae-attivo').onchange = e => { const on = e.target.checked; salvaExp({attivo: on}); if (on) { store.set('ass_auto_exp', {nome: ultimoZipLetto || '', daFare: false, per: {}, esito: ''}); disegnaAutoInvio(); } };
+  $('#ae-attivo').onchange = e => { const on = e.target.checked; salvaExp({attivo: on}); if (on) { scriviExp({nome: ultimoZipLetto || '', daFare: false, per: {}, esito: ''}); disegnaAutoInvio(); } };
   $('#ae-da').onchange = e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) salvaExp({da: e.target.value}); };
   $('#ae-a').onchange = e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) salvaExp({a: e.target.value}); };
   $('#ae-min').onchange = e => salvaExp({min: +e.target.value || 30});
