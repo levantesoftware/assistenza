@@ -1,12 +1,12 @@
 {
- "versione": "1.111.1",
+ "versione": "1.117.1",
  "canale": "stabile",
- "data": "2026-11-29",
+ "data": "2026-11-30",
  "novita": [
-  "Aggiunta Campanella Avvisi"
+  "Bug Fix"
  ],
- "pacchetto": "aggiornamento_1.111.1.zip",
- "sha256": "4938a2bd7db0a1a50e552cab0246a5a796dcf9d2635ab15298adc9199944f478",
- "firma": "Osqsj0LPDSqyLctxZ3T6I1EOzquSe3lbQQqFDmeIuE3SDZH3ImxCvfzRfSkbwlziwOv3Meod0gIoz_FtN7RcAg",
- "dimensione": 1656890
+ "pacchetto": "aggiornamento_1.117.1.zip",
+ "sha256": "91cfff91618677cabbc4465aede28e7b1281f5429097b6baf88592696e226eaf",
+ "firma": "wcmBjXQC92Y2rxdsxdGJKWB28QdBwk7sfFNkxsl3cTtWG_AYMCe8EyGsnXrTFWA0DHgOnbaNCwX6PI0fP-O1Cw",
+ "dimensione": 1668955
 }
