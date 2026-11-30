@@ -1196,6 +1196,13 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <textarea id="tipi-int" rows="6" aria-label="Tipi di intervento, uno per riga"></textarea>
     </div>
     <div class="solo-uff">
+    <h2 class="giorno" style="margin-top:26px">Voci del menu in alto (app ufficio)</h2>
+    <div id="menu-uff" hidden style="margin:0 0 12px">
+      <p class="aiuto" style="margin:0 0 8px">Togli la spunta alle voci che la tua azienda non usa: spariscono dal menu e dal Riepilogo, così non creano confusione. Si possono riaccendere quando vuoi, i dati restano. «Impostazioni» resta sempre.</p>
+      <div id="menu-uff-lista"></div>
+    </div>
+    </div>
+    <div class="solo-uff">
     <h2 class="giorno" style="margin-top:26px">Sezioni dell'app dei tecnici</h2>
     <p class="aiuto" style="margin:0 0 8px">Scegli quali parti della scheda vede il tecnico: per tutta l'azienda e, se serve, diverse per ogni tecnico (per esempio chi fa solo F-gas). Le sezioni partono con il prossimo file che gli mandi. Se non imposti niente, tutti vedono tutto. Una sezione spenta compare comunque se contiene già dei dati o se la richiede Levante. «Chi e dove», «Relazione», «Orari» ed «Esito e firma» ci sono sempre.</p>
     <div id="cfg-sez"></div>
@@ -1397,11 +1404,6 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <p class="aiuto" id="ae-stato" role="status" style="margin:8px 0 0"></p>
       <p class="aiuto" style="margin:4px 0 0">Parte da sola, qualche minuto dopo l'esportazione, solo per i tecnici con novità e con l'email scritta. Fuori dalla fascia oraria aspetta l'apertura. Puoi tenerlo acceso insieme all'invio serale: chi ha già ricevuto il file non lo riceve due volte. Spento all'installazione.</p>
       <p class="aiuto" style="margin:4px 0 0">Parte da sola solo per i tecnici con novità e con l'email scritta, usando l'ultima esportazione letta. Serve che l'app resti aperta su questo PC. Togli la spunta per tornare all'invio a mano.</p>
-    </div>
-      <div id="menu-uff" class="avviso info" hidden style="margin:0 0 12px">
-      <b>Voci del menu in alto</b>
-      <p class="aiuto" style="margin:4px 0 8px">Togli la spunta alle voci che la tua azienda non usa: spariscono dal menu e dal Riepilogo, così non creano confusione. Si possono riaccendere quando vuoi (tutto resta com'è).</p>
-      <div id="menu-uff-lista"></div>
     </div>
       <div id="auto-lev" class="avviso info" hidden style="margin:0 0 12px">
       <b>Automazioni verso Levante</b>
@@ -8469,7 +8471,7 @@ function impostaTabUff(t){
   const a = $('#uff-t-invio'), b = $('#uff-t-imp'); if (!a || !b) return;
   a.hidden = t !== 'invio'; b.hidden = t !== 'imp';
   document.querySelectorAll('[data-uff-tab]').forEach(x => { if (x.closest('#uff-tab')) x.setAttribute('aria-pressed', x.dataset.uffTab === t ? 'true' : 'false'); });
-  const v = $('#uff-imp-vuoto'); if (v) v.hidden = ['#uff-servizio', '#smtp-box', '#auto-inv', '#auto-esp', '#auto-lev', '#menu-uff'].some(k => { const x = $(k); return x && !x.hidden; });
+  const v = $('#uff-imp-vuoto'); if (v) v.hidden = ['#uff-servizio', '#smtp-box', '#auto-inv', '#auto-esp', '#auto-lev'].some(k => { const x = $(k); return x && !x.hidden; });
   window.scrollTo(0, 0);
 }
 function bloccoListino(id, nome){
@@ -8862,7 +8864,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.116.0 (30/11/2026)';
+const VERSIONE_APP = '1.116.2 (30/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -12076,7 +12078,7 @@ function avvia(){
   $('#b-inc-csv').onclick = scaricaIncassi;
   $('#b-pdf').onclick = creaPdf;
   /* impostazioni: le sezioni principali si aprono e chiudono col triangolino (all'inizio chiuse) */
-  const IMP_SEZ = ['Protezione dei file', 'Voci predefinite della ricevuta', 'Tipi di intervento', 'Sezioni dell\'app dei tecnici', 'Schede di manutenzione', 'Squadre', 'Numero delle ricevute', 'Funzioni per i tecnici', 'Pulizia dei file vecchi', 'Postazioni in rete', 'Licenza', 'Aggiornamenti del programma', 'Copia di sicurezza', 'Ufficio', 'Agenda in ufficio', 'Backup completo', 'Bacheca di Levante'];
+  const IMP_SEZ = ['Protezione dei file', 'Voci predefinite della ricevuta', 'Tipi di intervento', 'Voci del menu in alto (app ufficio)', 'Sezioni dell\'app dei tecnici', 'Schede di manutenzione', 'Squadre', 'Numero delle ricevute', 'Funzioni per i tecnici', 'Pulizia dei file vecchi', 'Postazioni in rete', 'Licenza', 'Aggiornamenti del programma', 'Copia di sicurezza', 'Ufficio', 'Agenda in ufficio', 'Backup completo', 'Bacheca di Levante'];
   (function impSezioni(){
     const v = document.getElementById('v-impostazioni'); if (!v) return;
     Array.prototype.slice.call(v.querySelectorAll('h2.giorno')).forEach(h => {
@@ -12093,6 +12095,7 @@ function avvia(){
     try { aggiornaPulizia(); } catch(e) {}
     try { aggiornaBackupCompleto(true); aggiornaUnitaBackup(); } catch(e) {}
     try { aggiornaBacheca(true); } catch(e) {}
+    try { avviaMenuUff(); disegnaMenuUff(); } catch(e) {}
     $('#i-azienda').value = impostazioni.azienda; $('#i-tecnico').value = impostazioni.tecnico; $('#i-email-ufficio').value = impostazioni.emailUfficio || ''; $('#i-posizione').checked = !!impostazioni.posizione;
     $('#i-privacy-on').checked = impostazioni.privacyOn !== false; $('#i-privacy').value = testoPrivacy(); $('#i-codice').value = impostazioni.codiceSic || ''; aggiornaCodiceStato();
     $('#i-frasi').value = frasiRapide().join('\n'); $('#i-frase-std').value = impostazioni.fraseStandard || FRASE_TUTTO_PREDEFINITA;
