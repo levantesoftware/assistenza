@@ -731,9 +731,13 @@ button.pos{margin-top:4px;font-size:13px}
 #dett-barra{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:25;background:var(--inchiostro);color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;max-width:620px;margin:0 auto;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 #dett-barra[hidden]{display:none}
 #dett-testo{flex:1;min-width:0;overflow-wrap:anywhere}
-#vm-modale,#rq-modale{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-#vm-modale[hidden],#rq-modale[hidden]{display:none}
-#vm-modale .ed-fogli,#rq-modale .ed-fogli{max-height:88vh;overflow:auto}
+#vm-modale,#rq-modale,#cs-modale{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#vm-modale[hidden],#rq-modale[hidden],#cs-modale[hidden]{display:none}
+#vm-modale .ed-fogli,#rq-modale .ed-fogli,#cs-modale .ed-fogli{max-height:88vh;overflow:auto}
+.cs-riga{display:grid;grid-template-columns:1fr 84px 36px;gap:6px;align-items:center;margin:6px 0;padding:6px 0;border-bottom:1px solid var(--linea,#d9dee3)}
+.cs-riga .cd{font-size:13px;opacity:.75;display:block}
+.car-g{border:1px solid var(--linea,#d9dee3);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.car-l{margin:6px 0;padding:6px 0;border-top:1px solid var(--linea,#d9dee3)}
 
 /* novita' */
 #nov-prog,#agg-dlg,#cli-dlg,#avvl-dlg,#novita-modale{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -835,6 +839,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   <button type="button" data-nav="agenda" aria-pressed="true">Riepilogo</button>
   <button type="button" data-nav="posta" aria-pressed="false">Interventi in arrivo<span class="badge" id="nav-badge" hidden></span></button>
   <button type="button" data-nav="richieste" aria-pressed="false">Richieste dei tecnici<span class="badge" id="nav-badge-rq" hidden></span></button>
+  <button type="button" data-nav="carichi" aria-pressed="false">Carichi cantiere<span class="badge" id="nav-badge-car" hidden></span></button>
   <button type="button" data-nav="ufficio" aria-pressed="false">Invio ai tecnici<span class="badge" id="nav-badge-inv" hidden></span></button>
   <button type="button" data-nav="incassi" aria-pressed="false">Incassi</button>
   <button type="button" data-nav="impostazioni" aria-pressed="false">Impostazioni</button>
@@ -917,6 +922,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <div id="da-completare"></div>
     <button class="btn sec pieno solo-tec" id="b-nuovo" type="button" style="margin-top:14px">Nuovo intervento senza appuntamento</button>
     <button class="btn sec pieno solo-tec" id="b-richiesta" type="button" style="margin-top:10px">Sono libero: chiedi una chiamata all'ufficio</button>
+    <button class="btn sec pieno solo-tec" id="b-carico" type="button" style="margin-top:10px">Carico / Scarico cantiere (materiale dal magazzino)</button>
   </section>
 
   <div id="destra">
@@ -985,6 +991,25 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <p class="aiuto" id="rq-msg" role="status" style="margin:4px 0"></p>
       <div id="rq-vecchio"></div>
       <div class="azioni" style="margin-top:12px"><button class="btn sec" id="rq-annulla" type="button">Chiudi</button><button class="btn" id="rq-invia" type="button">Invia all'ufficio</button></div>
+    </div>
+  </div>
+  <div id="cs-modale" hidden>
+    <div class="ed-fogli">
+      <b>Carico / Scarico cantiere</b>
+      <p class="aiuto" style="margin:2px 0 8px">La lista del materiale che esce dal magazzino per un cantiere (<b>Carico</b>) o che torna indietro (<b>Rientro</b>). L'ufficio la manda nella bacheca di Levante.</p>
+      <div style="display:flex;gap:8px;margin:0 0 8px"><button class="btn" type="button" data-csdir="carico" id="cs-d-carico" style="flex:1;margin:0">Carico</button><button class="btn sec" type="button" data-csdir="rientro" id="cs-d-rientro" style="flex:1;margin:0">Rientro</button></div>
+      <label for="cs-cant" style="font-weight:700">Cantiere</label>
+      <select id="cs-cant"></select>
+      <input type="text" id="cs-nome" placeholder="Nome del cantiere (se non è nell'elenco)" autocomplete="off" style="margin-top:6px">
+      <label for="cs-cerca" style="font-weight:700;display:block;margin-top:10px">Articoli</label>
+      <input type="text" id="cs-cerca" autocomplete="off" placeholder="Cerca per codice o descrizione" style="width:100%">
+      <div id="cs-cerca-ris"></div>
+      <div style="display:flex;flex-wrap:wrap;margin-top:6px"><button class="btn piccolo" type="button" id="cs-scan" style="margin:0 8px 8px 0">Scansiona codice a barre</button><button class="btn sec piccolo" type="button" id="cs-libera" style="margin:0 8px 8px 0">Aggiungi una riga a mano</button></div>
+      <div id="cs-libera-box" hidden style="margin:0 0 8px"><input type="text" id="cs-l-descr" placeholder="Descrizione" autocomplete="off"><div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="cs-l-q" inputmode="decimal" placeholder="Q.tà" style="flex:1" autocomplete="off"><input type="text" id="cs-l-u" placeholder="Unità" value="pz" style="flex:1" autocomplete="off"><button class="btn piccolo" type="button" id="cs-l-ok" style="margin:0">Aggiungi</button></div></div>
+      <div id="cs-lista"></div>
+      <p class="aiuto" id="cs-msg" role="status" style="margin:6px 0"></p>
+      <div id="cs-vecchio"></div>
+      <div class="azioni" style="margin-top:10px"><button class="btn sec" id="cs-chiudi" type="button">Chiudi</button><button class="btn chiaro" id="cs-svuota" type="button">Svuota</button><button class="btn" id="cs-invia" type="button">Invia all'ufficio</button></div>
     </div>
   </div>
   <div id="vm-modale" hidden>
@@ -1362,7 +1387,29 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <div class="campo" style="margin:8px 0 0"><label for="ai-ora">Alle ore</label><input id="ai-ora" type="time" value="18:00"></div>
       <label class="spunta" style="margin-top:6px"><input type="checkbox" id="ai-weekend"> Invia anche sabato e domenica</label>
       <p class="aiuto" id="ai-stato" role="status" style="margin:8px 0 0"></p>
+      <hr style="border:0;border-top:1px solid rgba(128,128,128,.3);margin:12px 0">
+      <label class="spunta"><input type="checkbox" id="ae-attivo"> <b>Invia in automatico anche subito dopo ogni esportazione da Levante</b></label>
+      <div class="campo" style="margin:8px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div><label for="ae-da">Dalle</label><input id="ae-da" type="time" value="07:00"></div>
+        <div><label for="ae-a">Alle</label><input id="ae-a" type="time" value="19:00"></div>
+        <div><label for="ae-min">Stesso tecnico non prima di</label><select id="ae-min"><option value="15">15 minuti</option><option value="30">30 minuti</option><option value="60">1 ora</option><option value="120">2 ore</option></select></div>
+      </div>
+      <p class="aiuto" id="ae-stato" role="status" style="margin:8px 0 0"></p>
+      <p class="aiuto" style="margin:4px 0 0">Parte da sola, qualche minuto dopo l'esportazione, solo per i tecnici con novità e con l'email scritta. Fuori dalla fascia oraria aspetta l'apertura. Puoi tenerlo acceso insieme all'invio serale: chi ha già ricevuto il file non lo riceve due volte. Spento all'installazione.</p>
       <p class="aiuto" style="margin:4px 0 0">Parte da sola solo per i tecnici con novità e con l'email scritta, usando l'ultima esportazione letta. Serve che l'app resti aperta su questo PC. Togli la spunta per tornare all'invio a mano.</p>
+    </div>
+      <div id="auto-lev" class="avviso info" hidden style="margin:0 0 12px">
+      <b>Automazioni verso Levante</b>
+      <p class="aiuto" style="margin:4px 0 8px">Tutte spente all'installazione: puoi cominciare col metodo tradizionale (i pulsanti dentro ogni intervento, che restano sempre) e passare all'automatico quando ti fidi. Valgono solo per gli interventi che arrivano dopo l'accensione, mai per quelli già presenti.</p>
+      <label class="spunta"><input type="checkbox" id="al-bach"> <b>Manda in bacheca in automatico</b> gli interventi che arrivano</label>
+      <p class="aiuto" id="al-bach-stato" style="margin:2px 0 10px 26px"></p>
+      <label class="spunta"><input type="checkbox" id="al-alleg"> <b>Allega in automatico in Levante</b> i PDF degli interventi (in un solo zip)</label>
+      <label class="spunta" style="margin:4px 0 0 26px"><input type="checkbox" id="al-foto"> Includi anche le foto</label>
+      <p class="aiuto" id="al-alleg-stato" style="margin:2px 0 10px 26px"></p>
+      <label class="spunta"><input type="checkbox" id="al-prova" checked> <b>Solo simulazione</b>: non scrive niente in Levante, il registro dice cosa farebbe</label>
+      <details style="margin-top:8px"><summary><b>Registro delle automazioni</b> <span class="chip" id="al-reg-n">vuoto</span></summary>
+        <div id="al-reg" style="margin-top:6px;max-height:260px;overflow:auto"></div>
+        <button class="btn chiaro piccolo" type="button" id="al-reg-svuota" style="margin-top:6px">Svuota il registro</button></details>
     </div>
 
       <p class="aiuto" id="uff-imp-vuoto" hidden>Queste impostazioni compaiono quando l'app è aperta dal programma dell'ufficio sul PC (il collegamento creato dal Setup).</p>
@@ -1394,6 +1441,17 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <p class="aiuto" style="margin:0 0 8px">Quando un tecnico è libero e chiede chiamate (dall'app, «Sono libero»), la richiesta arriva qui. Quando hai risposto o assegnato una chiamata, spunta «Gestita».</p>
     <label class="spunta"><input type="checkbox" id="rq-gestite"> Mostra anche le richieste già gestite</label>
     <div id="rq-elenco" style="margin-top:12px"></div>
+  </section>
+
+  <!-- UFFICIO: CARICHI E SCARICHI DEI CANTIERI -->
+  <section id="v-carichi" class="view">
+    <header class="barra fissa">
+      <button class="btn chiaro piccolo" id="b-indietro-carichi" type="button">Indietro</button>
+      <h1>Carichi cantiere</h1>
+    </header>
+    <p class="aiuto" style="margin:0 0 8px">Le liste del materiale che i tecnici portano dal magazzino ai cantieri (o riportano indietro). «Manda in bacheca» crea in Levante un documento <b>Palmare</b>: lo trovi nella bacheca e lo carichi sul cantiere. Ogni invio è un documento nuovo, mai una sostituzione.</p>
+    <label class="spunta"><input type="checkbox" id="car-tutti"> Mostra anche le liste già mandate</label>
+    <div id="car-elenco" style="margin-top:12px"></div>
   </section>
 
   <!-- UFFICIO: POSTA IN ARRIVO -->
@@ -1742,8 +1800,10 @@ function rinfresca(){
   try { etichettaPosta(); } catch(e) {}
   try { if (vistaCorrente === 'posta') disegnaPosta(); } catch(e) {}
   try { if (vistaCorrente === 'richieste') disegnaRichieste(); } catch(e) {}
+  try { if (vistaCorrente === 'carichi') disegnaCarichi(); } catch(e) {}
   try { if (vistaCorrente === 'ufficio' && datiLevante) disegnaUfficio(); } catch(e) {}
   try { disegnaAutoInvio(); } catch(e) {}
+  try { disegnaAutoLev(); } catch(e) {}
   try { if (vistaCorrente === 'agenda') disegnaAgenda(); } catch(e) {}
   try { if (vistaCorrente === 'calendario') disegnaCalendario(); } catch(e) {}
 }
@@ -1993,13 +2053,14 @@ function tabTecnici(elenco){
 let campanelloPrima = null;
 function aggiornaNav(){
   document.body.classList.toggle('uff', !!inUfficio);
-  const att = (vistaCorrente === 'calendario' || (tornaCal && vistaCorrente === 'dettaglio')) ? 'calendario' : vistaCorrente === 'posta' ? 'posta' : vistaCorrente === 'ufficio' ? 'ufficio' : vistaCorrente === 'impostazioni' ? 'impostazioni' : vistaCorrente === 'incassi' ? 'incassi' : vistaCorrente === 'richieste' ? 'richieste' : 'agenda';
+  const att = (vistaCorrente === 'calendario' || (tornaCal && vistaCorrente === 'dettaglio')) ? 'calendario' : vistaCorrente === 'posta' ? 'posta' : vistaCorrente === 'ufficio' ? 'ufficio' : vistaCorrente === 'impostazioni' ? 'impostazioni' : vistaCorrente === 'incassi' ? 'incassi' : vistaCorrente === 'richieste' ? 'richieste' : vistaCorrente === 'carichi' ? 'carichi' : 'agenda';
   document.querySelectorAll('#nav-uff [data-nav]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nav === att));
   let nPs = 0; try { nPs = inUfficio ? passaggiAttivi().length : 0; } catch(e) {}
   const n = posta.filter(r => !r.fatto && !r.rich).length + nPs, bd = $('#nav-badge');
   if (bd) { bd.hidden = !n; bd.textContent = n; bd.title = nPs ? nPs + (nPs === 1 ? ' intervento passato tra tecnici' : ' interventi passati tra tecnici') : ''; }
   const nq = posta.filter(r => !r.fatto && r.rich).length, bq = $('#nav-badge-rq');
   if (bq) { bq.hidden = !nq; bq.textContent = nq; }
+  try { const nc = inUfficio ? carichi.filter(x => !x.mandato && !x.nascosto).length : 0, bc = $('#nav-badge-car'); if (bc) { bc.hidden = !nc; bc.textContent = nc; } } catch(e) {}
   const bi = $('#nav-badge-inv');
   if (bi) { let k = 0; try { if (inUfficio && datiLevante) { const per = costruisciPer(); const inv = leggiInviati(), og = isoGiorno(new Date()); k = Object.keys(per).filter(id => haNovita(id, per, inv, og)).length; } } catch(e) {} bi.hidden = !k; bi.textContent = '🔔 ' + k; bi.title = k + (k === 1 ? ' tecnico con novità da inviare' : ' tecnici con novità da inviare'); if (typeof campanelloPrima === 'number' && k > campanelloPrima && inUfficio) { try { avvisaDesktop('Novità da inviare', k + (k === 1 ? ' tecnico ha' : ' tecnici hanno') + ' novità: apri «Invio ai tecnici».'); } catch(e) {} } campanelloPrima = k; }
 }
@@ -2098,6 +2159,7 @@ function riepilogoUfficio(){          // ufficio: cosa c'e' da fare, con un tocc
   let h = '<div class="riep">' + riga('cal', 'Oggi in agenda', oggiL.length > oggiN ? (oggiL.length - oggiN) + ' già fatti o registrati' : (oggiN ? '' : 'Nessun appuntamento'), oggiN, '');
   h += riga('posta', 'Interventi da registrare', 'arrivati dai tecnici', daReg, daReg ? 'arancio' : 'ok');
   if (rich) h += riga('richieste', 'Richieste dei tecnici', 'da gestire', rich, 'arancio');
+  try { const nc = carichi.filter(x => !x.mandato && !x.nascosto).length; if (nc) h += riga('carichi', 'Carichi cantiere', 'da mandare in bacheca', nc, 'arancio'); } catch(e) {}
   if (sr.length) h += `<details class="riep-d"><summary class="riep-r rosso"><span>Appuntamenti senza rapporto<small>ultimi 7 giorni, non è arrivato nessun intervento</small></span><span class="n">${sr.length}</span></summary>${sr.slice(0, 40).map(a => `<button type="button" class="riep-v" data-rid="${esc(a.id)}"><b>${esc(dataIT(isoGiorno(a.inizio)).slice(0, 5))} ${esc(hhmm(a.inizio))}</b> ${esc(a.titolo)}<small>${esc(a.tecnico_nome || 'senza tecnico')}</small></button>`).join('')}</details>`;
   if (ch.length) h += riga('chiamate', 'Chiamate aperte', chS ? chS + (chS === 1 ? ' senza tecnico' : ' senza tecnico') : 'tutte assegnate', ch.length, chS ? 'rosso' : '');
   if (nov) h += riga('invio', 'Novità da inviare ai tecnici', 'apri «Invio ai tecnici»', nov, 'arancio');
@@ -2406,7 +2468,7 @@ function avviaCalendario(){
       b = t.closest('[data-riep]'); if (!b) return; const v = b.dataset.riep;
       if (v === 'chiamate') { periodo = 'chiamate'; disegnaAgenda(); return; }
       if (v === 'cal') { calVista = 'giorno'; calGiorno = ''; store.set('ass_cal_vista', 'giorno'); }
-      const nav = {cal: 'calendario', posta: 'posta', richieste: 'richieste', invio: 'ufficio'}[v], bn = nav && document.querySelector('#nav-uff [data-nav="' + nav + '"]'); if (bn) bn.click();
+      const nav = {cal: 'calendario', posta: 'posta', richieste: 'richieste', carichi: 'carichi', invio: 'ufficio'}[v], bn = nav && document.querySelector('#nav-uff [data-nav="' + nav + '"]'); if (bn) bn.click();
     }); }
   const box = $('#v-calendario'); if (!box) return;
   box.addEventListener('click', e => {
@@ -7050,6 +7112,171 @@ function avviaDettatura(dest){
   } else parti();
 }
 
+/* ---- CARICO / SCARICO CANTIERE (tecnico): la lista del materiale che esce dal magazzino per un cantiere, o che rientra. Viaggia come file dati, come la richiesta di chiamate ---- */
+const CS_CHIAVE = 'ass_carico_bozza';
+let cs = null;
+function csLeggi(){
+  if (!cs) { const b = store.get(CS_CHIAVE, null); cs = Object.assign({dir: 'carico', cant: '', nome: '', righe: []}, (b && typeof b === 'object') ? b : {}); if (!Array.isArray(cs.righe)) cs.righe = []; }
+  return cs;
+}
+const csSalva = () => store.set(CS_CHIAVE, csLeggi());
+const csNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; };
+const csIdCant = c => String(c.id || c.cid || '');
+function csEtichettaCant(){
+  const s = csLeggi(), c = elencoCantieri().find(x => csIdCant(x) === s.cant);
+  return c ? {id: csIdCant(c), cod: String(c.cod || ''), nome: titoloCn(c)} : null;
+}
+function csDisegna(){
+  const s = csLeggi(), ca = elencoCantieri();
+  $('#cs-d-carico').className = 'btn' + (s.dir === 'carico' ? '' : ' sec'); $('#cs-d-rientro').className = 'btn' + (s.dir === 'rientro' ? '' : ' sec');
+  const sel = $('#cs-cant');
+  sel.innerHTML = '<option value="">' + (ca.length ? 'Un altro cantiere (scrivi il nome)' : 'Scrivi il nome del cantiere') + '</option>' + ca.map(c => '<option value="' + esc(csIdCant(c)) + '"' + (s.cant === csIdCant(c) ? ' selected' : '') + '>' + esc((c.cod ? c.cod + ' · ' : '') + titoloCn(c)) + '</option>').join('');
+  const nm = $('#cs-nome'); nm.hidden = !!s.cant; if (document.activeElement !== nm) nm.value = s.nome || '';
+  const L = $('#cs-lista');
+  L.innerHTML = s.righe.length ? '<p class="aiuto" style="margin:6px 0 0"><b>' + s.righe.length + (s.righe.length === 1 ? ' articolo' : ' articoli') + '</b> · ' + (s.dir === 'carico' ? 'escono dal magazzino' : 'rientrano in magazzino') + '</p>' + s.righe.map((r, i) => '<div class="cs-riga"><div>' + esc(r.d || r.c) + '<span class="cd">' + esc(r.c || 'senza codice') + ' · ' + esc(r.u || 'pz') + '</span></div><input type="text" inputmode="decimal" data-csq="' + i + '" value="' + esc(r.q) + '" aria-label="Quantità" autocomplete="off"><button class="togli" type="button" data-csdel="' + i + '" aria-label="Togli">×</button></div>').join('') : '<p class="aiuto" style="margin:8px 0">Ancora nessun articolo: cercalo, scansionalo o scrivilo a mano.</p>';
+}
+function csAggiungi(a, q){
+  q = q > 0 ? q : 1; const s = csLeggi(), cod = String(a[0] || '').trim();
+  const gia = cod ? s.righe.find(r => r.c === cod) : s.righe.find(r => !r.c && r.d === String(a[1] || ''));
+  if (gia) { gia.q = qtaTesto(csNum(gia.q) + q); mostraAvviso(String(a[1] || cod) + ': quantità portata a ' + gia.q + '.'); }
+  else { s.righe.unshift({c: cod, d: String(a[1] || cod), u: String(a[2] || 'pz').slice(0, 2), q: qtaTesto(q)}); mostraAvviso('Aggiunto: ' + String(a[1] || cod)); }
+  csSalva(); csDisegna();
+}
+function apriCarico(){ csLeggi(); $('#cs-msg').textContent = ''; $('#cs-vecchio').innerHTML = ''; $('#cs-cerca').value = ''; $('#cs-cerca-ris').innerHTML = ''; $('#cs-libera-box').hidden = true; $('#cs-invia').disabled = false; csDisegna(); $('#cs-modale').hidden = false; }
+function chiudiCarico(){ $('#cs-modale').hidden = true; }
+let ultimiCs = [];
+async function csInvia(){
+  const s = csLeggi(), m = $('#cs-msg'), ca = csEtichettaCant(), nome = ca ? '' : String(s.nome || '').trim();
+  if (!ca && !nome) { m.textContent = 'Scegli il cantiere o scrivi il suo nome.'; return; }
+  const righe = s.righe.filter(r => csNum(r.q) > 0);
+  if (!righe.length) { m.textContent = 'Aggiungi almeno un articolo con la quantità.'; return; }
+  const chi = String(nomeOperaioApp() || '').trim();
+  if (!chi) { m.textContent = 'Scrivi prima il tuo nome nelle Impostazioni, così l\'ufficio sa chi sei.'; return; }
+  const ind = String(impostazioni.emailUfficio || '').trim();
+  if (ind && !emailValida(ind)) { m.textContent = 'L\'indirizzo "' + ind + '" non sembra valido: controlla la chiocciola e il dominio.'; return; }
+  const copiaP = copiaIndirizzo(ind);
+  const ora = new Date(), g = isoGiorno(ora), hm = hhmm(ora), etC = ca ? ((ca.cod ? ca.cod + ' ' : '') + ca.nome).trim() : nome;
+  const o = {assist: 'carico', v: 1, id: 'cs-' + ora.getTime(), data: g, ora: hm, tecnico: chi, dir: s.dir, cantiere: ca, nome, righe: righe.map(r => ({c: r.c, d: r.d, u: r.u, q: String(csNum(r.q)).replace('.', ',')}))};
+  if (impostazioni.avvSub) o.avv = impostazioni.avvSub;
+  const base = (s.dir === 'carico' ? 'Carico_' : 'Rientro_') + slugNome(etC) + '_' + g + '_' + hm.replace(':', '');
+  let fl = [new File([JSON.stringify(o)], 'Dati_' + base + '.txt', {type: 'text/plain'})];
+  try { if (protezioneAttiva() && scaricaPossibile) fl = await Promise.all(fl.map(cifraFile)); } catch(e) { m.textContent = 'Non sono riuscito a preparare il file (' + ((e && e.message) || e) + ').'; return; }
+  const oggetto = (s.dir === 'carico' ? 'Carico cantiere - ' : 'Rientro da cantiere - ') + etC + ' - ' + chi + ' - ' + dataIT(g) + ' ' + hm;
+  const corpo = (s.dir === 'carico' ? 'Carico cantiere' : 'Rientro da cantiere') + '\nCantiere: ' + etC + '\nTecnico: ' + chi + '\n' + dataIT(g) + ' ' + hm + '\n\n' + righe.map(r => (r.c ? r.c + ' ' : '') + r.d + ' x ' + r.q).join('\n');
+  const fatto = () => { s.righe = []; csSalva(); csDisegna(); try { mostraAvviso('Lista inviata all\'ufficio.'); } catch(e) {} };
+  if (navigator.canShare && navigator.canShare({files: fl})) {
+    try {
+      await navigator.share({files: fl, title: oggetto, text: corpo}); fatto();
+      m.textContent = ind ? ((await copiaP) ? 'Indirizzo copiato (' + ind + '): nella mail, nel campo A, tieni premuto e scegli Incolla.' : 'Indirizzo del destinatario: ' + ind) : 'Inviata.';
+      return;
+    } catch(e) { if (e && e.name === 'AbortError') { m.textContent = ''; return; } }
+  }
+  ultimiCs = fl;
+  if (!scaricaPossibile) {
+    $('#cs-vecchio').innerHTML = 'Questo dispositivo è troppo vecchio per l\'invio automatico' + (protezioneAttiva() ? ' e per la protezione con il codice (il file parte <b>non protetto</b>)' : '') + '. Tocca <b>Apri</b>, poi nel visualizzatore tocca <b>Condividi</b> e scegli <b>Mail</b>. Destinatario: <b>' + esc(ind || 'l\'ufficio') + '</b>.<br>' + fl.map((f, i) => `<button class="btn chiaro piccolo" type="button" data-cs-apri="${i}" style="margin:6px 6px 0 0">Apri ${esc(f.name)}</button>`).join('');
+    m.textContent = ''; return;
+  }
+  if (!ind) { m.textContent = 'Scrivi l\'email dell\'ufficio nelle Impostazioni.'; return; }
+  fl.forEach((f, n) => setTimeout(() => scaricaBlob(f, f.name), n * 400));
+  setTimeout(() => { const a = document.createElement('a'); a.href = 'mailto:' + encodeURIComponent(ind).replace('%40', '@') + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(corpo + '\n\n(Allega il file scaricato.)'); document.body.appendChild(a); a.click(); a.remove(); }, 900);
+  fatto(); m.textContent = 'Ho scaricato il file e aperto la mail per ' + ind + ': allega il file scaricato.';
+}
+function avviaCaricoTec(){
+  if (!$('#cs-modale')) return;
+  $('#cs-chiudi').onclick = chiudiCarico; $('#cs-invia').onclick = csInvia;
+  $('#cs-svuota').onclick = () => { const s = csLeggi(); if (s.righe.length && !confirm('Svuoto la lista?')) return; s.righe = []; csSalva(); csDisegna(); };
+  $('#cs-cant').onchange = e => { const s = csLeggi(); s.cant = e.target.value; csSalva(); csDisegna(); };
+  $('#cs-nome').oninput = e => { csLeggi().nome = e.target.value; csSalva(); };
+  $('#cs-scan').onclick = () => { scanCn = 'carico'; scanApri(); };
+  $('#cs-libera').onclick = () => { const b = $('#cs-libera-box'); b.hidden = !b.hidden; if (!b.hidden) { try { $('#cs-l-descr').focus(); } catch(e) {} } };
+  $('#cs-l-ok').onclick = () => {
+    const d = $('#cs-l-descr').value.trim(), q = csNum($('#cs-l-q').value);
+    if (!d) { $('#cs-msg').textContent = 'Scrivi la descrizione.'; return; }
+    if (!(q > 0)) { $('#cs-msg').textContent = 'Scrivi la quantità.'; return; }
+    $('#cs-msg').textContent = ''; csAggiungi(['', d, ($('#cs-l-u').value.trim() || 'pz')], q); $('#cs-l-descr').value = ''; $('#cs-l-q').value = '';
+  };
+  $('#cs-cerca').addEventListener('input', e => {
+    const tutti = leggiArticoli(), box = $('#cs-cerca-ris'), ris = risultatiArticoli(e.target.value);
+    if (!tutti.length) { box.innerHTML = e.target.value.trim() ? '<p class="aiuto">Non c\'è ancora un elenco articoli sul telefono: aggiungi la riga a mano.</p>' : ''; return; }
+    box.innerHTML = ris.length ? ris.map(i => { const a = tutti[i]; return `<button class="btn chiaro piccolo" type="button" data-csart="${i}" style="display:block;width:100%;text-align:left;margin:4px 0;white-space:normal">${esc(a[0] ? a[0] + ' · ' : '')}${esc(a[1] || '')}</button>`; }).join('') : (e.target.value.trim() ? '<p class="aiuto">Nessun articolo corrisponde: aggiungi la riga a mano.</p>' : '');
+  });
+  $('#cs-modale').addEventListener('click', e => {
+    const t = e.target.closest('[data-csdir],[data-csdel],[data-csart],[data-cs-apri]'); if (!t) return;
+    const d = t.dataset, s = csLeggi();
+    if (d.csdir) { s.dir = d.csdir === 'rientro' ? 'rientro' : 'carico'; csSalva(); csDisegna(); }
+    else if (d.csdel !== undefined) { s.righe.splice(+d.csdel, 1); csSalva(); csDisegna(); }
+    else if (d.csart !== undefined) { const a = leggiArticoli()[+d.csart]; if (a) qtaPannello('#cs-cerca-ris', a, q => { csAggiungi(a, q); $('#cs-cerca').value = ''; }, '#cs-cerca'); }
+    else if (d.csApri !== undefined) { const f = ultimiCs[+d.csApri]; if (f) { const x = mostraFile(f, f.name, f.type); if (x.html) $('#cs-vecchio').insertAdjacentHTML('beforeend', '<br>' + x.testo); } }
+  });
+  $('#cs-lista').addEventListener('change', e => { const i = e.target.dataset.csq; if (i === undefined) return; const r = csLeggi().righe[+i]; if (r) { r.q = e.target.value.trim(); csSalva(); } });
+}
+/* ---- CARICHI CANTIERE (ufficio): le liste arrivano raggruppate per cantiere e vanno in bacheca come «Palmare N» ---- */
+const CAR_UFF = 'ass_carichi_uff';
+let carichi = store.get(CAR_UFF, []);
+const salvaCarichi = () => store.set(CAR_UFF, carichi);
+function carichiRegistra(o){
+  const k = String(o.id || ''); if (!k || carichi.some(x => x.k === k)) return false;
+  const cn = o.cantiere && typeof o.cantiere === 'object' ? o.cantiere : null;
+  carichi.unshift({k, tecnico: String(o.tecnico || ''), data: String(o.data || ''), ora: String(o.ora || ''), dir: o.dir === 'rientro' ? 'rientro' : 'carico', cid: cn ? String(cn.id || '') : '',
+    nome: cn ? ((cn.cod ? cn.cod + ' ' : '') + (cn.nome || '')).trim() : String(o.nome || '').trim(),
+    righe: (Array.isArray(o.righe) ? o.righe : []).slice(0, 300).map(r => ({c: String(r.c || '').slice(0, 25), d: String(r.d || '').slice(0, 200), u: String(r.u || '').slice(0, 2), q: String(r.q || '')})).filter(r => r.c || r.d), rec: Date.now()});
+  carichi = carichi.filter(x => !x.mandato || Date.now() - (x.rec || 0) < 90 * 86400000).slice(0, 400); salvaCarichi(); return true;
+}
+function carChiave(x){ return x.cid ? 'c' + x.cid : 'n' + normNome(x.nome); }
+function disegnaCarichi(){
+  const box = $('#car-elenco'); if (!box) return;
+  const tutti = $('#car-tutti').checked, gruppi = new Map();
+  carichi.forEach((x, i) => { if (x.nascosto || (x.mandato && !tutti)) return; const k = carChiave(x); if (!gruppi.has(k)) gruppi.set(k, {nome: x.nome || 'Cantiere senza nome', k, L: []}); gruppi.get(k).L.push(i); });
+  if (!gruppi.size) { box.innerHTML = '<p class="aiuto">' + (tutti ? 'Nessuna lista.' : 'Nessuna lista da mandare in bacheca.') + '</p>'; return; }
+  box.innerHTML = [...gruppi.values()].map(g => {
+    const da = g.L.filter(i => !carichi[i].mandato), dirs = new Set(da.map(i => carichi[i].dir));
+    return '<div class="car-g" data-g="' + esc(g.k) + '"><b>' + esc(g.nome) + '</b>' + g.L.map(i => {
+      const x = carichi[i], tot = x.righe.length;
+      return '<div class="car-l"><label class="spunta" style="display:flex;gap:8px"><input type="checkbox" data-carsel="' + i + '"' + (x.mandato ? ' disabled' : ' checked') + '> <span><b>' + (x.dir === 'carico' ? 'Carico' : 'Rientro') + '</b> · ' + esc(x.tecnico) + ' · ' + esc(dataIT(x.data)) + ' ' + esc(x.ora) + ' · ' + tot + (tot === 1 ? ' riga' : ' righe') + '</span></label>'
+        + (x.mandato ? '<div class="aiuto" style="margin:2px 0 0 26px">Mandata in bacheca come ' + esc((x.mandato.docs || []).join(', ')) + ' · ' + esc(dataIT(String(x.mandato.quando || '').slice(0, 10))) + '</div>' : '')
+        + '<details style="margin:2px 0 0 26px"><summary class="aiuto">Vedi le righe</summary>' + x.righe.map(r => '<div class="aiuto" style="margin:2px 0">' + esc(r.c ? r.c + ' · ' : '') + esc(r.d) + ' × ' + esc(r.q) + (r.u ? ' ' + esc(r.u) : '') + '</div>').join('') + '</details>'
+        + (x.mandato ? '' : '<button class="btn chiaro piccolo" type="button" data-carnasc="' + i + '" style="margin:4px 0 0 26px">Non serve</button>') + '</div>';
+    }).join('')
+    + (da.length ? (dirs.size > 1 ? '<div style="margin:8px 0 4px"><label class="spunta" style="display:flex;gap:8px"><input type="radio" name="car-modo-' + esc(g.k) + '" value="uno" checked> <span>Un solo documento: il rientro va in negativo e Levante fa la somma</span></label><label class="spunta" style="display:flex;gap:8px"><input type="radio" name="car-modo-' + esc(g.k) + '" value="due"> <span>Due documenti: «Carico cantiere» e «Scarico cantiere», quantità tutte positive</span></label></div>' : '')
+      + '<button class="btn piccolo" type="button" data-carmanda="' + esc(g.k) + '"' + (inRemoto ? ' disabled' : '') + ' style="margin:8px 0 0">Manda in bacheca</button>' : '') + '</div>';
+  }).join('');
+}
+const carQ = n => { const t = String(Math.round(n * 1000) / 1000).replace('.', ','); return t; };
+function carAggrega(liste, segno){
+  const m = new Map();
+  liste.forEach(l => l.righe.forEach(r => { const q = csNum(r.q); if (!q) return; const k = r.c ? 'c|' + r.c : 'd|' + r.d + '|' + r.u; const v = m.get(k) || {c: r.c, d: r.d, u: r.u, q: 0}; v.q += q; m.set(k, v); }));
+  return [...m.values()].filter(v => v.q).map(v => ({c: v.c, d: v.d, u: v.u, q: carQ(v.q * segno), p: '0'}));
+}
+async function mandaCarico(gk, modo, btn){
+  const idx = [...document.querySelectorAll('#car-elenco [data-carsel]')].filter(c => c.checked && !c.disabled && carChiave(carichi[+c.dataset.carsel] || {}) === gk).map(c => +c.dataset.carsel);
+  const L = idx.map(i => carichi[i]).filter(x => x && !x.mandato);
+  if (!L.length) { mostraAvviso('Spunta almeno una lista.'); return; }
+  const car = L.filter(x => x.dir === 'carico'), rie = L.filter(x => x.dir === 'rientro'), nome = L[0].nome || 'Cantiere', pid = (L.find(x => /^\d+$/.test(x.cid)) || {}).cid || '';
+  const docs = [];
+  if (car.length && rie.length && modo === 'uno') docs.push({t: 'Carico/Scarico cantiere', righe: carAggrega(car, 1).concat(carAggrega(rie, -1)), L});
+  else { if (car.length) docs.push({t: 'Carico cantiere', righe: carAggrega(car, 1), L: car}); if (rie.length) docs.push({t: 'Scarico cantiere', righe: carAggrega(rie, 1), L: rie}); }
+  if (docs.some(d => !d.righe.length)) { mostraAvviso('Una lista non ha righe con quantità.'); return; }
+  const txt = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Invio…'; }
+  const esiti = [];
+  for (const d of docs) {
+    let r = null; try { r = await chiamaJson('bacheca-invia', {palmare: true, num: '', data: isoGiorno(new Date()), cliente: '', ragsoc: (d.t + ' ' + nome).slice(0, 60), pratica: pid, descpratica: nome.slice(0, 60), righe: d.righe, sostituisci: false}); } catch(e) {}
+    if (r && r.ok) { d.L.forEach(x => { x.mandato = {quando: new Date().toISOString(), docs: [r.etichetta]}; }); salvaCarichi(); esiti.push(d.t + ': ' + r.etichetta + ' (' + r.righe + ' righe).'); }
+    else { esiti.push(d.t + ': NON mandato. ' + (r ? (r.messaggio || 'errore') : 'il servizio non risponde.')); break; }
+  }
+  if (btn) { btn.disabled = false; btn.textContent = txt; }
+  disegnaCarichi(); try { aggiornaNav(); } catch(e) {}
+  mostraAvviso(esiti.join(' ') + (esiti.every(x => !/NON mandato/.test(x)) ? ' Trovi i documenti nella bacheca di Levante.' : ''), '', null, 12000);
+}
+function avviaCarichi(){
+  if (!$('#car-elenco') || $('#car-elenco').dataset.pronto) return; $('#car-elenco').dataset.pronto = '1';
+  $('#car-tutti').onchange = disegnaCarichi;
+  $('#car-elenco').addEventListener('click', e => {
+    const b = e.target.closest('[data-carmanda],[data-carnasc]'); if (!b) return;
+    if (b.dataset.carnasc !== undefined) { const x = carichi[+b.dataset.carnasc]; if (x && confirm('Tolgo questa lista dall\'elenco? Non viene mandata in bacheca.')) { x.nascosto = true; salvaCarichi(); disegnaCarichi(); try { aggiornaNav(); } catch(e2) {} } return; }
+    const g = b.closest('.car-g'), m = g && g.querySelector('input[type=radio]:checked');
+    mandaCarico(b.dataset.carmanda, m ? m.value : 'uno', b);
+  });
+}
 /* ---- richiesta di chiamate: il tecnico e' libero e lo scrive all'ufficio (un piccolo file dati, come gli interventi) ---- */
 let ultimiRq = [];
 function apriRichiesta(){
@@ -8213,7 +8440,7 @@ function impostaTabUff(t){
   const a = $('#uff-t-invio'), b = $('#uff-t-imp'); if (!a || !b) return;
   a.hidden = t !== 'invio'; b.hidden = t !== 'imp';
   document.querySelectorAll('[data-uff-tab]').forEach(x => { if (x.closest('#uff-tab')) x.setAttribute('aria-pressed', x.dataset.uffTab === t ? 'true' : 'false'); });
-  const v = $('#uff-imp-vuoto'); if (v) v.hidden = ['#uff-servizio', '#smtp-box', '#auto-inv', '#auto-esp'].some(k => { const x = $(k); return x && !x.hidden; });
+  const v = $('#uff-imp-vuoto'); if (v) v.hidden = ['#uff-servizio', '#smtp-box', '#auto-inv', '#auto-esp', '#auto-lev'].some(k => { const x = $(k); return x && !x.hidden; });
   window.scrollTo(0, 0);
 }
 function bloccoListino(id, nome){
@@ -8606,7 +8833,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.111.1 (29/11/2026)';
+const VERSIONE_APP = '1.115.0 (30/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -8854,6 +9081,7 @@ function aggiungiArticoloCn(a, q){
 }
 function aggiungiArticolo(a, q){
   q = q > 0 ? q : 1;
+  if (scanCn === 'carico') { csAggiungi(a, q); return; }
   if (scanCn === 'portatoL') { aggiungiPortatoL(a, q); return; }
   if (scanCn === 'portato') { aggiungiPortato(a, q); return; }
   if (scanCn) { aggiungiArticoloCn(a, q); return; }
@@ -9022,7 +9250,7 @@ function scanRisultato(testo){
   if (/^ASS1\|(IDR|EST)\|/.test(testo) && lavoro) { scanPre = ''; ctrlDaQr(testo); return; }
   const a = cercaBarre(testo);
   scanPre = '';
-  if (a && (lavoro || (scanCn && regCorr))) { scanProponi(a, testo); return; }
+  if (a && (lavoro || scanCn === 'carico' || (scanCn && regCorr))) { scanProponi(a, testo); return; }
   scanFerma();
   scanMsg('Codice ' + testo + ' non conosciuto. Scegli l\'articolo oppure scrivilo: la prossima volta verrà riconosciuto da solo.');
   const ha = leggiArticoli().length > 0;
@@ -10323,7 +10551,7 @@ function scaricaIncassi(){
 }
 const ESITI_BREVI = {concluso: 'Concluso', da_completare: 'Da completare', non_eseguito: 'Non eseguito'};
 async function leggiPosta(files){
-  let nuovi = 0, nuoviRq = 0, agg = 0, pdf = 0, altri = 0, nZip = 0, protetti = 0, motivoProt = '', nPass = 0, nAvv = 0;
+  let nuovi = 0, nuoviRq = 0, agg = 0, pdf = 0, altri = 0, nZip = 0, protetti = 0, motivoProt = '', nPass = 0, nAvv = 0, nCar = 0;
   if (files.length) {            // i file protetti si aprono col codice di sicurezza; quelli che non si riescono ad aprire restano nella cartella «arrivo»
     const aperti = [];
     for (const f of files) { try { aperti.push(await decifraSeCifrato(f)); } catch(e) { protetti++; motivoProt = e.codice === 'manca' ? 'manca il codice di sicurezza (Impostazioni)' : (e.codice === 'errato' ? 'il codice di sicurezza non corrisponde' : 'file protetto danneggiato'); } }
@@ -10345,6 +10573,7 @@ async function leggiPosta(files){
       const o = JSON.parse(await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = ko; fr.readAsText(f); }));
       if (o && o.assist === 'avvisi') { if (avvisiRegistra(o.tecnico, o.sub)) nAvv++; continue; }
       if (o && o.assist === 'passaggio') { passaggioRegistra(o, f); nPass++; continue; }
+      if (o && o.assist === 'carico') { if (carichiRegistra(o)) nCar++; continue; }
       if (!o || (o.assist !== 'intervento' && o.assist !== 'cantiere' && o.assist !== 'richiesta')) { altri++; continue; }
       if (o.assist === 'richiesta') { o.rich = true; o.cliente = 'Richiesta chiamate · ' + (o.tecnico || 'tecnico'); o.indirizzo = ''; o.esito = ''; o.file = []; vocRicevi(o); lette.push({o, origine: f.origine || '', arrivo: f.arrivo || ''}); continue; }
       if (o.avv) { try { avvisiRegistra(o.tecnico, o.avv); } catch(e) {} }
@@ -10378,9 +10607,11 @@ async function leggiPosta(files){
   $('#posta-msg').textContent = (nuoviRq ? nuoviRq + (nuoviRq === 1 ? ' richiesta di chiamate' : ' richieste di chiamate') + ' (nella sezione Richieste dei tecnici), ' : '') + nuovi + (nuovi === 1 ? ' intervento nuovo' : ' interventi nuovi') + (agg ? ', ' + agg + ' aggiornati' : '') + (pdf ? ', ' + pdf + ' PDF caricati' : '') + (nZip ? ' (da ' + (nZip === 1 ? 'uno zip' : nZip + ' zip') + ')' : '') + (altri ? '. ' + altri + ' file non riconosciuti (ignorati)' : '') + '.' + (protetti ? ' ⚠ ' + protetti + (protetti === 1 ? ' file protetto non letto' : ' file protetti non letti') + ': ' + motivoProt + '.' : '');
   if (nAvv) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nAvv + (nAvv === 1 ? ' tecnico ha attivato gli avvisi.' : ' tecnici hanno attivato gli avvisi.'); }
   if (nPass) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nPass + (nPass === 1 ? ' passaggio tra tecnici.' : ' passaggi tra tecnici.'); }
+  if (nCar) { const pm = $('#posta-msg'); if (pm) pm.textContent += ' ' + nCar + (nCar === 1 ? ' lista di carico cantiere (sezione Carichi cantiere).' : ' liste di carico cantiere (sezione Carichi cantiere).'); try { aggiornaNav(); } catch(e) {} }
   disegnaPosta();
   try { disegnaRichieste(); } catch(e) {}
-  return {nuovi, agg, rich: nuoviRq, pass: nPass};
+  try { disegnaCarichi(); } catch(e) {}
+  return {nuovi, agg, rich: nuoviRq, pass: nPass, car: nCar};
 }
 let archiviando = false;
 async function archiviaRegistrati(){
@@ -10558,6 +10789,7 @@ async function controllaServizio(){
         await rifaiAgendaUfficio();
         try { disegnaTecniciLicenza(); } catch(e) {}
       }
+      try { notaEsportazione(j.nome); } catch(e) {}
     }
     const q = j.quando ? new Date(j.quando) : null;
     box.hidden = false;
@@ -10750,6 +10982,46 @@ function avviaServizio(){
 
 /* ---- 1.19: invio automatico serale, avvisi sul desktop, ricerca globale (solo ufficio) ---- */
 const cfgAuto = () => Object.assign({attivo: false, ora: '18:00', weekend: false}, impostazioni.autoInvio || {});
+/* invio automatico anche subito dopo ogni esportazione da Levante (spento all'installazione) */
+const cfgExp = () => Object.assign({attivo: false, da: '07:00', a: '19:00', min: 30}, impostazioni.autoExp || {});
+function notaEsportazione(nome){
+  const c = cfgExp(); if (!c.attivo || !nome) return;
+  let st = store.get('ass_auto_exp', {});
+  if (!st.nome) { st = Object.assign(st, {nome, daFare: false}); store.set('ass_auto_exp', st); return; }          // la prima esportazione vista fa solo da riferimento
+  if (st.nome !== nome) { st.nome = nome; st.daFare = true; st.visto = Date.now(); st.tent = 0; delete st.ultimo; store.set('ass_auto_exp', st); }
+}
+async function giroDopoEsportazione(){
+  const c = cfgExp(); if (!inUfficio || inRemoto || !c.attivo || !smtpPronto || !datiLevante || autoOccupato || !faAutomatismi()) return;
+  let st = store.get('ass_auto_exp', {}); if (!st.daFare) return;
+  const ora = new Date(), og = isoGiorno(ora);
+  if (!cfgAuto().weekend && (ora.getDay() === 0 || ora.getDay() === 6)) return;
+  if (hhmm(ora) < c.da || hhmm(ora) >= c.a) return;
+  if (Date.now() - (st.visto || 0) < 3 * 60000) return;                    // qualche minuto di attesa: l'esportazione e' appena finita
+  if (st.tent >= 3) return;
+  if (st.ultimo && Date.now() - st.ultimo < 15 * 60000) return;
+  const per = costruisciPer(), ultimi = st.per || {}, inAttesa = [];
+  const da = idDaMandare(per, leggiInviati(), og).filter(id => { const t = ultimi[id]; if (t && Date.now() - t < c.min * 60000) { inAttesa.push(id); return false; } return true; });
+  if (!da.length) {
+    if (!inAttesa.length) { st.daFare = false; st.esito = 'nessun tecnico con novità (controllo alle ' + hhmm(ora) + ').'; store.set('ass_auto_exp', st); disegnaAutoInvio(); }
+    return;
+  }
+  if (sync.on) { const cl = await chiamaSync('stato-claim', {nome: 'autoinvio-exp', secondi: 180}); if (!cl || !cl.preso) return; }
+  autoOccupato = true;
+  try {
+    st = store.get('ass_auto_exp', {}); if (!st.daFare || st.tent >= 3) return;
+    st.tent = (st.tent || 0) + 1; st.ultimo = Date.now(); st.per = st.per || {};
+    const out = []; let ko = 0;
+    for (const id of da) {
+      const nome = id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : 'Senza tecnico';
+      const r = await inviaMailTecnico(id, true); if (!r.ok) ko++; else st.per[id] = Date.now();
+      out.push((r.ok ? '✔ ' : '✘ ') + nome + (r.ok ? '' : ': ' + r.messaggio));
+    }
+    if (!ko && !inAttesa.length) st.daFare = false;
+    st.esito = 'inviato alle ' + hhmm(new Date()) + ' dopo l\'esportazione – ' + out.join(' · ') + (ko ? (st.tent < 3 ? ' (riprovo tra 15 minuti)' : ' (ho smesso di riprovare: invia a mano)') : '') + (inAttesa.length ? ' (' + inAttesa.length + (inAttesa.length === 1 ? ' tecnico aspetta' : ' tecnici aspettano') + ' l\'intervallo minimo)' : '');
+    store.set('ass_auto_exp', st);
+    mostraAvviso('Invio dopo l\'esportazione: ' + out.join(' · '), '', null, 20000);
+  } finally { autoOccupato = false; disegnaAutoInvio(); try { disegnaUfficio(); } catch(e) {} }
+}
 let autoOccupato = false, extraAvviato = false;
 function disegnaAutoInvio(){
   const box = $('#auto-inv'); if (!box) return; box.hidden = !inUfficio; if (!inUfficio) return;
@@ -10763,6 +11035,16 @@ function disegnaAutoInvio(){
   if (inRemoto) t += ' L\'invio parte soltanto dal PC server: da qui non si cambia.';
   ['#ai-attivo', '#ai-ora', '#ai-weekend'].forEach(q => { const e = $(q); if (e) e.disabled = !!inRemoto; });
   $('#ai-stato').textContent = t;
+  { const e = cfgExp(), se = store.get('ass_auto_exp', {});
+    if (document.activeElement !== $('#ae-da')) $('#ae-da').value = e.da;
+    if (document.activeElement !== $('#ae-a')) $('#ae-a').value = e.a;
+    $('#ae-min').value = String(e.min); $('#ae-attivo').checked = !!e.attivo;
+    let u;
+    if (!e.attivo) u = 'Spento: i file partono solo alla sera (se acceso) o quando premi tu «Invia per mail».';
+    else if (!smtpPronto) u = 'Acceso, ma non può partire: imposta prima la posta in uscita.';
+    else { u = 'Acceso: dopo ogni esportazione, dalle ' + e.da + ' alle ' + e.a + ', solo ai tecnici con novità; stesso tecnico al massimo ogni ' + (e.min >= 60 ? (e.min / 60) + (e.min === 60 ? ' ora' : ' ore') : e.min + ' minuti') + '.'; if (se.esito) u += ' Ultimo: ' + se.esito; else if (se.daFare) u += ' Aspetto qualche minuto prima di inviare.'; }
+    $('#ae-stato').textContent = u;
+    ['#ae-attivo', '#ae-da', '#ae-a', '#ae-min'].forEach(q => { const x = $(q); if (x) x.disabled = !!inRemoto; }); }
 }
 async function giroAutoInvio(){
   if (inWorker && !smtpPronto) { try { await caricaSmtp(); } catch(e) {} }       // la posta in uscita si imposta dall'app aperta: la copia invisibile deve accorgersene
@@ -10842,6 +11124,11 @@ function avviaExtraUfficio(){
   };
   $('#ai-ora').onchange = e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) salvaAuto({ora: e.target.value}); };
   $('#ai-weekend').onchange = e => salvaAuto({weekend: e.target.checked});
+  const salvaExp = patch => { impostazioni.autoExp = Object.assign(cfgExp(), patch); salvaImpostazioni(); disegnaAutoInvio(); };
+  $('#ae-attivo').onchange = e => { const on = e.target.checked; salvaExp({attivo: on}); if (on) { store.set('ass_auto_exp', {nome: ultimoZipLetto || '', daFare: false, per: {}, esito: ''}); disegnaAutoInvio(); } };
+  $('#ae-da').onchange = e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) salvaExp({da: e.target.value}); };
+  $('#ae-a').onchange = e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) salvaExp({a: e.target.value}); };
+  $('#ae-min').onchange = e => salvaExp({min: +e.target.value || 30});
   $('#notif-attiva').onclick = () => { try { Promise.resolve(Notification.requestPermission()).then(disegnaNotif); } catch(e) {} };
   const inp = $('#cerca-uff'), ris = $('#ris-cerca');
   inp.oninput = disegnaRisultati; inp.onfocus = () => { if (inp.value.trim()) disegnaRisultati(); };
@@ -10854,8 +11141,9 @@ function avviaExtraUfficio(){
   document.addEventListener('click', e => { if (!ris.hidden && !ris.contains(e.target) && e.target !== inp) ris.hidden = true; });
   document.addEventListener('keydown', e => { if (e.key === '/' && inUfficio && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); inp.focus(); inp.select(); } });
   disegnaAutoInvio(); disegnaNotif(); avviaLicenzaBackup();
-  setInterval(() => { giroAutoInvio(); disegnaAutoInvio(); }, 60000);
-  setTimeout(giroAutoInvio, 8000);
+  setInterval(() => { giroAutoInvio(); giroDopoEsportazione(); disegnaAutoInvio(); giroAutoLevante(); }, 60000);
+  avviaAutoLevante();
+  setTimeout(giroAutoInvio, 8000); setTimeout(giroDopoEsportazione, 12000);
 }
 
 /* ---- 1.20: licenza, copia di sicurezza (solo ufficio) ---- */
@@ -11071,6 +11359,7 @@ async function aggiornaPulizia(giorniScelti){
 function bachBtn(r, i){
   if (!inUfficio || !r) return '';
   const g = r.bach && r.bach.num ? ' <span class="aiuto" style="align-self:center">In bacheca come ' + esc(r.bach.etichetta || ('Intervento ' + r.bach.num)) + ' · ' + esc(String(r.bach.quando || '').slice(0, 10).split('-').reverse().join('/')) + '</span>' : '';
+  if (r.bach && r.bachAgg) return `<button class="btn piccolo" type="button" data-bach="${i}" title="Clic per rimandarlo">Rimanda in bacheca</button> <span class="aiuto" style="align-self:center">Aggiornato dopo l'invio: rimandalo a mano</span>`;
   return r.bach ? `<button class="btn chiaro piccolo" type="button" data-bach="${i}" title="Clic per rimandarlo">Già inviato in bacheca ✓</button>${g}` : `<button class="btn piccolo" type="button" data-bach="${i}">Manda in bacheca</button>`;
 }
 let bachAllegatiOn = false;
@@ -11144,6 +11433,92 @@ function cliBacheca(r){          // codice del cliente in Levante: dall'appuntam
   } catch(e) {}
   return '';
 }
+/* ---- AUTOMAZIONI VERSO LEVANTE: bacheca e allegati senza premere i pulsanti (spente all'installazione) ---- */
+const cfgLev = () => Object.assign({bach: false, alleg: false, foto: false, prova: true}, impostazioni.autoLev || {});
+const bachSig = r => { try { const t = JSON.stringify(righeBacheca(r)); let h = 0; for (let k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) | 0; return String(h); } catch(e) { return ''; } };
+function regAuto(tipo, r, ok, testo, prova){
+  const L = store.get('ass_auto_reg', []);
+  L.unshift({q: Date.now(), tipo, cli: (r && (r.cliente || '')) || '', ok: !!ok, t: String(testo || ''), prova: !!prova});
+  store.set('ass_auto_reg', L.slice(0, 100)); try { disegnaAutoLev(); } catch(e) {}
+}
+function regAutoNota(tipo, r, chiave, testo){            // una nota per volta e per intervento: niente righe ripetute ogni minuto
+  const k = 'n' + tipo; if (r[k] === chiave) return; r[k] = chiave; salvaPosta(); regAuto(tipo, r, false, testo, false);
+}
+function disegnaAutoLev(){
+  const box = $('#auto-lev'); if (!box) return; box.hidden = !inUfficio; if (!inUfficio) return;
+  const c = cfgLev();
+  $('#al-bach').checked = c.bach; $('#al-alleg').checked = c.alleg; $('#al-foto').checked = c.foto; $('#al-prova').checked = c.prova;
+  ['#al-bach', '#al-alleg', '#al-foto', '#al-prova'].forEach(q => { $(q).disabled = !!inRemoto; });
+  $('#al-bach-stato').textContent = !c.bach ? 'Spento: usa il pulsante «Manda in bacheca» dentro l\'intervento.' : 'Acceso' + (c.prova ? ' (solo simulazione)' : '') + ': parte per gli interventi con numero Levante e senza controlli gravi. Cantieri, rapportini e interventi senza numero restano manuali. Se un intervento cambia dopo l\'invio, non lo rimanda: ti avvisa. Il pulsante resta sempre.';
+  $('#al-alleg-stato').textContent = !c.alleg ? 'Spento: usa il pulsante «Allega in Levante» dentro l\'intervento.' : (bachAllegatiOn ? 'Acceso' + (c.prova ? ' (solo simulazione)' : '') + ': quando sono arrivati tutti i PDF di un intervento con numero Levante, li allega in un solo zip' + (c.foto ? ' (foto comprese)' : ' (senza le foto)') + '.' : 'Acceso, ma non può partire: accendi prima «Permetti di allegare i PDF direttamente in Levante» nella sezione Bacheca di Levante.');
+  const L = store.get('ass_auto_reg', []);
+  $('#al-reg-n').textContent = L.length ? L.length + (L.length === 1 ? ' voce' : ' voci') : 'vuoto';
+  $('#al-reg').innerHTML = L.length ? L.slice(0, 40).map(x => '<div class="avv-voce"><b>' + (x.ok ? '✔ ' : '✘ ') + (x.tipo === 'bacheca' ? 'Bacheca' : 'Allegati') + (x.prova ? ' (simulazione)' : '') + ' · ' + esc(x.cli) + '</b> ' + esc(x.t) + '<div class="aiuto" style="margin:2px 0 0">' + esc(avvQuando(x.q)) + '</div></div>').join('') : '<p class="aiuto">Ancora niente.</p>';
+}
+let autoLevOccupato = false;
+async function giroAutoLevante(){
+  const c = cfgLev(); if (!inUfficio || inRemoto || autoLevOccupato || !faAutomatismi() || !(c.bach || c.alleg)) return;
+  const dopo = [];
+  posta.forEach((r, i) => {
+    if (!r || r.rich || r.cant || r.fatto || !r.li) return;
+    if (c.bach) {
+      if (r.bach && r.bach.sig && !r.bachAgg && bachSig(r) !== r.bach.sig) { r.bachAgg = true; salvaPosta(); regAuto('bacheca', r, false, 'L\'intervento è cambiato dopo l\'invio in bacheca: non lo rimando da solo, usa il pulsante a mano.', false); try { disegnaPosta(); } catch(e) {} }
+      else if (!r.bach && !r.noAutoB && !(c.prova && r.simB) && (r.autoBt || 0) < 3) dopo.push({i, t: 'b'});
+    }
+    if (c.alleg && bachAllegatiOn && !r.alleg && !r.noAutoA && !(c.prova && r.simA) && (r.autoAt || 0) < 3) dopo.push({i, t: 'a'});
+  });
+  if (!dopo.length) return;
+  if (sync.on) { const cl = await chiamaSync('stato-claim', {nome: 'autolevante', secondi: 120}); if (!cl || !cl.preso) return; }
+  autoLevOccupato = true;
+  try {
+    for (const {i, t} of dopo) {
+      const r = posta[i]; if (!r) continue;
+      if (t === 'b') {
+        const gravi = controlliIntervento(r).filter(x => x.grave);
+        if (gravi.length) { regAutoNota('bacheca', r, 'g:' + gravi[0].t, 'Non l\'ho mandato in bacheca: ' + gravi[0].t + ' Sistemalo e usa il pulsante a mano.'); continue; }
+        const righe = righeBacheca(r); if (!righe.length) { regAutoNota('bacheca', r, 'vuoto', 'Non ci sono righe da mandare (mancano manodopera e materiali).'); continue; }
+        if (c.prova) { r.simB = true; salvaPosta(); regAuto('bacheca', r, true, 'Avrei mandato in bacheca come «Intervento ' + r.li + '» ' + righe.length + (righe.length === 1 ? ' riga.' : ' righe.'), true); continue; }
+        let d = null; try { d = await chiamaJson('bacheca-invia', bachCorpo(r)); } catch(e) {}
+        if (d && d.ok) { r.bach = {num: String(d.num), tipo: d.tipo, etichetta: d.etichetta, quando: new Date().toISOString(), righe: d.righe, sig: bachSig(r), auto: true}; salvaPosta(); regAuto('bacheca', r, true, 'Mandato in bacheca come ' + d.etichetta + ' (' + d.righe + ' righe). Ora trascinalo nell\'intervento in Levante.', false); }
+        else { r.autoBt = (r.autoBt || 0) + 1; salvaPosta(); regAuto('bacheca', r, false, (d ? (d.messaggio || 'errore') : 'il servizio non risponde') + (r.autoBt >= 3 ? ' Ho smesso di riprovare: usa il pulsante a mano.' : ' Riprovo.'), false); }
+      } else {
+        const attesi = (r.file || []).filter(n => !/^PerCliente_/.test(n) && !cliSoloUff(r, n) && /\.pdf$/i.test(n)), arrivati = allegFile(r);
+        if (!attesi.length || attesi.some(n => !arrivati.includes(n))) continue;          // aspetto che siano arrivati tutti
+        const nomi = attesi.filter(n => c.foto || !/^Foto_/i.test(n));
+        if (!nomi.length) { regAutoNota('allegati', r, 'vuoto', 'Nessun PDF da allegare (le foto sono escluse e non c\'è altro).'); continue; }
+        const nz = 'Rapporto_' + slugNome(r.cliente) + '_' + String(r.data || '').slice(0, 10) + '.zip', zip = nomi.length > 1;
+        if (c.prova) { r.simA = true; salvaPosta(); regAuto('allegati', r, true, 'Avrei allegato all\'intervento ' + r.li + (zip ? ' uno zip con ' + nomi.length + ' PDF.' : ' 1 PDF.'), true); continue; }
+        let d = null; try { d = await chiamaJson('allegato-invia', {num: String(r.li), pratica: '', nomi, zip, nome_zip: nz}); } catch(e) {}
+        if (d && (d.ok || d.esiste)) { r.alleg = {quando: new Date().toISOString(), dove: d.dove || '', auto: true}; salvaPosta(); regAuto('allegati', r, true, d.messaggio || ('Allegato all\'intervento ' + r.li + '.'), false); }
+        else { r.autoAt = (r.autoAt || 0) + 1; salvaPosta(); regAuto('allegati', r, false, (d ? (d.messaggio || 'errore') : 'il servizio non risponde') + (r.autoAt >= 3 ? ' Ho smesso di riprovare: usa il pulsante a mano.' : ' Riprovo.'), false); }
+      }
+    }
+  } finally { autoLevOccupato = false; try { disegnaPosta(); } catch(e) {} }
+}
+function avviaAutoLevante(){
+  if (!$('#al-bach')) return;
+  const salva = patch => { impostazioni.autoLev = Object.assign(cfgLev(), patch); salvaImpostazioni(); disegnaAutoLev(); };
+  const baseline = k => { posta.forEach(r => { if (r) r[k] = true; }); salvaPosta(); };          // gli interventi che ci sono gia' restano manuali
+  $('#al-bach').onchange = e => { const on = e.target.checked; if (on) baseline('noAutoB'); salva({bach: on}); };
+  $('#al-alleg').onchange = e => {
+    const on = e.target.checked;
+    if (on && !confirm('Gli allegati automatici scriveranno nella tabella allegati di Levante (solo aggiungendo righe), quando la simulazione sarà spenta.\n\nProva prima con la simulazione e su un\'azienda di prova, dopo un backup di Levante.\n\nAccendo?')) { e.target.checked = false; return; }
+    if (on) baseline('noAutoA'); salva({alleg: on});
+  };
+  $('#al-foto').onchange = e => salva({foto: e.target.checked});
+  $('#al-prova').onchange = e => {
+    const prova = e.target.checked;
+    if (!prova && !confirm('Spegni la simulazione: da ora il programma scrive davvero in Levante (bacheca e allegati) per gli interventi nuovi.\n\nHai fatto un backup di Levante e provato prima con la simulazione?')) { e.target.checked = true; return; }
+    if (!prova) { posta.forEach(r => { if (r) { delete r.simB; delete r.simA; } }); salvaPosta(); }
+    salva({prova}); if (!prova) setTimeout(giroAutoLevante, 500);
+  };
+  $('#al-reg-svuota').onclick = () => { store.set('ass_auto_reg', []); disegnaAutoLev(); };
+  disegnaAutoLev();
+}
+function bachCorpo(r){
+  const sn = bachSenzaNumero(r), pr = r.pratica || (r.cantiere ? {id: r.cantiere.id, c: r.cantiere.cod, n: r.cantiere.nome} : null);
+  return {num: sn ? '' : String(r.li), num_bach: r.bach && r.bach.tipo !== 'Intervento' ? String(r.bach.num) : '', tipo_bach: r.bach && r.bach.tipo || '', data: r.data || '', cliente: sn ? '' : cliBacheca(r), ragsoc: sn ? bachCliente(r) : (r.cliente || ''), pratica: (pr && /^\d+$/.test(String(pr.id || ''))) ? String(pr.id) : '', descpratica: (pr && (pr.n || pr.c)) || '', righe: righeBacheca(r), sostituisci: !!r.bach};
+}
 async function mandaInBacheca(i, b){
   const r = posta[i]; if (!r) return;
   const righe = righeBacheca(r);
@@ -11155,7 +11530,7 @@ async function mandaInBacheca(i, b){
   let d = null; try { d = await chiamaJson('bacheca-invia', corpo); } catch(e) {}
   b.disabled = false; b.textContent = txt;
   if (!d) { mostraAvviso('Il servizio non risponde: la bacheca non è stata aggiornata.'); return; }
-  if (d.ok) { r.bach = {num: String(d.num), tipo: d.tipo, etichetta: d.etichetta, quando: new Date().toISOString(), righe: d.righe}; salvaPosta(); disegnaPosta(); mostraAvviso('Mandato in bacheca: ' + d.etichetta + ' (' + d.righe + ' righe).' + (sn ? ' In Levante lo trovi con il nome «' + corpo.ragsoc + '»: trascinalo nel documento giusto.' : ' In Levante trasforma la chiamata in intervento e trascina l\'elemento dalla bacheca.'), '', null, 12000); }
+  if (d.ok) { r.bach = {num: String(d.num), tipo: d.tipo, etichetta: d.etichetta, quando: new Date().toISOString(), righe: d.righe, sig: bachSig(r)}; delete r.bachAgg; salvaPosta(); disegnaPosta(); mostraAvviso('Mandato in bacheca: ' + d.etichetta + ' (' + d.righe + ' righe).' + (sn ? ' In Levante lo trovi con il nome «' + corpo.ragsoc + '»: trascinalo nel documento giusto.' : ' In Levante trasforma la chiamata in intervento e trascina l\'elemento dalla bacheca.'), '', null, 12000); }
   else mostraAvviso(d.messaggio || 'Non sono riuscito a mandarlo in bacheca.', '', null, 9000);
 }
 async function aggiornaBacheca(riempi){
@@ -11638,10 +12013,12 @@ function avvia(){
     else if (v === 'ufficio') $('#b-ufficio').click();
     else if (v === 'incassi') { disegnaIncassi(); mostra('incassi'); }
     else if (v === 'richieste') { disegnaRichieste(); mostra('richieste'); }
+    else if (v === 'carichi') { disegnaCarichi(); mostra('carichi'); }
     else $('#b-impostazioni').click();
   });
   $('#b-indietro-scheda').onclick = indietro;
-  $('#b-indietro-incassi').onclick = indietro; $('#b-indietro-richieste').onclick = indietro;
+  $('#b-indietro-incassi').onclick = indietro; $('#b-indietro-richieste').onclick = indietro; $('#b-indietro-carichi').onclick = indietro;
+  avviaCarichi();
   $('#rq-gestite').onchange = disegnaRichieste;
   $('#rq-elenco').addEventListener('change', e => { const d = e.target.dataset; if (d.fatto !== undefined && posta[+d.fatto]) { posta[+d.fatto].fatto = e.target.checked; salvaPosta(); if (e.target.checked) archiviaRegistrati(); setTimeout(disegnaRichieste, 200); } });
   ['#inc-per', '#inc-tec'].forEach(q => { $(q).onchange = disegnaIncassi; });
@@ -11731,6 +12108,7 @@ function avvia(){
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(controllaNuovaVersione, 1500); });
   $('#vm-mic-slot').outerHTML = bottoneMic('vm');
   $('#rq-mic-slot').outerHTML = bottoneMic('rq');
+  $('#b-carico').onclick = apriCarico; avviaCaricoTec();
   $('#b-richiesta').onclick = apriRichiesta; $('#rq-annulla').onclick = chiudiRichiesta; $('#rq-invia').onclick = inviaRichiesta;
   $('#rq-modale').addEventListener('click', e => { const b = e.target.closest('[data-mic],[data-rq-apri]'); if (!b) return;
     if (b.dataset.mic) avviaDettatura('rq');
