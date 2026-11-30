@@ -3552,7 +3552,7 @@ function sezHaDati(k, w){
     case 'fgas': return (w.fg || []).length > 0;
     case 'portato': return (w.portato || []).length > 0;
     case 'materiali': return (w.materiali || []).length > 0;
-    case 'importi': return impHaDati(impCalcola(w));
+    case 'importi': return !!(w.imp && ((w.imp.righe || []).length || w.imp.modo));          // contratto e voci automatiche non contano: conta solo quello che il tecnico ha scritto
     case 'foto': return (w.foto || []).length > 0;
     case 'passa': return !!w.passatoA;          // gia' passato: resta visibile (serve «Lo riprendo io»)
   } } catch(e) {}
@@ -8869,7 +8869,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.117.0 (30/11/2026)';
+const VERSIONE_APP = '1.117.1 (30/11/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
