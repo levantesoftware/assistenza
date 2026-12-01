@@ -822,6 +822,8 @@ select.rc-add{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margi
 #ctrl-d .copt[aria-pressed="true"]::before{content:'\2713\00a0'}
 /* gerarchia: le sezioni principali (striscia chiara, titolo grande) si staccano dalle sottosezioni (scheda bianca con freccetta a destra) */
 details.passo.rcee-blocco{margin-top:34px}
+#form.bloccata canvas{pointer-events:none;touch-action:auto}
+#form.bloccata .tile,#form.bloccata .chips,#form.bloccata .spunta{opacity:.75}
 #pdf-fatto,#pdf-lista p,#pdf-allegati{overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 details.passo.rcee-blocco>summary{padding:8px 12px;background:var(--petrolio-c);border-radius:10px}
 details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
@@ -3394,6 +3396,13 @@ document.addEventListener('click', e => {
 /* intervento inviato in ufficio = solo lettura (se l'ufficio lo ha acceso): si consulta e si rifanno i PDF, per correggere c'e' «Sblocca per correggere» in fondo */
 const bloccoInviati = () => !!(!inUfficio && datiReali && datiReali.blocca);
 const schedaBloccata = w => !!(w && bloccoInviati() && w.stato === 'pdf' && w.inviatoUff && !w.sbloccata);
+/* guardia: in sola lettura nessun evento di modifica arriva ai campi (firma compresa), nemmeno da elementi non disabilitati */
+(function(){
+  const fuori = t => !t || !t.closest || !t.closest('#form') || t.closest('#pdf-fatto') || t.closest('#bl-sblocca') || t.closest('#bl-avviso');
+  const blocca = e => { try { if (typeof lavoro === 'undefined' || !lavoro || !schedaBloccata(lavoro) || fuori(e.target)) return; e.stopImmediatePropagation(); e.preventDefault(); } catch(er) {} };
+  ['input', 'change', 'paste', 'cut', 'beforeinput', 'drop'].forEach(n => document.addEventListener(n, blocca, true));
+  ['pointerdown', 'touchstart', 'mousedown'].forEach(n => document.addEventListener(n, e => { try { if (e.target && e.target.closest && e.target.closest('canvas')) blocca(e); } catch(er) {} }, true));
+})();
 function applicaSolaLettura(){
   const f = $('#form'); if (!f) return;
   const b = schedaBloccata(lavoro); f.classList.toggle('bloccata', b);
@@ -3675,6 +3684,7 @@ document.addEventListener('click', e => {
   setTimeout(szAggiorna, 150);
 });
 function bozzaModificata(senzaInvalidare){      // senzaInvalidare: modifiche che non toccano i PDF gia' creati (come l'email)
+  if (!senzaInvalidare && schedaBloccata(lavoro)) return;          // intervento inviato in sola lettura: niente lo riporta in bozza
   if (!senzaInvalidare && !(ptSolo && lavoro.stato === 'nuova')) lavoro.stato = 'bozza';
   lavoro.aggiornata = Date.now();
   clearTimeout(timer);
@@ -8906,7 +8916,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.120.0 (01/12/2026)';
+const VERSIONE_APP = '1.120.1 (01/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
