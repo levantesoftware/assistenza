@@ -1,12 +1,12 @@
 {
- "versione": "1.118.1",
+ "versione": "1.119.1",
  "canale": "stabile",
  "data": "2026-12-01",
  "novita": [
-  "Aggiunta Station ID per la bacheca"
+  "Aumentato campo indirizzi mail"
  ],
- "pacchetto": "aggiornamento_1.118.1.zip",
- "sha256": "695fe95ff89ff960c0c8f610cc4a55b15f51f292e149bf36a5f161868e04ea17",
- "firma": "BEjq6xTa6f03WORtbuNmHu8ZGYgA7npguel8hmiMlUXQ9vFHGt0BuZIyE8zByIb866HjqeCu6sRPN6XTIGvcAw",
- "dimensione": 1671319
+ "pacchetto": "aggiornamento_1.119.1.zip",
+ "sha256": "6ddc20f1a3a06e678ae1d179ee93f51527d3f9214da1df8a11e0a2f67f275dc5",
+ "firma": "kBeJcZNN0zIwHiFD2KYb7A-WRlBUJpam2C51HYnL6LVlYQyb7hg9eQ7Nya7hxYNOJYo8FFybyivXV3-MMRqHBQ",
+ "dimensione": 1672054
 }
