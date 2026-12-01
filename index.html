@@ -1112,7 +1112,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <div class="campo solo-tec"><label for="i-tecnico">Nome del tecnico (precompila la scheda)</label><input type="text" id="i-tecnico"></div>
     <div class="campo solo-tec"><label class="spunta"><input type="checkbox" id="i-posizione"> Registra la posizione quando tocco «Adesso» su arrivo e fine</label>
       <p class="aiuto" style="margin:4px 0 0">Il telefono chiede il permesso la prima volta. La posizione si legge solo in quel momento, non in continuo, e resta nel rapportino per l'ufficio.</p></div>
-    <div class="campo solo-tec"><label for="i-email-ufficio">Email dell'ufficio (per inviare i documenti)</label><input type="email" id="i-email-ufficio" inputmode="email" autocomplete="off" placeholder="ufficio@tuaazienda.it"></div>
+    <div class="campo solo-tec"><label for="i-email-ufficio">Email dell'ufficio (per inviare i documenti) <span class="aiuto">- anche più indirizzi, separati da virgola o spazio</span></label><input type="email" multiple id="i-email-ufficio" inputmode="email" autocomplete="off" placeholder="ufficio@tuaazienda.it"></div>
     <div class="campo solo-tec" id="avv-box" hidden><span class="etichetta">Avvisi dall'ufficio</span>
       <p class="aiuto" style="margin:2px 0 6px">Quando l'ufficio ti manda l'agenda per mail, il telefono ti avvisa con una notifica. Si attiva con un tocco, una volta sola: l'ufficio lo viene a sapere dal prossimo intervento che gli mandi.</p>
       <div class="azioni"><button class="btn" id="b-avv-on" type="button">Attiva gli avvisi</button><button class="btn chiaro" id="b-avv-off" type="button" hidden>Disattiva</button></div>
@@ -1364,6 +1364,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       </div>
 
       <h2 class="giorno" style="margin-top:18px">Invio ai tecnici</h2>
+      <div class="campo" style="margin:0 0 12px" id="em-tec-box"><label for="em-tec">Email dell'ufficio sui telefoni dei tecnici</label><input id="em-tec" type="email" multiple inputmode="email" autocomplete="off" spellcheck="false" placeholder="es. interventi@azienda.it"><span class="aiuto">È l'indirizzo a cui i tecnici mandano i file (la casella che legge questo programma). Viaggia nell'agenda: sul telefono si compila da solo, il tecnico non deve scriverlo. Se il tecnico ne ha già scritto uno suo, resta il suo.</span></div>
       <details id="avv-uff" class="avviso info solo-server" hidden style="margin:0 0 12px">
       <summary><b>Avvisi sul telefono dei tecnici</b> <span class="chip" id="avv-uff-stato">nessun tecnico</span></summary>
       <p class="aiuto" style="margin:8px 0">Dopo ogni invio dell'agenda per mail, il telefono del tecnico mostra una notifica. Ogni tecnico li attiva dalle sue Impostazioni («Avvisi dall'ufficio») e ti manda un file di attivazione: appena arriva nella posta in arrivo, compare qui. Il PC deve essere acceso e collegato a internet.</p>
@@ -2706,7 +2707,10 @@ const ESITI_TILE = [['concluso','Concluso','','ok'], ['da_completare','Da comple
 
 /* ---- email: indirizzi del cliente, controllo e testo dei messaggi ---- */
 const REGEX_EMAIL = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[^\s@,;<>()]{2,}$/;
-const emailValida = t => REGEX_EMAIL.test(String(t || '').trim());
+const emailLista = t => String(t || '').split(/[\s,;]+/).map(x => x.trim().replace(/^<|>$/g, '')).filter(Boolean);          // «a@x.it, b@y.it; c@z.it» -> elenco
+const emailValida = t => { const l = emailLista(t); return l.length > 0 && l.every(x => REGEX_EMAIL.test(x)); };          // uno o piu' indirizzi, tutti validi
+const emailTesto = t => emailLista(t).join(', ');
+const emailMailto = t => emailLista(t).map(x => encodeURIComponent(x).replace('%40', '@')).join(',');
 function elencoEmail(testo, pec){            // "a@x.it, b@y.it; c@z.it" -> [{a, pec}]
   const visti = new Set(), out = [];
   String(testo || '').split(/[\s,;]+/).map(x => x.trim().replace(/^<|>$/g, '')).filter(Boolean).forEach(x => {
@@ -3130,9 +3134,9 @@ function sezioneRcee(){
   }).join('');
 }
 function righeEmailOpz(){
-  const opz = lavoro.emailOpz || [], corr = (lavoro.email || '').trim().toLowerCase();
+  const opz = lavoro.emailOpz || [], corr = emailLista(lavoro.email).map(x => x.toLowerCase());
   let h = '';
-  if (opz.length > 1) h += '<p class="aiuto" style="margin:-4px 0 6px">Altri indirizzi del cliente: tocca per scegliere</p><div class="chips" style="margin-bottom:10px">' + opz.map(x => `<button class="btn ${x.a.toLowerCase() === corr ? '' : 'sec '}piccolo" type="button" data-email-sceglie="${esc(x.a)}">${esc(x.a)}${x.pec ? ' (PEC)' : ''}</button>`).join('') + '</div>';
+  if (opz.length > 1) h += '<p class="aiuto" style="margin:-4px 0 6px">Indirizzi del cliente: tocca per aggiungere o togliere (la mail va a tutti quelli scelti)</p><div class="chips" style="margin-bottom:10px">' + opz.map(x => `<button class="btn ${corr.indexOf(x.a.toLowerCase()) >= 0 ? '' : 'sec '}piccolo" type="button" data-email-sceglie="${esc(x.a)}">${esc(x.a)}${x.pec ? ' (PEC)' : ''}</button>`).join('') + '</div>';
   if (lavoro.consensoEmail === false) h += '<div class="avviso"><b>Attenzione</b>In Levante questo cliente non ha dato il consenso alle comunicazioni via email.</div>';
   if ((lavoro.email || '').trim() && !emailValida(lavoro.email)) h += '<p class="aiuto" style="color:var(--rosso);margin:-4px 0 8px">L\'indirizzo non sembra valido: controlla che ci siano la chiocciola e il dominio.</p>';
   return h;
@@ -3395,7 +3399,7 @@ function disegnaScheda(){
       ${cantiereHtml()}
       ${campoTesto('cliente', 'Cliente')}
       ${campoTesto('indirizzo', 'Indirizzo dell\'intervento')}
-      ${campoTesto('email', 'Email del cliente (per inviargli i documenti)', {tipo:'email', inputmode:'email'})}
+      ${campoTesto('email', 'Email del cliente (per inviargli i documenti; anche più indirizzi, separati da virgola o spazio)', {tipo:'text', inputmode:'email'})}
       <div id="email-opz">${righeEmailOpz()}</div>
       <div class="due">${campoTesto('data', 'Data', {tipo:'date'})}${campoTesto('tecnico', 'Tecnico')}</div>
     </details>
@@ -3757,7 +3761,7 @@ function collegaForm(){
   f.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.dest !== undefined) { destInvio = d.dest; disegnaInvio(); return; }
-    if (d.emailSceglie !== undefined) { lavoro.email = d.emailSceglie; const x = $('#f-email'); if (x) x.value = lavoro.email; const y = $('#inv-email-cli'); if (y) y.value = lavoro.email; ['#email-opz', '#inv-email-opz'].forEach(q => { const o = $(q); if (o) o.innerHTML = righeEmailOpz(); }); bozzaModificata(true); return; }
+    if (d.emailSceglie !== undefined) { { const cur = emailLista(lavoro.email), k = d.emailSceglie.toLowerCase(), i = cur.findIndex(x => x.toLowerCase() === k); if (i >= 0) cur.splice(i, 1); else cur.push(d.emailSceglie); lavoro.email = cur.join(', '); } const x = $('#f-email'); if (x) x.value = lavoro.email; const y = $('#inv-email-cli'); if (y) y.value = lavoro.email; ['#email-opz', '#inv-email-opz'].forEach(q => { const o = $(q); if (o) o.innerHTML = righeEmailOpz(); }); bozzaModificata(true); return; }
     if (d.stampa !== undefined) { const f = ultimoPdf && ultimoPdf[+d.stampa]; if (f) stampaFile(new File([f.blob], f.nome, {type: 'application/pdf'}), $('#pdf-msg')); return; }
     if (d.stampaAll !== undefined) { const a = ultimiAllegati[+d.stampaAll]; if (a) stampaFile(new File([blobDi(a)], a.nome, {type: a.mime || 'application/octet-stream'}), $('#pdf-msg')); return; }
     if (d.stampaAncora !== undefined) { stampaPronta_(); return; }
@@ -5421,8 +5425,8 @@ function disegnaInvio(){
   const cli = destInvio === 'cli';
   document.querySelectorAll('#invio-dest [data-dest]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dest === destInvio));
   $('#invio-a').innerHTML = cli
-    ? `<div class="campo" style="margin-top:10px"><label for="inv-email-cli">Email del cliente</label><input type="email" id="inv-email-cli" inputmode="email" autocomplete="off" value="${esc(lavoro.email || '')}" placeholder="nome@esempio.it"></div><div id="inv-email-opz">${righeEmailOpz()}</div>`
-    : `<div class="campo" style="margin-top:10px"><label for="inv-email-uff">Email dell'ufficio</label><input type="email" id="inv-email-uff" inputmode="email" autocomplete="off" value="${esc(impostazioni.emailUfficio || '')}" placeholder="ufficio@tuaazienda.it"><span class="aiuto">Si ricorda per le prossime volte.</span></div>`;
+    ? `<div class="campo" style="margin-top:10px"><label for="inv-email-cli">Email del cliente <span class="aiuto">(anche più indirizzi, separati da virgola o spazio)</span></label><input type="email" id="inv-email-cli" multiple inputmode="email" autocomplete="off" value="${esc(lavoro.email || '')}" placeholder="nome@esempio.it"></div><div id="inv-email-opz">${righeEmailOpz()}</div>`
+    : `<div class="campo" style="margin-top:10px"><label for="inv-email-uff">Email dell'ufficio <span class="aiuto">(anche più indirizzi, separati da virgola o spazio)</span></label><input type="email" id="inv-email-uff" multiple inputmode="email" autocomplete="off" value="${esc(impostazioni.emailUfficio || '')}" placeholder="ufficio@tuaazienda.it"><span class="aiuto">Si ricorda per le prossime volte.</span></div>`;
   const nf = (lavoro.foto || []).length;
   box.innerHTML = ultimiAllegati.length ? '<p style="margin:12px 0 4px"><strong>File da inviare ' + (cli ? 'al cliente' : 'in ufficio') + '</strong></p>' + ultimiAllegati.map((a, n) => {
     const on = cli ? a.onCli : a.on, et = (cli && a.etichettaCli) ? a.etichettaCli : (a.etichetta || a.nome);
@@ -5466,6 +5470,7 @@ async function preparaAllegati(){
 /* copia dell'indirizzo: va chiamata subito nel tocco (prima di qualunque attesa), altrimenti il telefono la rifiuta */
 function copiaIndirizzo(ind){
   if (!ind) return Promise.resolve(false);
+  ind = emailTesto(ind);
   try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(ind).then(() => true, () => { copiaVecchio(ind); return true; }); } catch(e) {}
   try { copiaVecchio(ind); return Promise.resolve(true); } catch(e) { return Promise.resolve(false); }
 }
@@ -5477,7 +5482,7 @@ function apriMailPronta(ind, oggetto, testo, files, msg){
   files.forEach((f, n) => setTimeout(() => scaricaBlob(f, f.name), n * 400));
   setTimeout(() => {
     const a = document.createElement('a');
-    a.href = 'mailto:' + encodeURIComponent(ind).replace('%40', '@') + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega i file scaricati.)');
+    a.href = 'mailto:' + emailMailto(ind) + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega i file scaricati.)');
     document.body.appendChild(a); a.click(); a.remove();
   }, 500 + files.length * 400);
   msg.textContent = 'Ho scaricato ' + (files.length === 1 ? 'il file' : 'i file') + ' e aperto la mail per ' + ind + ' con l\'oggetto già scritto: allega ' + (files.length === 1 ? 'il file scaricato' : 'i file scaricati') + '.';
@@ -5520,7 +5525,7 @@ async function condividiPdf(){
   scaricaPdf();
   setTimeout(() => {
     const a = document.createElement('a');
-    a.href = 'mailto:' + encodeURIComponent(ind).replace('%40', '@') + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega i file scaricati.)');
+    a.href = 'mailto:' + emailMailto(ind) + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega i file scaricati.)');
     document.body.appendChild(a); a.click(); a.remove();
   }, 500 + fl.length * 400);
   segnaInviato(cli);
@@ -7221,7 +7226,7 @@ async function csInvia(){
   }
   if (!ind) { m.textContent = 'Scrivi l\'email dell\'ufficio nelle Impostazioni.'; return; }
   fl.forEach((f, n) => setTimeout(() => scaricaBlob(f, f.name), n * 400));
-  setTimeout(() => { const a = document.createElement('a'); a.href = 'mailto:' + encodeURIComponent(ind).replace('%40', '@') + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(corpo + '\n\n(Allega il file scaricato.)'); document.body.appendChild(a); a.click(); a.remove(); }, 900);
+  setTimeout(() => { const a = document.createElement('a'); a.href = 'mailto:' + emailMailto(ind) + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(corpo + '\n\n(Allega il file scaricato.)'); document.body.appendChild(a); a.click(); a.remove(); }, 900);
   fatto(); m.textContent = 'Ho scaricato il file e aperto la mail per ' + ind + ': allega il file scaricato.';
 }
 function avviaCaricoTec(){
@@ -7496,7 +7501,7 @@ async function inviaRichiesta(){
   }
   if (!ind) { m.textContent = 'Scrivi l\'email dell\'ufficio nelle Impostazioni.'; return; }
   fl.forEach((f, n) => setTimeout(() => scaricaBlob(f, f.name), n * 400));
-  setTimeout(() => { const a = document.createElement('a'); a.href = 'mailto:' + encodeURIComponent(ind).replace('%40', '@') + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(corpo + '\n\n(Allega il file scaricato.)'); document.body.appendChild(a); a.click(); a.remove(); }, 500 + fl.length * 400);
+  setTimeout(() => { const a = document.createElement('a'); a.href = 'mailto:' + emailMailto(ind) + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(corpo + '\n\n(Allega il file scaricato.)'); document.body.appendChild(a); a.click(); a.remove(); }, 500 + fl.length * 400);
   fatto(); m.textContent = 'Ho scaricato il file e aperto la mail per ' + ind + ': allega il file scaricato.';
 }
 /* ---- materiali a voce: si detta (o si scrive) una frase, l'app la trasforma in righe e le fa controllare ---- */
@@ -8682,7 +8687,7 @@ function pacchettoPer(id, completo){
   apps.forEach(a => (a.rc || []).forEach(r => { if (r._tpl && datiLevante.modelli[r._tpl]) modelli[r._tpl] = datiLevante.modelli[r._tpl]; }));
   const files = {};
   apps.forEach(a => (a.docs || []).forEach(d => { if (datiLevante.files[d.id] && !giaMandati.has(d.id)) files[d.id] = datiLevante.files[d.id]; }));
-  return {formato:'assistenza-v1', push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
+  return {formato:'assistenza-v1', emailUff: (impostazioni.emailTecnici && emailValida(String(impostazioni.emailTecnici).trim())) ? String(impostazioni.emailTecnici).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
     pratiche: datiLevante.pratiche || [], cantieri: cantieriAttivi() ? (datiLevante.cantieri || []) : [], operaio: (cantieriAttivi() && operaioDi(id)) ? (({k, n, op}) => ({k, n, op: op || 0}))(operaioDi(id)) : null, tipiOre: (cantieriAttivi() && (datiLevante.cantieri || []).length) ? (datiLevante.tipiOre || []) : []};
 }
 let salvataggioDati = {ok: true, kb: 0, senzaModelli: false};
@@ -8841,6 +8846,7 @@ async function caricaPacchetto(file){
       }
     }
     salvaArticoli(d.articoli); salvaBarre(d.barre);
+    try { const eu = String(d.emailUff || '').trim(); if (!inUfficio && eu && emailValida(eu)) { const prec = impostazioni.emailUffAuto || ''; if (!impostazioni.emailUfficio || impostazioni.emailUfficio === prec) impostazioni.emailUfficio = eu; impostazioni.emailUffAuto = eu; salvaImpostazioni(); } } catch(e) {}          // l'email dell'ufficio arriva con l'agenda
     try { ricImporta(d.ric); } catch(e) {}
     let nListino = 0, tsvL = ''; try { if (typeof d.listinoZ === 'string' && d.listinoZ.length > 10) { await caricaScript(['pako.min.js']); tsvL = pako.inflate(bytesDaB64(d.listinoZ), {to: 'string'}); } else if (typeof d.listino === 'string') tsvL = d.listino; } catch(e) { esitoImport += ' Attenzione: listino non leggibile.'; }
     if (tsvL.length > 10) { try { nListino = await salvaListino(tsvL); } catch(e) { esitoImport += ' Attenzione: il listino non si è salvato su questo dispositivo.'; } }
@@ -8877,7 +8883,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.118.1 (01/12/2026)';
+const VERSIONE_APP = '1.119.1 (01/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -9517,7 +9523,7 @@ function disegnaCantiere(){
     ${cnDet(r, 'firma', 'Firma (facoltativa)', cnSomm(r).firma, `<div class="campo"><label for="cn-firmanome">Nome di chi firma <span class="aiuto">(facoltativo)</span></label><input id="cn-firmanome" type="text" autocomplete="off" value="${esc(r.firmaNome || '')}"></div>
       <div class="firma" style="height:130px"><canvas id="cn-firma" style="width:100%;height:100%;touch-action:none"></canvas><div class="linea"></div></div>
       <button class="btn chiaro piccolo" type="button" id="cn-firma-canc" style="margin-top:8px">Cancella la firma</button>`, !!r.firma)}
-    ${cnDet(r, 'email', "Email dell'ufficio", cnSomm(r).email, `<div class="campo"><label for="cn-email">Email dell'ufficio <span class="aiuto">(serve se il telefono non apre il menu di condivisione)</span></label><input id="cn-email" type="email" autocomplete="off" autocapitalize="none" value="${esc(impostazioni.emailUfficio || '')}" placeholder="ufficio@esempio.it"></div>`, !impostazioni.emailUfficio)}
+    ${cnDet(r, 'email', "Email dell'ufficio", cnSomm(r).email, `<div class="campo"><label for="cn-email">Email dell'ufficio <span class="aiuto">(serve se il telefono non apre il menu di condivisione)</span></label><input id="cn-email" type="email" multiple autocomplete="off" autocapitalize="none" value="${esc(impostazioni.emailUfficio || '')}" placeholder="ufficio@esempio.it"></div>`, !impostazioni.emailUfficio)}
     <div class="azioni" style="margin-top:14px"><button class="btn" type="button" id="cn-invia">Invia in ufficio</button><button class="btn sec" type="button" id="cn-salva">Salva e torna indietro</button></div>
     <p class="aiuto" style="margin:8px 0 4px">Dal menu di condivisione l'indirizzo e l'oggetto non si possono compilare da soli (lo vieta il telefono): l'indirizzo viene copiato, da incollare nel campo A. Se vuoi la mail già con destinatario e oggetto:</p>
     <button class="btn chiaro piccolo" type="button" id="cn-mailpronta">Mail con destinatario e oggetto già scritti</button>
@@ -9709,7 +9715,7 @@ async function inviaCantiere(){
   fl.forEach((f, n) => setTimeout(() => scaricaBlob(f, f.name), n * 400));
   setTimeout(() => {
     const a = document.createElement('a');
-    a.href = 'mailto:' + encodeURIComponent(ind).replace('%40', '@') + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega i file scaricati.)');
+    a.href = 'mailto:' + emailMailto(ind) + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega i file scaricati.)');
     document.body.appendChild(a); a.click(); a.remove();
   }, 500 + fl.length * 400);
   fatto(); m.textContent = 'Ho scaricato ' + (fl.length === 1 ? 'il file' : 'i file') + ' e aperto la mail per ' + ind + ': allega ' + (fl.length === 1 ? 'il file scaricato' : 'i file scaricati') + '.';
@@ -9887,7 +9893,7 @@ async function passaggioCondividi(file, oggetto, testo, ind, m){          // ste
   }
   if (!scaricaPossibile) { m.textContent = 'Questo dispositivo è troppo vecchio per il passaggio automatico dei file: chiedi all\'ufficio.'; return 'no'; }
   scaricaBlob(file, file.name);
-  if (ind) setTimeout(() => { const a = document.createElement('a'); a.href = 'mailto:' + encodeURIComponent(ind).replace('%40', '@') + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega il file scaricato.)'); document.body.appendChild(a); a.click(); a.remove(); }, 600);
+  if (ind) setTimeout(() => { const a = document.createElement('a'); a.href = 'mailto:' + emailMailto(ind) + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(testo + '\n\n(Allega il file scaricato.)'); document.body.appendChild(a); a.click(); a.remove(); }, 600);
   return 'scaricato';
 }
 let passUltimo = null;
@@ -10366,7 +10372,7 @@ async function cliBlob(n){ if (pdfPosta[n]) return pdfPosta[n]; const x = await 
 function cliSegna(via){ const r = posta[cliIdx]; if (!r) return; r.cliUff = {v: 'inviato', q: Date.now(), via, a: $('#cli-dlg-a').value.trim()}; salvaPosta(); if (r.fatto) archiviaRegistrati(); $('#cli-dlg').hidden = true; disegnaPosta(); }
 function cliDati(){
   const a = $('#cli-dlg-a').value.trim(), m = $('#cli-dlg-msg'), nomi = [...document.querySelectorAll('#cli-dlg-file [data-clif]')].filter(x => x.checked && !x.disabled).map(x => x.dataset.clif);
-  if (!a || !emailValida(a)) { m.textContent = a ? 'L\'indirizzo non sembra valido: controlla la chiocciola e il dominio.' : 'Scrivi l\'email del cliente.'; $('#cli-dlg-a').focus(); return null; }
+  if (!a || !REGEX_EMAIL.test(String(a).trim())) { m.textContent = a ? 'L\'indirizzo non sembra valido: controlla la chiocciola e il dominio.' : 'Scrivi l\'email del cliente.'; $('#cli-dlg-a').focus(); return null; }
   if (!nomi.length) { m.textContent = 'Scegli almeno un file da allegare.'; return null; }
   return {a, nomi, oggetto: $('#cli-dlg-ogg').value, testo: $('#cli-dlg-testo').value};
 }
@@ -11187,7 +11193,7 @@ function avviaExtraUfficio(){
   document.addEventListener('keydown', e => { if (e.key === '/' && inUfficio && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); inp.focus(); inp.select(); } });
   disegnaAutoInvio(); disegnaNotif(); avviaLicenzaBackup();
   setInterval(() => { giroAutoInvio(); giroDopoEsportazione(); disegnaAutoInvio(); giroAutoLevante(); }, 60000);
-  avviaAutoLevante(); avviaMenuUff();
+  avviaAutoLevante(); avviaMenuUff(); avviaEmailTec();
   setTimeout(giroAutoInvio, 8000); setTimeout(giroDopoEsportazione, 12000);
 }
 
@@ -11614,6 +11620,10 @@ function disegnaBachStaz(){
   bachDestSelects();
 }
 function bachStazSalva(lista){ const b = impostazioni.bachStaz = impostazioni.bachStaz && typeof impostazioni.bachStaz === 'object' ? impostazioni.bachStaz : {predef: -1, lista: []}; b.lista = lista.filter(x => x.id !== -1).slice(0, 30); salvaImpostazioni(); }
+function avviaEmailTec(){
+  const i = $('#em-tec'); if (!i || i.dataset.pronto) return; i.dataset.pronto = '1'; i.value = impostazioni.emailTecnici || '';
+  i.onchange = () => { const v = i.value.trim(); if (v && !emailValida(v)) { mostraAvviso('L\'indirizzo non sembra valido: controlla la chiocciola e il dominio.'); return; } impostazioni.emailTecnici = v; salvaImpostazioni(); };
+}
 function avviaBachStaz(){
   const box = $('#bs-lista'); if (!box || box.dataset.pronto) return; box.dataset.pronto = '1';
   box.addEventListener('change', e => {
