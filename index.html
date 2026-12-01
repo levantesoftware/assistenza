@@ -1206,6 +1206,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <div class="solo-uff">
     <h2 class="giorno" style="margin-top:26px">Sezioni dell'app dei tecnici</h2>
     <p class="aiuto" style="margin:0 0 8px">Scegli quali parti della scheda vede il tecnico: per tutta l'azienda e, se serve, diverse per ogni tecnico (per esempio chi fa solo F-gas). Le sezioni partono con il prossimo file che gli mandi. Se non imposti niente, tutti vedono tutto. Una sezione spenta compare comunque se contiene già dei dati o se la richiede Levante. «Chi e dove», «Relazione», «Orari» ed «Esito e firma» ci sono sempre.</p>
+    <label class="spunta" style="margin:0 0 10px"><input type="checkbox" id="blocca-inv"> <span><b>Intervento inviato = solo lettura.</b> Dopo l'invio in ufficio il tecnico lo può consultare e rifare i PDF, ma non modificare; per correggere deve premere «Sblocca per correggere» in fondo alla scheda. Parte col prossimo file che gli mandi.</span></label>
     <div id="cfg-sez"></div>
     </div>
     <div class="solo-uff">
@@ -2666,7 +2667,7 @@ function apriDettaglio(id, push = true){
       ${c.e ? `<dt>Email</dt><dd>${esc(c.e)}</dd>` : ''}</dl></div>`;
   }
   if (libera) h += `<div class="barra-azione"><div class="dentro"><button class="btn" id="b-trasforma" type="button">Trasforma in intervento (inizia adesso)</button></div></div>`;
-  else h += `<div class="barra-azione"><div class="dentro"><button class="btn" id="b-inizia" type="button">${st === 'pdf' ? 'Rivedi la scheda' : (bozze[a.id] && bozze[a.id].inCorso) ? 'Continua l\'intervento (iniziato alle ' + esc(bozze[a.id].inizioOra || '') + ')' : st === 'bozza' ? 'Continua la scheda' : 'Inizia l\'intervento'}</button>${(st === 'pdf' || a.fatto || (sezOff('portato') && !(bozze[a.id] && (bozze[a.id].portato || []).length))) ? '' : '<button class="btn sec" id="b-portato" type="button" style="margin-top:8px">Materiale portato' + (bozze[a.id] && (bozze[a.id].portato || []).length ? ' (' + bozze[a.id].portato.length + ')' : '') + '</button>'}${(bozze[a.id] && !bozze[a.id].inCorso && st !== '' && bozze[a.id].orari && bozze[a.id].orari.some(o => o.dal && o.al)) ? '<button class="btn sec" id="b-nuova-visita" type="button" style="margin-top:8px">Nuova visita: inizia adesso</button>' : ''}</div></div>`;
+  else h += `<div class="barra-azione"><div class="dentro"><button class="btn" id="b-inizia" type="button">${st === 'pdf' ? (schedaBloccata(bozze[a.id]) ? 'Apri (solo lettura)' : 'Rivedi la scheda') : (bozze[a.id] && bozze[a.id].inCorso) ? 'Continua l\'intervento (iniziato alle ' + esc(bozze[a.id].inizioOra || '') + ')' : st === 'bozza' ? 'Continua la scheda' : 'Inizia l\'intervento'}</button>${(st === 'pdf' || a.fatto || (sezOff('portato') && !(bozze[a.id] && (bozze[a.id].portato || []).length))) ? '' : '<button class="btn sec" id="b-portato" type="button" style="margin-top:8px">Materiale portato' + (bozze[a.id] && (bozze[a.id].portato || []).length ? ' (' + bozze[a.id].portato.length + ')' : '') + '</button>'}${(bozze[a.id] && !bozze[a.id].inCorso && st !== '' && bozze[a.id].orari && bozze[a.id].orari.some(o => o.dal && o.al)) ? '<button class="btn sec" id="b-nuova-visita" type="button" style="margin-top:8px">Nuova visita: inizia adesso</button>' : ''}</div></div>`;
   $('#v-dettaglio').innerHTML = h;
   $('#b-indietro-det').onclick = indietro;
   if (sola()) { const ba = $('#v-dettaglio .barra-azione'); if (ba) ba.innerHTML = '<div class="dentro"><p class="nota-sola">In ufficio l\'agenda è solo in visualizzazione: gli interventi li compilano i tecnici e arrivano da «Interventi in arrivo».</p></div>'; }
@@ -3390,6 +3391,27 @@ document.addEventListener('click', e => {
   const el = document.getElementById(b.dataset.manca); if (!el) return; el.open = true;
   setTimeout(() => { try { const y = el.getBoundingClientRect().top + window.pageYOffset - szAltezza() - 8; window.scrollTo(0, Math.max(0, y)); } catch(x) { try { el.scrollIntoView(); } catch(z) {} } }, 60);
 });
+/* intervento inviato in ufficio = solo lettura (se l'ufficio lo ha acceso): si consulta e si rifanno i PDF, per correggere c'e' «Sblocca per correggere» in fondo */
+const bloccoInviati = () => !!(!inUfficio && datiReali && datiReali.blocca);
+const schedaBloccata = w => !!(w && bloccoInviati() && w.stato === 'pdf' && w.inviatoUff && !w.sbloccata);
+function applicaSolaLettura(){
+  const f = $('#form'); if (!f) return;
+  const b = schedaBloccata(lavoro); f.classList.toggle('bloccata', b);
+  const vecchio = $('#bl-avviso'); if (vecchio) vecchio.remove(); const vs = $('#bl-sblocca'); if (vs) vs.remove();
+  if (!b) { f.querySelectorAll('[data-bl]').forEach(x => { x.disabled = false; x.removeAttribute('data-bl'); }); return; }
+  f.querySelectorAll('input, select, textarea, button').forEach(x => { if (x.closest('#pdf-fatto') || x.closest('#bl-sblocca')) return; if (!x.disabled) { x.disabled = true; x.setAttribute('data-bl', '1'); } });
+  const q = lavoro.inviatoUff ? new Date(lavoro.inviatoUff) : null;
+  const av = document.createElement('div'); av.id = 'bl-avviso'; av.className = 'avviso info';
+  av.innerHTML = '<b>Intervento inviato in ufficio' + (q ? ' il ' + esc(dataIT(isoGiorno(q))) + ' alle ' + esc(hhmm(q)) : '') + '</b>Lo puoi guardare e rifare i PDF (per il cliente o per l\'ufficio), ma non si può modificare. Per correggerlo usa «Sblocca per correggere» in fondo.';
+  f.insertBefore(av, f.firstChild);
+  const sb = document.createElement('div'); sb.id = 'bl-sblocca'; sb.style.cssText = 'margin:24px 0 8px;padding-top:14px;border-top:1px solid #d5dcdf';
+  sb.innerHTML = '<button class="btn chiaro pieno" id="b-sblocca" type="button">Sblocca per correggere</button><p class="aiuto" style="margin:6px 0 0">Dopo la correzione dovrai rimandare l\'intervento: l\'ufficio riceve la versione aggiornata.</p>';
+  f.appendChild(sb);
+  $('#b-sblocca').onclick = () => {
+    if (!confirm('Questo intervento è già in ufficio.\n\nSe lo correggi dovrai rimandarlo, e l\'ufficio riceverà la versione aggiornata.\n\nLo sblocco?')) return;
+    lavoro.sbloccata = true; lavoro.aggiornata = Date.now(); bozze[lavoro.id] = lavoro; salvaBozze(); applicaSolaLettura(); try { aggiornaPulsantiInvio(); } catch(e) {}
+  };
+}
 function disegnaScheda(){
   const w = lavoro;
   if (w.tipo === undefined) w.tipo = (w.r && w.r.tp) ? String(w.r.tp) : '';
@@ -3473,6 +3495,7 @@ function disegnaScheda(){
   aggiornaOre();
   collegaFirma();
   aggiornaTile();
+  try { applicaSolaLettura(); } catch(e) {}
   $('#salvato').textContent = '';
   bloccaSchedaPassata();
 }
@@ -5070,7 +5093,7 @@ function creaPdf(){
   if (!lavoro.cliente.trim()) { alert('Scrivi il nome del cliente prima di creare il PDF.'); const dc = $('#chi-d'); if (dc) dc.open = true; $('#f-cliente').focus(); return; }
   if (!lavoro.esito) { alert('Scegli l\'esito dell\'intervento.'); return; }
   if (!lavoro.firma && !confirm('Manca la firma del cliente. Creo il PDF lo stesso?')) return;
-  const mantieniInvii = lavoro.stato === 'pdf' && (lavoro.inviatoUff || lavoro.inviatoCli);
+  const mantieniInvii = lavoro.stato === 'pdf' && (lavoro.inviatoUff || lavoro.inviatoCli) && !lavoro.sbloccata;          // dopo «Sblocca per correggere» va rimandato
   const ultOra = lavoro.orari[lavoro.orari.length - 1];                       // ora di fine mancante: si propone "adesso" solo se si compila lo stesso giorno
   const fineAuto = !!(ultOra && ultOra.dal && !ultOra.al && ultOra.data === isoGiorno(new Date()) && minuti(ultOra.dal, hhmm(new Date())) > 0 && !(numOre(lavoro.oreMan) > 0));          // se hai scritto le ore a mano non si inventa l'ora di fine
   if (fineAuto) {
@@ -5531,7 +5554,7 @@ async function condividiPdf(){
   segnaInviato(cli);
   m.textContent = 'Ho scaricato ' + (fl.length === 1 ? 'il file' : 'i file') + ' e aperto la mail per ' + ind + ': allega ' + (fl.length === 1 ? 'il file scaricato' : 'i file scaricati') + '.';
 }
-function segnaInviato(cli){ if (!lavoro) return; lavoro[cli ? 'inviatoCli' : 'inviatoUff'] = Date.now(); if (!cli) lavoro.giaInviato = true; try { salvaBozza(true); } catch(e){} try { aggiornaPulsantiInvio(); } catch(e){}
+function segnaInviato(cli){ if (!lavoro) return; lavoro[cli ? 'inviatoCli' : 'inviatoUff'] = Date.now(); if (!cli) { lavoro.giaInviato = true; lavoro.sbloccata = false; } try { salvaBozza(true); } catch(e){} try { aggiornaPulsantiInvio(); } catch(e){}
   if (!cli && !lavoro.inviatoCli) { try { mostraAvviso('Il cliente non ha ancora ricevuto il rapporto: l\'ufficio lo vedrà segnalato e potrà mandarglielo lui. Se vuoi, invialo tu al cliente.', '', null, 9000); } catch(e){} }
   if (cli && !lavoro.inviatoUff) { destInvio = 'uff'; setTimeout(() => { try { disegnaInvio(); mostraAvviso('Inviato al cliente. Ora invia anche all\'ufficio.', '', null, 9000); } catch(e){} }, 300); } }
 function slugNome(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'intervento'; }
@@ -8687,7 +8710,7 @@ function pacchettoPer(id, completo){
   apps.forEach(a => (a.rc || []).forEach(r => { if (r._tpl && datiLevante.modelli[r._tpl]) modelli[r._tpl] = datiLevante.modelli[r._tpl]; }));
   const files = {};
   apps.forEach(a => (a.docs || []).forEach(d => { if (datiLevante.files[d.id] && !giaMandati.has(d.id)) files[d.id] = datiLevante.files[d.id]; }));
-  return {formato:'assistenza-v1', emailUff: (impostazioni.emailTecnici && emailValida(String(impostazioni.emailTecnici).trim())) ? String(impostazioni.emailTecnici).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
+  return {formato:'assistenza-v1', blocca: impostazioni.bloccaInviati ? 1 : undefined, emailUff: (impostazioni.emailTecnici && emailValida(String(impostazioni.emailTecnici).trim())) ? String(impostazioni.emailTecnici).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
     pratiche: datiLevante.pratiche || [], cantieri: cantieriAttivi() ? (datiLevante.cantieri || []) : [], operaio: (cantieriAttivi() && operaioDi(id)) ? (({k, n, op}) => ({k, n, op: op || 0}))(operaioDi(id)) : null, tipiOre: (cantieriAttivi() && (datiLevante.cantieri || []).length) ? (datiLevante.tipiOre || []) : []};
 }
 let salvataggioDati = {ok: true, kb: 0, senzaModelli: false};
@@ -8850,7 +8873,7 @@ async function caricaPacchetto(file){
     try { ricImporta(d.ric); } catch(e) {}
     let nListino = 0, tsvL = ''; try { if (typeof d.listinoZ === 'string' && d.listinoZ.length > 10) { await caricaScript(['pako.min.js']); tsvL = pako.inflate(bytesDaB64(d.listinoZ), {to: 'string'}); } else if (typeof d.listino === 'string') tsvL = d.listino; } catch(e) { esitoImport += ' Attenzione: listino non leggibile.'; }
     if (tsvL.length > 10) { try { nListino = await salvaListino(tsvL); } catch(e) { esitoImport += ' Attenzione: il listino non si è salvato su questo dispositivo.'; } }
-    await salvaDati({generato:d.generato, push: (d.push && d.push.k) ? {k: String(d.push.k)} : undefined, tecnico:d.tecnico || null, appuntamenti:d.appuntamenti, chiamate:Array.isArray(d.chiamate) ? d.chiamate : [], cantieri:Array.isArray(d.cantieri) ? d.cantieri : [], pratiche: Array.isArray(d.pratiche) ? d.pratiche.slice(0, 300) : [], operaio:d.operaio || null, colleghi: Array.isArray(d.colleghi) ? d.colleghi.filter(c => c && c.n).slice(0, 150).map(c => ({n: String(c.n).slice(0, 60), op: c.op != null ? +c.op : null})) : [], meOp: d.meOp != null ? +d.meOp : null, tipiOre:Array.isArray(d.tipiOre) ? d.tipiOre : [], iva:(d.iva && typeof d.iva === 'object') ? d.iva : {}, cfg: cfgPulita(d.cfg), cm: (d.cm && typeof d.cm === 'object') ? d.cm : undefined, voci:(d.voci && typeof d.voci === 'object') ? d.voci : {}, tipiInt:Array.isArray(d.tipiInt) ? d.tipiInt.map(x => String(x).trim()).filter(Boolean).slice(0, 30) : [], modelli:d.modelli || {}, azienda:d.azienda || null, files:d.files || {}}, leggero);
+    await salvaDati({generato:d.generato, push: (d.push && d.push.k) ? {k: String(d.push.k)} : undefined, tecnico:d.tecnico || null, appuntamenti:d.appuntamenti, chiamate:Array.isArray(d.chiamate) ? d.chiamate : [], cantieri:Array.isArray(d.cantieri) ? d.cantieri : [], pratiche: Array.isArray(d.pratiche) ? d.pratiche.slice(0, 300) : [], operaio:d.operaio || null, colleghi: Array.isArray(d.colleghi) ? d.colleghi.filter(c => c && c.n).slice(0, 150).map(c => ({n: String(c.n).slice(0, 60), op: c.op != null ? +c.op : null})) : [], meOp: d.meOp != null ? +d.meOp : null, tipiOre:Array.isArray(d.tipiOre) ? d.tipiOre : [], iva:(d.iva && typeof d.iva === 'object') ? d.iva : {}, blocca: d.blocca ? 1 : undefined, cfg: cfgPulita(d.cfg), cm: (d.cm && typeof d.cm === 'object') ? d.cm : undefined, voci:(d.voci && typeof d.voci === 'object') ? d.voci : {}, tipiInt:Array.isArray(d.tipiInt) ? d.tipiInt.map(x => String(x).trim()).filter(Boolean).slice(0, 30) : [], modelli:d.modelli || {}, azienda:d.azienda || null, files:d.files || {}}, leggero);
     try { ctrlRegUnisci(d.reg); } catch(e) {}
     if (d.tecnico && d.tecnico.nome && !impostazioni.tecnico) { impostazioni.tecnico = d.tecnico.nome; salvaImpostazioni(); }
     const chNuove = (Array.isArray(d.chiamate) ? d.chiamate : []).filter(c => !((prima && prima.chiamate) || []).some(x => x.id === c.id));
@@ -8883,7 +8906,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.119.1 (01/12/2026)';
+const VERSIONE_APP = '1.120.0 (01/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -11193,7 +11216,7 @@ function avviaExtraUfficio(){
   document.addEventListener('keydown', e => { if (e.key === '/' && inUfficio && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); inp.focus(); inp.select(); } });
   disegnaAutoInvio(); disegnaNotif(); avviaLicenzaBackup();
   setInterval(() => { giroAutoInvio(); giroDopoEsportazione(); disegnaAutoInvio(); giroAutoLevante(); }, 60000);
-  avviaAutoLevante(); avviaMenuUff(); avviaEmailTec();
+  avviaAutoLevante(); avviaMenuUff(); avviaEmailTec(); avviaBloccaInv();
   setTimeout(giroAutoInvio, 8000); setTimeout(giroDopoEsportazione, 12000);
 }
 
@@ -11620,6 +11643,10 @@ function disegnaBachStaz(){
   bachDestSelects();
 }
 function bachStazSalva(lista){ const b = impostazioni.bachStaz = impostazioni.bachStaz && typeof impostazioni.bachStaz === 'object' ? impostazioni.bachStaz : {predef: -1, lista: []}; b.lista = lista.filter(x => x.id !== -1).slice(0, 30); salvaImpostazioni(); }
+function avviaBloccaInv(){
+  const c = $('#blocca-inv'); if (!c || c.dataset.pronto) return; c.dataset.pronto = '1'; c.checked = !!impostazioni.bloccaInviati;
+  c.onchange = () => { impostazioni.bloccaInviati = !!c.checked; salvaImpostazioni(); };
+}
 function avviaEmailTec(){
   const i = $('#em-tec'); if (!i || i.dataset.pronto) return; i.dataset.pronto = '1'; i.value = impostazioni.emailTecnici || '';
   i.onchange = () => { const v = i.value.trim(); if (v && !emailValida(v)) { mostraAvviso('L\'indirizzo non sembra valido: controlla la chiocciola e il dominio.'); return; } impostazioni.emailTecnici = v; salvaImpostazioni(); };
