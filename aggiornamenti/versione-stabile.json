@@ -1,12 +1,12 @@
 {
- "versione": "1.120.0",
+ "versione": "1.120.1",
  "canale": "stabile",
  "data": "2026-12-01",
  "novita": [
-  "Intervento inviato in ufficio non più modificabile"
+  "Bug fix"
  ],
- "pacchetto": "aggiornamento_1.120.0.zip",
- "sha256": "6511001fa51a71bc5c9cb539390a9a59362d87ba61f14da2d147d8189f6b49a6",
- "firma": "93ZVjcFN04tE-_a7cx_83uLSbqSMhSfVCDklE8Tud2Fd1zmmmDnpauvjtIYwEvZjk2_ZClWPnyhH1XUOAurYCw",
- "dimensione": 1673027
+ "pacchetto": "aggiornamento_1.120.1.zip",
+ "sha256": "a53252fd7ebd4063ebae2cb6011d889d3ec7c70cfa02c97f178fae498815a9e7",
+ "firma": "kMZBDiCyIThcWNVP9u7kgZP0Iz90zZyC5fhc6oCSEVrmNF31PM_wTe9yHvTOqmKsDTFKdoxYNE0bdi8DbEEUAg",
+ "dimensione": 1673346
 }
