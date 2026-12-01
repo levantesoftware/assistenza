@@ -1,12 +1,12 @@
 {
- "versione": "1.119.1",
+ "versione": "1.120.0",
  "canale": "stabile",
  "data": "2026-12-01",
  "novita": [
-  "Aumentato campo indirizzi mail"
+  "Intervento inviato in ufficio non più modificabile"
  ],
- "pacchetto": "aggiornamento_1.119.1.zip",
- "sha256": "6ddc20f1a3a06e678ae1d179ee93f51527d3f9214da1df8a11e0a2f67f275dc5",
- "firma": "kBeJcZNN0zIwHiFD2KYb7A-WRlBUJpam2C51HYnL6LVlYQyb7hg9eQ7Nya7hxYNOJYo8FFybyivXV3-MMRqHBQ",
- "dimensione": 1672054
+ "pacchetto": "aggiornamento_1.120.0.zip",
+ "sha256": "6511001fa51a71bc5c9cb539390a9a59362d87ba61f14da2d147d8189f6b49a6",
+ "firma": "93ZVjcFN04tE-_a7cx_83uLSbqSMhSfVCDklE8Tud2Fd1zmmmDnpauvjtIYwEvZjk2_ZClWPnyhH1XUOAurYCw",
+ "dimensione": 1673027
 }
