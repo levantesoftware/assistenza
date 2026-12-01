@@ -1114,9 +1114,9 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <p class="aiuto" style="margin:4px 0 0">Il telefono chiede il permesso la prima volta. La posizione si legge solo in quel momento, non in continuo, e resta nel rapportino per l'ufficio.</p></div>
     <div class="campo solo-tec"><label for="i-email-ufficio">Email dell'ufficio (per inviare i documenti)</label><input type="email" id="i-email-ufficio" inputmode="email" autocomplete="off" placeholder="ufficio@tuaazienda.it"></div>
     <div class="campo solo-tec" id="avv-box" hidden><span class="etichetta">Avvisi dall'ufficio</span>
-      <p class="aiuto" style="margin:2px 0 6px">Quando l'ufficio ti manda l'agenda per mail, il telefono ti avvisa con una notifica. Va attivato una volta sola.</p>
+      <p class="aiuto" style="margin:2px 0 6px">Quando l'ufficio ti manda l'agenda per mail, il telefono ti avvisa con una notifica. Si attiva con un tocco, una volta sola: l'ufficio lo viene a sapere dal prossimo intervento che gli mandi.</p>
       <div class="azioni"><button class="btn" id="b-avv-on" type="button">Attiva gli avvisi</button><button class="btn chiaro" id="b-avv-off" type="button" hidden>Disattiva</button></div>
-      <div class="azioni" style="margin-top:6px"><button class="btn chiaro" id="b-avv-rimanda" type="button" hidden>Rimanda il file all'ufficio</button></div>
+      <div class="azioni" style="margin-top:6px"><button class="btn chiaro" id="b-avv-rimanda" type="button" hidden>Avvisa subito l'ufficio</button></div>
       <p class="aiuto" id="avv-msg" role="status" style="margin:6px 0 0"></p></div>
     <div class="campo solo-tec"><span class="etichetta">La tua firma per l'RCEE (si fa una volta sola)</span>
       <div class="firma"><canvas id="firma-tec"></canvas><div class="linea"></div></div>
@@ -1302,6 +1302,12 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <div class="campo" style="margin:0 0 6px"><label for="bc-pwd">Password di Firebird (vuota = quella dell'esportazione)</label><input id="bc-pwd" type="password" autocomplete="new-password" placeholder="lascia vuoto per non cambiarla"></div>
     <div class="azioni" style="grid-template-columns:auto auto;justify-content:start;margin:8px 0 0"><button class="btn sec piccolo" id="bc-salva" type="button">Salva</button><button class="btn piccolo" id="bc-prova" type="button">Prova il collegamento</button></div>
     <p class="aiuto" id="bc-stato" role="status" style="margin:8px 0 0"></p>
+    <p class="aiuto" style="margin:16px 0 4px"><b>A chi arrivano i documenti</b></p>
+    <p class="aiuto" style="margin:0 0 6px">In Levante ogni postazione ha un numero (STATION_ID). Con <b>-1</b> la bacheca è condivisa: la vedono tutti. Con un altro numero la vede solo quella postazione (per esempio l'amministrazione). Elenca qui le destinazioni che usate: quando mandi un documento in bacheca scegli a chi.</p>
+    <div id="bs-lista"></div>
+    <div class="azioni" style="grid-template-columns:auto auto;justify-content:start;margin:8px 0 0"><button class="btn sec piccolo" id="bs-add" type="button">Aggiungi una destinazione</button><button class="btn sec piccolo" id="bs-cerca" type="button">Cerca le postazioni in uso</button></div>
+    <p class="aiuto" id="bs-ris" role="status" style="margin:8px 0 0"></p>
+    <div class="campo" style="margin:8px 0 0"><label for="bs-predef">Destinazione di partenza (vale anche per l'invio automatico)</label><select id="bs-predef"></select></div>
     <label class="spunta" style="margin:14px 0 4px"><input type="checkbox" id="bc-allegati"> Permetti di allegare i PDF direttamente in Levante (spento di default)</label>
     <p class="aiuto" style="margin:0">Con questa opzione, in Posta in arrivo compare il pulsante <b>«Allega in Levante»</b>: i PDF del rapporto vengono inseriti nell'elenco allegati dell'intervento (o della pratica, per i cantieri). Si <b>aggiunge soltanto</b>: non si modifica né si cancella niente. Se manca il numero dell'intervento o la pratica, il pulsante non compare e si trascina a mano. Prima di usarla fai una prova su un'azienda di prova e tieni un backup di Levante.</p>
     </div>
@@ -1458,6 +1464,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <h1>Carico/Scarico cantiere</h1>
     </header>
     <p class="aiuto" style="margin:0 0 8px">Le liste di <b>Carico</b> e di <b>Scarico</b> del materiale dei cantieri, arrivate dai tecnici (stesso elenco per tutte e due). «Manda in bacheca» crea in Levante un documento <b>Palmare</b>: lo trovi nella bacheca e lo carichi sul cantiere. Ogni invio è un documento nuovo, mai una sostituzione.</p>
+    <div class="campo bach-dest-box" hidden style="margin:0 0 10px"></div>
     <label class="spunta"><input type="checkbox" id="car-tutti"> Mostra anche le liste già mandate</label>
     <div id="car-elenco" style="margin-top:12px"></div>
   </section>
@@ -1468,6 +1475,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <button class="btn chiaro piccolo" id="b-indietro-posta" type="button">Indietro</button>
       <h1>Posta in arrivo</h1>
     </header>
+    <div class="campo bach-dest-box" hidden style="margin:0 0 10px"></div>
     <div class="seg" id="posta-tab" role="tablist" style="margin:0 0 14px">
       <button type="button" role="tab" data-posta-tab="int" aria-pressed="true">Interventi</button>
       <button type="button" role="tab" data-posta-tab="imp" aria-pressed="false">Impostazioni</button>
@@ -7191,7 +7199,7 @@ async function csInvia(){
   if (ind && !emailValida(ind)) { m.textContent = 'L\'indirizzo "' + ind + '" non sembra valido: controlla la chiocciola e il dominio.'; return; }
   const copiaP = copiaIndirizzo(ind);
   const ora = new Date(), g = isoGiorno(ora), hm = hhmm(ora), etC = ca ? ((ca.cod ? ca.cod + ' ' : '') + ca.nome).trim() : nome;
-  const o = {assist: 'carico', v: 1, id: 'cs-' + ora.getTime(), data: g, ora: hm, tecnico: chi, dir: s.dir, cantiere: ca, nome, righe: righe.map(r => ({c: r.c, d: r.d, u: r.u, q: String(csNum(r.q)).replace('.', ',')}))};
+  const o = {assist: 'carico', avv: impostazioni.avvSub || undefined, v: 1, id: 'cs-' + ora.getTime(), data: g, ora: hm, tecnico: chi, dir: s.dir, cantiere: ca, nome, righe: righe.map(r => ({c: r.c, d: r.d, u: r.u, q: String(csNum(r.q)).replace('.', ',')}))};
   if (impostazioni.avvSub) o.avv = impostazioni.avvSub;
   const base = (s.dir === 'carico' ? 'Carico_' : 'Scarico_') + slugNome(etC) + '_' + g + '_' + hm.replace(':', '');
   let fl = [new File([JSON.stringify(o)], 'Dati_' + base + '.txt', {type: 'text/plain'})];
@@ -7295,7 +7303,7 @@ async function mandaCarico(gk, modo, btn){
   const txt = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Invio…'; }
   const esiti = [];
   for (const d of docs) {
-    let r = null; try { r = await chiamaJson('bacheca-invia', {palmare: true, titolo: d.t, cantiere_nome: nome, cantiere_breve: String(L[0].breve || ''), num: '', data: isoGiorno(new Date()), cliente: '', ragsoc: (d.t + ' ' + nome).slice(0, 60), pratica: pid, descpratica: nome.slice(0, 60), righe: d.righe, sostituisci: false}); } catch(e) {}
+    let r = null; try { r = await chiamaJson('bacheca-invia', {palmare: true, titolo: d.t, cantiere_nome: nome, cantiere_breve: String(L[0].breve || ''), num: '', data: isoGiorno(new Date()), cliente: '', ragsoc: (d.t + ' ' + nome).slice(0, 60), pratica: pid, descpratica: nome.slice(0, 60), righe: d.righe, sostituisci: false, station: bachStazione(false)}); } catch(e) {}
     if (r && r.ok) { d.L.forEach(x => { x.mandato = {quando: new Date().toISOString(), docs: [r.etichetta]}; }); salvaCarichi(); esiti.push(d.t + ': ' + r.etichetta + ' (' + r.righe + ' righe).'); }
     else { esiti.push(d.t + ': NON mandato. ' + (r ? (r.messaggio || 'errore') : 'il servizio non risponde.')); break; }
   }
@@ -8869,7 +8877,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.117.1 (30/11/2026)';
+const VERSIONE_APP = '1.118.1 (01/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -9634,7 +9642,7 @@ function costruisciPdfCantiere(r){
 }
 function datiCantiere(r, pdf){
   const op = operaioApp();
-  return {assist: 'cantiere', v: 1, id: r.id, data: r.data, cantiere: {id: r.cid, cod: r.cod, nome: r.nome, descr: r.descr || '', cli: r.cli, ind: r.ind, sub: r.subn ? {id: '', n: r.subn} : undefined},
+  return {assist: 'cantiere', avv: impostazioni.avvSub || undefined, v: 1, id: r.id, data: r.data, cantiere: {id: r.cid, cod: r.cod, nome: r.nome, descr: r.descr || '', cli: r.cli, ind: r.ind, sub: r.subn ? {id: '', n: r.subn} : undefined},
     operaio: op ? {k: op.k, n: op.n, op: op.op || 0} : null, tecnico: nomeOperaioApp(), dal: r.dal || '', al: r.al || '', pausa: r.pausa || '', ore: numOre(r.ore), tipo: r.tipo || '',
     voce: vocDati('cn:' + r.id), relazione: r.relazione || '', materiali: (r.materiali || []).filter(m => m.descr || m.codice || m.qta).map(m => ({codice: m.codice || '', descr: m.descr || '', qta: m.qta || '', um: m.um || '', prezzo: m.prezzo || ''})),
     portato: (r.portato || []).filter(pp => ptResto(r, pp) > 0 || !qNum(pp.qta) && !portatoUsato(r, pp)).map(pp => ({codice: pp.codice || '', descr: pp.descr || '', qta: qNum(pp.qta) ? qtaTesto(ptResto(r, pp)) : (pp.qta || ''), um: pp.um || '', prezzo: pp.prezzo || ''})),
@@ -10090,8 +10098,7 @@ async function avvAttiva(){
     if (sub && impostazioni.avvK !== k) { try { await sub.unsubscribe(); } catch(e) {} sub = null; }
     if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: avvBytes(k)});
     impostazioni.avvSub = sub.toJSON(); impostazioni.avvK = k; salvaImpostazioni();
-    const r = await avvInvia();
-    m.textContent = r === 'annullato' ? 'Avvisi attivati su questo telefono, ma l\'ufficio non lo sa ancora: tocca di nuovo «Attiva gli avvisi» e invia il file.' : '✔ Avvisi attivati. ' + (r === 'scaricato' ? 'Manda all\'ufficio il file Avvisi_… appena scaricato.' : 'Ho mandato il file all\'ufficio: appena lo carica, gli avvisi partono.');
+    m.textContent = '✔ Avvisi attivati. Basta così: l\'ufficio li collega da solo con il prossimo intervento, cantiere, richiesta o carico che gli mandi. Per collegarli subito tocca «Avvisa subito l\'ufficio».';
     avvStato().then(() => {}); 
   } catch(e) { m.textContent = 'Non sono riuscito ad attivare gli avvisi' + (e && e.message ? ' (' + e.message + ')' : '') + '. L\'agenda arriva comunque per mail.'; }
 }
@@ -10608,6 +10615,7 @@ async function leggiPosta(files){
     try {
       const o = JSON.parse(await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = ko; fr.readAsText(f); }));
       if (o && o.assist === 'avvisi') { if (avvisiRegistra(o.tecnico, o.sub)) nAvv++; continue; }
+      if (o && o.avv && o.tecnico) { try { if (avvisiRegistra(o.tecnico, o.avv)) nAvv++; } catch(e) {} }          // anche gli altri file portano l'avviso del telefono
       if (o && o.assist === 'passaggio') { passaggioRegistra(o, f); nPass++; continue; }
       if (o && o.assist === 'carico') { if (carichiRegistra(o)) nCar++; continue; }
       if (!o || (o.assist !== 'intervento' && o.assist !== 'cantiere' && o.assist !== 'richiesta')) { altri++; continue; }
@@ -11573,9 +11581,68 @@ function avviaAutoLevante(){
   $('#al-reg-svuota').onclick = () => { store.set('ass_auto_reg', []); disegnaAutoLev(); };
   disegnaAutoLev();
 }
+/* destinazione in bacheca: STATION_ID di Levante (-1 = bacheca condivisa, un altro numero = la bacheca di quella postazione) */
+const bachStazDati = () => { const b = impostazioni.bachStaz; return (b && typeof b === 'object') ? b : {predef: -1, lista: []}; };
+function bachStazLista(){
+  const b = bachStazDati(), l = (Array.isArray(b.lista) ? b.lista : []).filter(x => x && x.id !== '' && Number.isFinite(+x.id)).map(x => ({id: Math.trunc(+x.id), nome: String(x.nome || '')}));
+  if (!l.some(x => x.id === -1)) l.unshift({id: -1, nome: 'Tutti (bacheca condivisa)'});
+  return l;
+}
+function bachStazione(auto){
+  const b = bachStazDati(), pre = Number.isFinite(+b.predef) ? Math.trunc(+b.predef) : -1;
+  if (auto) return pre;
+  let v = null; try { v = localStorage.getItem('ass_bach_dest'); } catch(e) {}
+  const n = (v === null || v === '') ? NaN : +v;
+  return bachStazLista().some(x => x.id === n) ? n : pre;
+}
+const bachStazNome = id => { const x = bachStazLista().filter(y => y.id === id)[0]; return x ? (x.nome || ('postazione ' + id)) : ('postazione ' + id); };
+function bachDestSelects(){
+  const L = bachStazLista(), cur = bachStazione(false);
+  document.querySelectorAll('.bach-dest-box').forEach(b => {
+    b.hidden = L.length < 2;
+    b.innerHTML = '<label>Manda in bacheca a</label><select class="bach-dest-sel">' + L.map(x => '<option value="' + x.id + '"' + (x.id === cur ? ' selected' : '') + '>' + esc((x.nome || ('Postazione ' + x.id)) + (x.id === -1 && x.nome.indexOf('-1') < 0 ? '' : '') + ' (' + x.id + ')') + '</option>').join('') + '</select>';
+    b.querySelector('select').onchange = e => { try { localStorage.setItem('ass_bach_dest', e.target.value); } catch(er) {} bachDestSelects(); };
+  });
+}
+function disegnaBachStaz(){
+  const box = $('#bs-lista'); if (!box) return;
+  const b = impostazioni.bachStaz = (impostazioni.bachStaz && typeof impostazioni.bachStaz === 'object') ? impostazioni.bachStaz : {predef: -1, lista: []};
+  if (!Array.isArray(b.lista)) b.lista = [];
+  const L = bachStazLista();
+  box.innerHTML = L.map(x => '<div class="azioni" style="grid-template-columns:90px 1fr auto;align-items:center;gap:6px;margin:4px 0"><input type="number" value="' + x.id + '" data-bs-id="' + x.id + '" aria-label="Numero della postazione"' + (x.id === -1 ? ' disabled' : '') + '><input type="text" value="' + esc(x.nome) + '" data-bs-nome="' + x.id + '" placeholder="Nome (es. Amministrazione)" aria-label="Nome della destinazione"' + (x.id === -1 ? ' disabled' : '') + '><button class="btn chiaro piccolo" type="button" data-bs-del="' + x.id + '"' + (x.id === -1 ? ' disabled' : '') + '>Togli</button></div>').join('');
+  const sel = $('#bs-predef'); if (sel) sel.innerHTML = L.map(x => '<option value="' + x.id + '"' + (x.id === bachStazione(true) ? ' selected' : '') + '>' + esc((x.nome || ('Postazione ' + x.id)) + ' (' + x.id + ')') + '</option>').join('');
+  bachDestSelects();
+}
+function bachStazSalva(lista){ const b = impostazioni.bachStaz = impostazioni.bachStaz && typeof impostazioni.bachStaz === 'object' ? impostazioni.bachStaz : {predef: -1, lista: []}; b.lista = lista.filter(x => x.id !== -1).slice(0, 30); salvaImpostazioni(); }
+function avviaBachStaz(){
+  const box = $('#bs-lista'); if (!box || box.dataset.pronto) return; box.dataset.pronto = '1';
+  box.addEventListener('change', e => {
+    const t = e.target, d = t.dataset || {}; let L = bachStazLista();
+    if (d.bsNome !== undefined) { const x = L.filter(y => String(y.id) === d.bsNome)[0]; if (x) x.nome = t.value.trim().slice(0, 40); }
+    else if (d.bsId !== undefined) { const x = L.filter(y => String(y.id) === d.bsId)[0], n = Math.trunc(+t.value); if (x && Number.isFinite(n) && !L.some(y => y.id === n)) { const era = x.id; x.id = n; const b = bachStazDati(); if (+b.predef === era) b.predef = n; } else { t.value = d.bsId; return; } }
+    bachStazSalva(L); disegnaBachStaz();
+  });
+  box.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-bs-del]'); if (!t) return;
+    const id = +t.dataset.bsDel, b = bachStazDati(); if (+b.predef === id) b.predef = -1;
+    bachStazSalva(bachStazLista().filter(x => x.id !== id)); disegnaBachStaz();
+  });
+  $('#bs-add').onclick = () => { const L = bachStazLista(); let n = 1; while (L.some(x => x.id === n)) n++; L.push({id: n, nome: ''}); bachStazSalva(L); disegnaBachStaz(); };
+  $('#bs-predef').onchange = function(){ const b = impostazioni.bachStaz = impostazioni.bachStaz && typeof impostazioni.bachStaz === 'object' ? impostazioni.bachStaz : {predef: -1, lista: []}; b.predef = Math.trunc(+this.value); salvaImpostazioni(); disegnaBachStaz(); };
+  $('#bs-cerca').onclick = async () => {
+    const m = $('#bs-ris'); m.textContent = 'Cerco in bacheca…';
+    const d = await chiamaJson('bacheca-stazioni').catch(() => null);
+    if (!d) { m.textContent = 'Il servizio non risponde.'; return; }
+    if (!d.ok) { m.innerHTML = '<b style="color:#b3261e">' + esc(d.messaggio || 'Non riesco a leggere la bacheca.') + '</b>'; return; }
+    const noti = new Set(bachStazLista().map(x => x.id));
+    m.innerHTML = d.stazioni.length ? 'Numeri in uso adesso in bacheca (aiutano a riconoscere le postazioni): ' + d.stazioni.map(x => '<br>• <b>' + x.id + '</b> · ' + x.righe + ' righe' + (x.tipi.length ? ' (' + esc(x.tipi.join(', ')) + ')' : '') + (noti.has(x.id) ? ' · già in elenco' : ' <button class="btn chiaro piccolo" type="button" data-bs-usa="' + x.id + '">Aggiungi</button>')).join('') : 'La bacheca e\' vuota: non posso dire quali numeri si usano. Chiedi il numero a chi gestisce Levante, oppure fai portare un documento in bacheca dalla postazione e cerca di nuovo.';
+    m.querySelectorAll('[data-bs-usa]').forEach(b => b.onclick = () => { const L = bachStazLista(); L.push({id: +b.dataset.bsUsa, nome: ''}); bachStazSalva(L); disegnaBachStaz(); b.remove(); });
+  };
+  disegnaBachStaz();
+}
 function bachCorpo(r){
   const sn = bachSenzaNumero(r), pr = r.pratica || (r.cantiere ? {id: r.cantiere.id, c: r.cantiere.cod, n: r.cantiere.nome} : null);
-  return {num: sn ? '' : String(r.li), num_bach: r.bach && r.bach.tipo !== 'Intervento' ? String(r.bach.num) : '', tipo_bach: r.bach && r.bach.tipo || '', data: r.data || '', cliente: sn ? '' : cliBacheca(r), ragsoc: sn ? bachCliente(r) : (r.cliente || ''), pratica: (pr && /^\d+$/.test(String(pr.id || ''))) ? String(pr.id) : '', descpratica: (pr && (pr.n || pr.c)) || '', righe: righeBacheca(r), sostituisci: !!r.bach};
+  return {num: sn ? '' : String(r.li), num_bach: r.bach && r.bach.tipo !== 'Intervento' ? String(r.bach.num) : '', tipo_bach: r.bach && r.bach.tipo || '', data: r.data || '', cliente: sn ? '' : cliBacheca(r), ragsoc: sn ? bachCliente(r) : (r.cliente || ''), pratica: (pr && /^\d+$/.test(String(pr.id || ''))) ? String(pr.id) : '', descpratica: (pr && (pr.n || pr.c)) || '', righe: righeBacheca(r), sostituisci: !!r.bach, station: bachStazione(true)};
 }
 async function mandaInBacheca(i, b){
   const r = posta[i]; if (!r) return;
@@ -11584,7 +11651,7 @@ async function mandaInBacheca(i, b){
   if (r.bach && !confirm('Questo intervento è già stato mandato in bacheca il ' + String(r.bach.quando || '').slice(0, 10).split('-').reverse().join('/') + '.\n\nSostituisco le righe in bacheca con quelle di adesso?')) return;
   const txt = b.textContent; b.disabled = true; b.textContent = 'Invio…';
   const sn = bachSenzaNumero(r), pr = r.pratica || (r.cantiere ? {id: r.cantiere.id, c: r.cantiere.cod, n: r.cantiere.nome} : null);
-  const corpo = {num: sn ? '' : String(r.li), num_bach: r.bach && r.bach.tipo !== 'Intervento' ? String(r.bach.num) : '', tipo_bach: r.bach && r.bach.tipo || '', data: r.data || '', cliente: sn ? '' : cliBacheca(r), ragsoc: sn ? bachCliente(r) : (r.cliente || ''), pratica: (pr && /^\d+$/.test(String(pr.id || ''))) ? String(pr.id) : '', descpratica: (pr && (pr.n || pr.c)) || '', righe: righe, sostituisci: !!r.bach};
+  const corpo = {num: sn ? '' : String(r.li), num_bach: r.bach && r.bach.tipo !== 'Intervento' ? String(r.bach.num) : '', tipo_bach: r.bach && r.bach.tipo || '', data: r.data || '', cliente: sn ? '' : cliBacheca(r), ragsoc: sn ? bachCliente(r) : (r.cliente || ''), pratica: (pr && /^\d+$/.test(String(pr.id || ''))) ? String(pr.id) : '', descpratica: (pr && (pr.n || pr.c)) || '', righe: righe, sostituisci: !!r.bach, station: bachStazione(false)};
   let d = null; try { d = await chiamaJson('bacheca-invia', corpo); } catch(e) {}
   b.disabled = false; b.textContent = txt;
   if (!d) { mostraAvviso('Il servizio non risponde: la bacheca non è stata aggiornata.'); return; }
@@ -11614,7 +11681,7 @@ function avviaBacheca(){
     const d = await chiamaJson('bacheca-prova').catch(() => null);
     $('#bc-stato').innerHTML = d ? (d.ok ? esc(d.messaggio) : '<b style="color:#b3261e">' + esc(d.messaggio) + '</b>') : 'Il servizio non risponde.';
   };
-  aggiornaBacheca(false);
+  aggiornaBacheca(false); avviaBachStaz();
 }
 /* backup completo (Impostazioni): copia dati app + file ricevuti + PDF in una cartella scelta */
 let bkcTimer = 0;
