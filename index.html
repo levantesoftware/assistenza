@@ -1831,7 +1831,7 @@ function applicaLocale(k, v){
   }
   if (k === 'ass_passaggi_uff') { passaggi = Array.isArray(copia) ? copia : []; }
   if (k === 'ass_carichi_uff') { carichi = Array.isArray(copia) ? copia : []; }
-  if (k === 'ass_impostazioni') { impostazioni = Object.assign({azienda: '', tecnico: ''}, copia || {}); try { limiteTecniciCambiato(); } catch(e) {} }
+  if (k === 'ass_impostazioni') { impostazioni = sanaImpostazioni(Object.assign({azienda: '', tecnico: ''}, copia || {})); try { limiteTecniciCambiato(); } catch(e) {} }
   clearTimeout(sync.ui); sync.ui = setTimeout(rinfresca, 150);
 }
 function rinfresca(){
@@ -1908,6 +1908,16 @@ const ICONE = {
 };
 
 let impostazioni = Object.assign({azienda:'', tecnico:''}, store.get('ass_impostazioni', {}));
+// 1.120.4: correzione — la mail ufficio dei telefoni usava per errore la stessa chiave delle mail dei tecnici
+let emailTecPersa = false;
+function sanaImpostazioni(o){
+  if (o && o.emailTecnici && typeof o.emailTecnici !== 'object') {
+    if (!o.emailUffTec) o.emailUffTec = String(o.emailTecnici);
+    o.emailTecnici = {}; emailTecPersa = true;
+  }
+  return o;
+}
+if (sanaImpostazioni(impostazioni) && emailTecPersa) { try { store.set('ass_impostazioni', impostazioni); } catch(e) {} }
 let bozze = store.get('ass_bozze', {});
 let appuntamenti = [];
 let periodo = 'oggi';
@@ -8760,7 +8770,7 @@ function pacchettoPer(id, completo){
   apps.forEach(a => (a.rc || []).forEach(r => { if (r._tpl && datiLevante.modelli[r._tpl]) modelli[r._tpl] = datiLevante.modelli[r._tpl]; }));
   const files = {};
   apps.forEach(a => (a.docs || []).forEach(d => { if (datiLevante.files[d.id] && !giaMandati.has(d.id)) files[d.id] = datiLevante.files[d.id]; }));
-  return {formato:'assistenza-v1', blocca: impostazioni.bloccaInviati ? 1 : undefined, emailUff: (impostazioni.emailTecnici && emailValida(String(impostazioni.emailTecnici).trim())) ? String(impostazioni.emailTecnici).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
+  return {formato:'assistenza-v1', blocca: impostazioni.bloccaInviati ? 1 : undefined, emailUff: (impostazioni.emailUffTec && emailValida(String(impostazioni.emailUffTec).trim())) ? String(impostazioni.emailUffTec).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
     pratiche: datiLevante.pratiche || [], cantieri: cantieriAttivi() ? (datiLevante.cantieri || []) : [], operaio: (cantieriAttivi() && operaioDi(id)) ? (({k, n, op}) => ({k, n, op: op || 0}))(operaioDi(id)) : null, tipiOre: (cantieriAttivi() && (datiLevante.cantieri || []).length) ? (datiLevante.tipiOre || []) : []};
 }
 let salvataggioDati = {ok: true, kb: 0, senzaModelli: false};
@@ -8956,7 +8966,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.120.3 (02/12/2026)';
+const VERSIONE_APP = '1.120.4 (02/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -11697,9 +11707,30 @@ function avviaBloccaInv(){
   const c = $('#blocca-inv'); if (!c || c.dataset.pronto) return; c.dataset.pronto = '1'; c.checked = !!impostazioni.bloccaInviati;
   c.onchange = () => { impostazioni.bloccaInviati = !!c.checked; salvaImpostazioni(); };
 }
+async function recuperaEmailTec(){
+  try {
+    const j = await (await fetch('backup-elenco', {cache: 'no-store'})).json(), f = j.file || [];
+    let tr = {};
+    for (const x of f.slice(0, 30)) {
+      try {
+        const o = await (await fetch('backup-file?nome=' + encodeURIComponent(x.nome), {cache: 'no-store'})).json();
+        const b = await backupAperto(o); const im = JSON.parse((b.chiavi || {}).ass_impostazioni || '{}');
+        if (im.emailTecnici && typeof im.emailTecnici === 'object' && Object.keys(im.emailTecnici).length) { tr = im.emailTecnici; break; }
+      } catch(e) {}
+    }
+    const n = Object.keys(tr).length;
+    if (n) {
+      const m = impostazioni.emailTecnici = impostazioni.emailTecnici || {}; let k = 0;
+      Object.keys(tr).forEach(t => { if (!m[t] && tr[t]) { m[t] = tr[t]; k++; } });
+      salvaImpostazioni(); try { disegnaUfficio(); } catch(e) {}
+      mostraAvviso('Ho ripreso dalle copie automatiche le mail di ' + k + ' tecnici. Controllale in Invio agenda.');
+    } else mostraAvviso('Le mail dei singoli tecnici non erano state salvate nelle copie: riscrivile una volta in Invio agenda.');
+  } catch(e) { mostraAvviso('Le mail dei singoli tecnici vanno riscritte una volta in Invio agenda.'); }
+}
 function avviaEmailTec(){
-  const i = $('#em-tec'); if (!i || i.dataset.pronto) return; i.dataset.pronto = '1'; i.value = impostazioni.emailTecnici || '';
-  i.onchange = () => { const v = i.value.trim(); if (v && !emailValida(v)) { mostraAvviso('L\'indirizzo non sembra valido: controlla la chiocciola e il dominio.'); return; } impostazioni.emailTecnici = v; salvaImpostazioni(); };
+  if (emailTecPersa && !inWorker) { emailTecPersa = false; setTimeout(recuperaEmailTec, 1500); }
+  const i = $('#em-tec'); if (!i || i.dataset.pronto) return; i.dataset.pronto = '1'; i.value = impostazioni.emailUffTec || '';
+  i.onchange = () => { const v = i.value.trim(); if (v && !emailValida(v)) { mostraAvviso('L\'indirizzo non sembra valido: controlla la chiocciola e il dominio.'); return; } impostazioni.emailUffTec = v; salvaImpostazioni(); };
 }
 function avviaBachStaz(){
   const box = $('#bs-lista'); if (!box || box.dataset.pronto) return; box.dataset.pronto = '1';
