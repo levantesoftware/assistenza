@@ -1111,6 +1111,11 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <div class="campo solo-tec"><label class="spunta"><input type="checkbox" id="i-privacy-on"> Stampa l'informativa privacy sulla copia del cliente</label>
       <textarea id="i-privacy" rows="6" style="margin-top:6px"></textarea>
       <button class="btn chiaro piccolo" id="b-privacy-std" type="button" style="margin-top:6px">Ripristina il testo standard</button></div>
+    <div class="campo solo-tec" id="copia-box"><span class="etichetta">Copia dei tuoi dati</span>
+      <div class="avviso" style="margin:4px 0 8px"><b>Attenzione</b>Se togli l'icona dell'app dalla schermata Home (per esempio per rimetterla), l'iPhone cancella anche tutti i dati dell'app: impostazioni, firma, interventi non ancora inviati. Prima fai la copia qui sotto.</div>
+      <div class="azioni"><button class="btn" id="b-copia-salva" type="button">Salva una copia dei miei dati</button><button class="btn chiaro" id="b-copia-ripr" type="button">Ripristina da una copia</button></div>
+      <input type="file" id="copia-file" accept=".json,application/json,text/plain" hidden>
+      <p class="aiuto" id="copia-msg" role="status" style="margin:6px 0 0">La copia è un file: salvalo in «File», oppure mandalo a te stesso per mail o WhatsApp.</p></div>
     <div class="campo solo-tec"><label for="i-tecnico">Nome del tecnico (precompila la scheda)</label><input type="text" id="i-tecnico"></div>
     <div class="campo solo-tec"><label class="spunta"><input type="checkbox" id="i-posizione"> Registra la posizione quando tocco «Adesso» su arrivo e fine</label>
       <p class="aiuto" style="margin:4px 0 0">Il telefono chiede il permesso la prima volta. La posizione si legge solo in quel momento, non in continuo, e resta nel rapportino per l'ufficio.</p></div>
@@ -3907,6 +3912,41 @@ function collegaFirma(){
   const fine = () => { if (firmaDisegna) { firmaDisegna = false; bozzaModificata(); } };
   c.addEventListener('pointerup', fine); c.addEventListener('pointercancel', fine);
 }
+
+/* ---- copia dei dati del telefono (si perdono se si toglie l'icona dalla Home) ---- */
+function copiaDatiCrea(){
+  const o = {formato: 'assistenza-copia', v: 1, quando: Date.now(), versione: VERSIONE_APP, dati: {}};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^ass_/.test(k)) o.dati[k] = localStorage.getItem(k); }
+  try { const im = JSON.parse(o.dati.ass_impostazioni || '{}'); delete im.avvSub; o.dati.ass_impostazioni = JSON.stringify(im); } catch(e) {}          // il collegamento degli avvisi e' legato a questa installazione: si riattiva
+  return o;
+}
+function avviaCopiaDati(){
+  const bs = $('#b-copia-salva'), br = $('#b-copia-ripr'), f = $('#copia-file'), m = $('#copia-msg'); if (!bs || bs.dataset.pronto) return; bs.dataset.pronto = '1';
+  const msg = t => { if (m) m.textContent = t; };
+  bs.onclick = async () => {
+    try {
+      const o = copiaDatiCrea(), g = isoGiorno(new Date()), nome = 'Assistenza_copia_' + g + '.json';
+      const blob = new Blob([JSON.stringify(o)], {type: 'application/json'}), file = new File([blob], nome, {type: 'application/json'});
+      if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'Copia dei dati di Assistenza'}); msg('Copia pronta: ' + Object.keys(o.dati).length + ' gruppi di dati. Controlla di averla salvata in «File» o inviata a te.'); return; } catch(e) { if (e && e.name === 'AbortError') { msg('Copia annullata.'); return; } } }
+      scaricaBlob(blob, nome); msg('Copia scaricata: ' + nome + '.');
+    } catch(e) { msg('Non sono riuscito a fare la copia: ' + (e && e.message || e)); }
+  };
+  br.onclick = () => f.click();
+  f.onchange = async e => {
+    const fl = e.target.files && e.target.files[0]; e.target.value = ''; if (!fl) return;
+    let o = null; try { o = JSON.parse(await fl.text()); } catch(x) {}
+    if (!o || o.formato !== 'assistenza-copia' || !o.dati || typeof o.dati !== 'object') { msg('Questo file non è una copia dei dati di Assistenza.'); return; }
+    const q = o.quando ? new Date(o.quando) : null;
+    if (!confirm('Ripristino i dati dalla copia' + (q ? ' del ' + dataIT(isoGiorno(q)) + ' alle ' + hhmm(q) : '') + '?\n\nI dati attuali di questo telefono vengono sostituiti da quelli della copia.')) return;
+    try {
+      let sub = null; try { sub = (JSON.parse(localStorage.getItem('ass_impostazioni') || '{}') || {}).avvSub || null; } catch(x) {}
+      Object.keys(o.dati).forEach(k => { if (/^ass_/.test(k) && typeof o.dati[k] === 'string') localStorage.setItem(k, o.dati[k]); });
+      if (sub) { try { const im = JSON.parse(localStorage.getItem('ass_impostazioni') || '{}'); im.avvSub = sub; localStorage.setItem('ass_impostazioni', JSON.stringify(im)); } catch(x) {} }
+      msg('Dati ripristinati. Riapro l\'app…'); setTimeout(() => location.reload(), 700);
+    } catch(x) { msg('Ripristino non riuscito: ' + (x && x.message || x)); }
+  };
+}
+avviaCopiaDati();
 
 /* ---- firma del tecnico (per l'RCEE), salvata nelle impostazioni ---- */
 let ctxTec = null, tecDisegna = false;
@@ -8916,7 +8956,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.120.1 (01/12/2026)';
+const VERSIONE_APP = '1.120.3 (02/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
