@@ -8760,6 +8760,14 @@ function listinoInviato(nome, pk){
   m[nome] = Object.assign({}, m[nome] || {}, {on: false, ultimo: new Date().toISOString(), tipoUltimo: pk.listinoZ ? (lstDi(nome).tipo === 'gruppi' ? 'gruppi' : 'tutto') : 'pref'});
   salvaImpostazioni();
 }
+function barrePer(){          // codici a barre da mandare: tutti se pochi (il telefono li tiene in una memoria piccola), altrimenti solo quelli degli articoli mandati
+  const B = datiLevante.barre || [];
+  if (!B.length) return [];
+  if (barrePer.rif !== B) { let n = 0; for (let i = 0; i < B.length; i++) { const r = B[i]; n += String(r[0] || '').length + String(r[1] || '').length + String(r[2] || '').length + 40; } barrePer.rif = B; barrePer.peso = n; }
+  if (barrePer.peso <= 1500000) return B;
+  const A = new Set((datiLevante.articoli || []).map(r => String(r[0])));
+  return B.filter(r => A.has(String(r[1])));
+}
 function pacchettoPer(id, completo){
   const nome = id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : '';
   const apps = distribuisciApp()[id || ''] || [];
@@ -8770,7 +8778,7 @@ function pacchettoPer(id, completo){
   apps.forEach(a => (a.rc || []).forEach(r => { if (r._tpl && datiLevante.modelli[r._tpl]) modelli[r._tpl] = datiLevante.modelli[r._tpl]; }));
   const files = {};
   apps.forEach(a => (a.docs || []).forEach(d => { if (datiLevante.files[d.id] && !giaMandati.has(d.id)) files[d.id] = datiLevante.files[d.id]; }));
-  return {formato:'assistenza-v1', blocca: impostazioni.bloccaInviati ? 1 : undefined, emailUff: (impostazioni.emailUffTec && emailValida(String(impostazioni.emailUffTec).trim())) ? String(impostazioni.emailUffTec).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? (datiLevante.barre || []) : [], listinoZ: listinoPer(nome),
+  return {formato:'assistenza-v1', blocca: impostazioni.bloccaInviati ? 1 : undefined, emailUff: (impostazioni.emailUffTec && emailValida(String(impostazioni.emailUffTec).trim())) ? String(impostazioni.emailUffTec).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? barrePer() : [], listinoZ: listinoPer(nome),
     pratiche: datiLevante.pratiche || [], cantieri: cantieriAttivi() ? (datiLevante.cantieri || []) : [], operaio: (cantieriAttivi() && operaioDi(id)) ? (({k, n, op}) => ({k, n, op: op || 0}))(operaioDi(id)) : null, tipiOre: (cantieriAttivi() && (datiLevante.cantieri || []).length) ? (datiLevante.tipiOre || []) : []};
 }
 let salvataggioDati = {ok: true, kb: 0, senzaModelli: false};
@@ -8807,6 +8815,7 @@ async function inviaMailTecnico(id, auto){
   const fn = `appuntamenti_${slug}_${isoGiorno(new Date())}_${hhmm(new Date()).replace(':', '')}.txt`;
   let dati = new TextEncoder().encode(JSON.stringify(pk));
   const prot = protezioneAttiva(); if (prot) { try { dati = await CIFRA.cifra(dati, codiceSic()); } catch(e) { return {ok: false, messaggio: 'Non sono riuscito a proteggere il file: ' + (e.message || e)}; } }
+  if (dati.length > 17 * 1048576) return {ok: false, messaggio: 'Il file è troppo grande per la mail: ' + (dati.length / 1048576).toFixed(1) + ' MB (Gmail accetta circa 17 MB di file). Usa «Scarica il file» e mandalo in un altro modo.'};
   let bin = ''; for (let i = 0; i < dati.length; i += 0x8000) bin += String.fromCharCode.apply(null, dati.subarray(i, i + 0x8000));
   const nApp = pk.appuntamenti.length, leggero = pk.tipo === 'aggiornamento';
   const testo = `Ciao ${nome},\n\nin allegato ${leggero ? 'l\'aggiornamento della tua agenda' : 'la tua agenda'} (${nApp} ${nApp === 1 ? 'appuntamento' : 'appuntamenti'}).\n\nApri l'app Assistenza, tocca «Carica i dati» e scegli il file allegato: vedrai subito cosa è nuovo.${prot ? '\n\n(Il file è protetto: l\'app lo apre col codice di sicurezza che trovi in Impostazioni.)' : ''}\n\n${nomeAziendaMail()}`;
@@ -8966,7 +8975,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.120.4 (02/12/2026)';
+const VERSIONE_APP = '1.120.5 (02/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
