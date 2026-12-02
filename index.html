@@ -1831,7 +1831,7 @@ function applicaLocale(k, v){
   }
   if (k === 'ass_passaggi_uff') { passaggi = Array.isArray(copia) ? copia : []; }
   if (k === 'ass_carichi_uff') { carichi = Array.isArray(copia) ? copia : []; }
-  if (k === 'ass_impostazioni') { impostazioni = sanaImpostazioni(Object.assign({azienda: '', tecnico: ''}, copia || {})); try { limiteTecniciCambiato(); } catch(e) {} }
+  if (k === 'ass_impostazioni') { impostazioni = sanaImpostazioni(Object.assign({azienda: '', tecnico: ''}, copia || {})); try { limiteTecniciCambiato(); } catch(e) {} try { disegnaAvvisiUff(); } catch(e) {} }
   clearTimeout(sync.ui); sync.ui = setTimeout(rinfresca, 150);
 }
 function rinfresca(){
@@ -8975,7 +8975,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.120.5 (02/12/2026)';
+const VERSIONE_APP = '1.120.6 (02/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
