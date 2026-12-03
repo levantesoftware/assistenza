@@ -1,12 +1,12 @@
 {
- "versione": "1.120.6",
+ "versione": "1.121.0",
  "canale": "stabile",
- "data": "2026-12-02",
+ "data": "2026-12-03",
  "novita": [
   "Bug Fix"
  ],
- "pacchetto": "aggiornamento_1.120.6.zip",
- "sha256": "c228862174fb896fbd2841b175b144176e051bf153cf32fa58193391694a1234",
- "firma": "Gt3sqjQN7EAOBurHBvicD1tflFjX95bL2iIlbAfymijbdL2WnrwVwJJjP_lNs8RuTbqah32H36U82CRuNnR-Ag",
- "dimensione": 1644628
+ "pacchetto": "aggiornamento_1.121.0.zip",
+ "sha256": "c6d66ee02043857762d9d30b48fbc18be7baa2521abfee3166ba7e1048118d15",
+ "firma": "Nj6bXxU8xSP9DNt4Ml_p-G3xH-aDcnquqwFHBWAmaV6AjcTj9WJLSi_MSZuFBgPQDg_yIKXhxccssyr640ViCw",
+ "dimensione": 1645068
 }
