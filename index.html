@@ -8843,7 +8843,10 @@ async function inviaMailTecnico(id, auto){
     if (r.ok) {
       salvaInviato(id, pk.appuntamenti, pk.chiamate, pk.cantieri); listinoInviato(nome, pk);
       if (Object.keys(impostazioni.avvisi || {}).length) {            // avviso sul telefono: non blocca mai l'invio
-        const ra = await avvisaTecnico(nome, leggero ? 'Agenda aggiornata' : 'Nuova agenda', nApp + (nApp === 1 ? ' appuntamento' : ' appuntamenti') + ' · apri la mail dell\'ufficio e carica il file nell\'app.');
+        const tit = leggero ? 'Agenda aggiornata' : 'Nuova agenda', txt = nApp + (nApp === 1 ? ' appuntamento' : ' appuntamenti') + ' · apri la mail dell\'ufficio e carica il file nell\'app.';
+        let ra = await avvisaTecnico(nome, tit, txt);
+        for (let t = 0; t < 2 && !ra.ok && !ra.nessuno && !ra.scaduta && !(ra.stato >= 400 && ra.stato < 500); t++) { await new Promise(rs => setTimeout(rs, 20000)); ra = await avvisaTecnico(nome, tit, txt); }          // rete non ancora pronta (per esempio appena uscito dallo standby): riprova
+        r.avviso = ra.ok ? 'avviso mandato' : ra.nessuno ? 'avviso: telefono non registrato' : ra.scaduta ? 'avviso: collegamento scaduto, va riattivato dal telefono' : 'avviso non partito (' + (ra.messaggio || 'errore') + ')';
         if (typeof r.messaggio === 'string') r.messaggio += ra.ok ? ' Avviso mandato sul telefono.' : (ra.nessuno ? '' : ' Avviso sul telefono non partito: ' + (ra.messaggio || 'errore') );
       }
     }
@@ -8994,7 +8997,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.121.1 (03/12/2026)';
+const VERSIONE_APP = '1.121.2 (03/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -11176,7 +11179,7 @@ async function giroDopoEsportazione(){
     for (const id of da) {
       const nome = id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : 'Senza tecnico';
       const r = await inviaMailTecnico(id, true); if (!r.ok) ko++; else st.per[id] = Date.now();
-      out.push((r.ok ? '✔ ' : '✘ ') + nome + (r.ok ? '' : ': ' + r.messaggio));
+      out.push((r.ok ? '✔ ' : '✘ ') + nome + (r.ok ? (r.avviso ? ' (' + r.avviso + ')' : '') : ': ' + r.messaggio));
     }
     if (!ko && !inAttesa.length) st.daFare = false;
     st.esito = 'inviato alle ' + hhmm(new Date()) + ' dopo l\'esportazione – ' + out.join(' · ') + (ko ? (st.tent < 3 ? ' (riprovo tra 15 minuti)' : ' (ho smesso di riprovare: invia a mano)') : '') + (inAttesa.length ? ' (' + inAttesa.length + (inAttesa.length === 1 ? ' tecnico aspetta' : ' tecnici aspettano') + ' l\'intervallo minimo)' : '');
@@ -11230,7 +11233,7 @@ async function giroAutoInvio(){
     for (const id of da) {
       const nome = id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : 'Senza tecnico';
       const r = await inviaMailTecnico(id, true); if (!r.ok) ko++;
-      out.push((r.ok ? '✔ ' : '✘ ') + nome + (r.ok ? '' : ': ' + r.messaggio));
+      out.push((r.ok ? '✔ ' : '✘ ') + nome + (r.ok ? (r.avviso ? ' (' + r.avviso + ')' : '') : ': ' + r.messaggio));
     }
     st.fatto = ko === 0;
     st.esito = 'inviato alle ' + hhmm(new Date()) + ' – ' + out.join(' · ') + (ko ? (st.tent < 3 ? ' (riprovo tra 15 minuti)' : ' (ho smesso di riprovare: invia a mano)') : '');
