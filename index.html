@@ -916,6 +916,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <button type="button" id="s-oggi" aria-pressed="true">Oggi</button>
       <button type="button" id="s-sett" aria-pressed="false">Settimana</button>
       <button type="button" id="s-scorsa" aria-pressed="false">Scorsa</button>
+      <button type="button" id="s-nonesg" aria-pressed="false" hidden>Non eseguiti</button>
       <span id="seg-br" hidden aria-hidden="true"></span>
       <button type="button" id="s-chiamate" aria-pressed="false" hidden>Chiamate</button>
       <button type="button" id="s-cantieri" aria-pressed="false" hidden>Cantieri</button>
@@ -1375,7 +1376,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <div class="campo" style="margin:0 0 12px" id="em-tec-box"><label for="em-tec">Email dell'ufficio sui telefoni dei tecnici</label><input id="em-tec" type="email" multiple inputmode="email" autocomplete="off" spellcheck="false" placeholder="es. interventi@azienda.it"><span class="aiuto">È l'indirizzo a cui i tecnici mandano i file (la casella che legge questo programma). Viaggia nell'agenda: sul telefono si compila da solo, il tecnico non deve scriverlo. Se il tecnico ne ha già scritto uno suo, resta il suo.</span></div>
       <details id="avv-uff" class="avviso info solo-server" hidden style="margin:0 0 12px">
       <summary><b>Avvisi sul telefono dei tecnici</b> <span class="chip" id="avv-uff-stato">nessun tecnico</span></summary>
-      <p class="aiuto" style="margin:8px 0">Dopo ogni invio dell'agenda per mail, il telefono del tecnico mostra una notifica. Ogni tecnico li attiva dalle sue Impostazioni («Avvisi dall'ufficio») e ti manda un file di attivazione: appena arriva nella posta in arrivo, compare qui. Il PC deve essere acceso e collegato a internet.</p>
+      <p class="aiuto" style="margin:8px 0">Dopo ogni invio dell'agenda per mail, il telefono del tecnico mostra una notifica. Ogni tecnico li attiva dalle sue Impostazioni («Avvisi dall'ufficio»). Compare qui appena l'ufficio riceve un file qualunque da lui (per esempio un intervento): finché non ne ha mandato uno non compare. Il PC deve essere acceso e collegato a internet.</p>
       <div id="avv-uff-lista"></div>
       <p class="aiuto" id="avv-uff-msg" role="status" style="margin:6px 0 0"></p>
       </details>
@@ -2076,6 +2077,10 @@ function aggiornaSola(){ try { document.body.classList.toggle('sola', sola()); }
 let inUfficio = false;                                    // vero quando l'app gira sul PC dell'ufficio (servizio locale presente)
 let nascondiGestiti = store.get('ass_nascondi', true) !== false;
 /* gia' sbrigato: in ufficio = registrato in Levante; dal tecnico = rapporto inviato in ufficio */
+function nonEseguito(a){          // telefono: appuntamento di un giorno passato, non chiuso in Levante, per cui l'intervento non e' stato inviato
+  if (inUfficio || a.fatto || gestito(a) || rapportoRicevuto(a)) return false;
+  const oggi0 = new Date(); oggi0.setHours(0, 0, 0, 0); return a.inizio < oggi0;
+}
 function gestito(a){ const b = bozze[a.id]; return registrato(a) || !!(b && b.stato === 'pdf' && b.inviatoUff); }
 let filtroTec = store.get('ass_tec_filtro', '') || '';
 /* in ufficio: appuntamento di un giorno passato, non chiuso né registrato, per cui non e' arrivato nessun intervento */
@@ -2233,7 +2238,7 @@ function disegnaAgenda(){
     sk.hidden = !Lk.length; if (periodo === 'cantieri' && !Lk.length) periodo = 'oggi';
     sk.setAttribute('aria-pressed', periodo === 'cantieri');
     if (periodo === 'cantieri') {
-      ['#s-oggi', '#s-sett', '#s-scorsa', '#s-chiamate'].forEach(q => $(q).setAttribute('aria-pressed', false));
+      ['#s-oggi', '#s-sett', '#s-scorsa', '#s-chiamate', '#s-nonesg'].forEach(q => $(q).setAttribute('aria-pressed', false));
       const lab = $('#nascondi-gestiti'); if (lab && lab.parentNode) lab.parentNode.style.display = 'none';
       const tt = $('#tab-tec'); if (tt) tt.innerHTML = '';
       listaCantieri(); return;
@@ -2243,17 +2248,21 @@ function disegnaAgenda(){
     sc.hidden = !Lc.length; if (inUfficio) { const sg = $('#v-agenda .seg'); if (sg) sg.style.display = Lc.length ? '' : 'none'; } { const br = $('#seg-br'), sk2 = $('#s-cantieri'); if (br) br.hidden = !(Lc.length && sk2 && !sk2.hidden); }          // Chiamate e Cantieri insieme: vanno su una seconda riga, a meta' ciascuno
     sc.textContent = 'Chiamate · ' + Lc.length; sc.classList.toggle('nuovo', Lc.some(c => inUfficio ? !c.tecnico_id : nv.has(c.id))); sc.setAttribute('aria-pressed', periodo === 'chiamate');
     const lab = $('#nascondi-gestiti'); if (lab && lab.parentNode) lab.parentNode.style.display = periodo === 'chiamate' ? 'none' : '';
-    if (periodo === 'chiamate') { $('#s-oggi').setAttribute('aria-pressed', false); $('#s-sett').setAttribute('aria-pressed', false); $('#s-scorsa').setAttribute('aria-pressed', false); const tt = $('#tab-tec'); if (tt) tt.innerHTML = ''; listaChiamate(Lc); return; } }
+    if (periodo === 'chiamate') { $('#s-oggi').setAttribute('aria-pressed', false); $('#s-sett').setAttribute('aria-pressed', false); $('#s-scorsa').setAttribute('aria-pressed', false); { const bn0 = $('#s-nonesg'); if (bn0) bn0.setAttribute('aria-pressed', false); } const tt = $('#tab-tec'); if (tt) tt.innerHTML = ''; listaChiamate(Lc); return; } }
   if (inUfficio) { const tt0 = $('#tab-tec'); if (tt0) tt0.innerHTML = ''; riepilogoUfficio(); return; }          // in ufficio l'elenco degli appuntamenti e' nel Calendario: qui c'e' il riepilogo
+  $('#s-oggi').setAttribute('aria-pressed', periodo === 'oggi');
+  $('#s-sett').setAttribute('aria-pressed', periodo === 'sett');
+  { const ne = appuntamenti.filter(nonEseguito).length, bn = $('#s-nonesg'); if (periodo === 'nonesg' && !ne) periodo = 'oggi'; if (bn) { bn.hidden = !ne; bn.innerHTML = ne ? 'Non eseguiti <span class="seg-n">' + ne + '</span>' : 'Non eseguiti'; bn.setAttribute('aria-pressed', periodo === 'nonesg'); } }
   $('#s-oggi').setAttribute('aria-pressed', periodo === 'oggi');
   $('#s-sett').setAttribute('aria-pressed', periodo === 'sett');
   $('#s-scorsa').setAttribute('aria-pressed', periodo === 'scorsa');
   const oggi0 = new Date(); oggi0.setHours(0,0,0,0);
   let inizio = oggi0, fine = new Date(oggi0);
   if (periodo === 'scorsa') { inizio = new Date(oggi0); inizio.setDate(inizio.getDate() - 7); fine = oggi0; }
+  else if (periodo === 'nonesg') { inizio = new Date(0); fine = oggi0; }
   else fine.setDate(fine.getDate() + (periodo === 'oggi' ? 1 : 7));
-  let elenco = appuntamenti.filter(a => a.inizio >= inizio && a.inizio < fine && (!a.fatto || stato(a.id) === 'pdf' || stato(a.id) === 'bozza'))
-    .sort((a, b) => periodo === 'scorsa' ? (isoGiorno(b.inizio).localeCompare(isoGiorno(a.inizio)) || a.inizio - b.inizio) : a.inizio - b.inizio);
+  let elenco = appuntamenti.filter(a => a.inizio >= inizio && a.inizio < fine && (periodo === 'nonesg' ? nonEseguito(a) : (!a.fatto || stato(a.id) === 'pdf' || stato(a.id) === 'bozza')))
+    .sort((a, b) => (periodo === 'scorsa' || periodo === 'nonesg') ? (isoGiorno(b.inizio).localeCompare(isoGiorno(a.inizio)) || a.inizio - b.inizio) : a.inizio - b.inizio);
   tabTecnici(elenco);
   if (inUfficio && filtroTec) elenco = elenco.filter(a => (a.tecnico_nome || '') === filtroTec);
   { const nSr = inUfficio ? appuntamenti.filter(a => senzaRapporto(a) && (!filtroTec || (a.tecnico_nome || '') === filtroTec) && a.inizio >= new Date(oggi0.getTime() - 7 * 86400000)).length : 0;
@@ -8617,7 +8626,8 @@ function disegnaUfficio(){
   const compatto = moltiTecnici() || Object.keys(per).length > 1, nomeTec = id => id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : 'Senza tecnico';
   let ordineTec = Object.keys(per);
   if (compatto) { const nv = {}; ordineTec.forEach(id => { nv[id] = haNovita(id, per, inviati, oggi) ? 0 : 1; }); ordineTec.sort((a, b) => nv[a] - nv[b] || nomeTec(a).localeCompare(nomeTec(b))); h += `<p class="aiuto" style="margin:16px 0 0">${ordineTec.filter(id => !nv[id]).length} ${ordineTec.filter(id => !nv[id]).length === 1 ? 'tecnico con novità' : 'tecnici con novità'} da inviare (in cima). Per mandarli tutti usa il pulsante qui sopra; tocca un nome per vedere i dettagli o inviare a uno solo.</p>`; }
-  ordineTec.forEach(id => {
+  const disegnaTec = id => {
+    let r = '';
     const nome = nomeTec(id);
     const inv = inviati[id];
     let stato = '<span class="chip">Mai inviato da questo dispositivo</span>', dettaglio = '', primario = true, etichetta = 'Invia il file';
@@ -8636,15 +8646,24 @@ function disegnaUfficio(){
       <div class="azioni" style="margin-top:10px">${inUfficio && smtpPronto ? `<button class="btn${primario ? '' : ' sec'}" type="button" data-mail="${esc(id)}">${etichetta} per mail</button>` : ''}<button class="btn${primario && !(inUfficio && smtpPronto) ? '' : ' sec'}" type="button" data-invia="${esc(id)}">${inUfficio && smtpPronto ? 'Condividi' : etichetta}</button><button class="btn sec" type="button" data-scarica="${esc(id)}">Scarica</button></div></div>`;
     if (compatto) { const ap = !!apertiInv[id];
       const nvT = haNovita(id, per, inviati, oggi);
-      h += `<details class="tec-comp${nvT ? ' tec-nov' : ''}" data-tid="${esc(id)}"${ap ? ' open' : ''}><summary><b>${esc(nome)}</b>${nvT ? '<span class="tec-nv">' + (inviati[id] ? 'Novità' : 'Da inviare') + '</span>' : ''}<span class="n">${riga}</span>${stato}</summary>${blocco}</details>`; }
-    else h += blocco;
-  });
+      r += `<details class="tec-comp${nvT ? ' tec-nov' : ''}" data-tid="${esc(id)}"${ap ? ' open' : ''}><summary><b>${esc(nome)}</b>${nvT ? '<span class="tec-nv">' + (inviati[id] ? 'Novità' : 'Da inviare') + '</span>' : ''}<span class="n">${riga}</span>${stato}</summary>${blocco}</details>`; }
+    else r += blocco;
+    return r;
+  };
+  ordineTec.forEach(id => { h += disegnaTec(id); });
+  const altriId = inUfficio ? Object.keys(datiLevante.tecnici || {}).filter(id => !(id in per)) : [];
+  if (altriId.length) {
+    altriId.forEach(id => { per[id] = []; });
+    h += `<details class="tec-altri" style="margin-top:16px"${apertiInv['__altri'] ? ' open' : ''}><summary><b>Altri tecnici senza appuntamenti (${altriId.length})</b></summary><p class="aiuto" style="margin:8px 0">Qui puoi scrivere la loro email e mandare il listino o gli articoli, anche se oggi non hanno niente in agenda.</p>` + altriId.map(id => disegnaTec(id)).join('') + '</details>';
+    altriId.forEach(id => { delete per[id]; });
+  }
   if (inUfficio) h += riquadroChiamate() + riquadroCantieri() + (!chiamateAttive() && !cantieriAttivi() ? '<p class="aiuto" style="margin:16px 0 0">Per i tecnici puoi attivare anche i <b>cantieri</b> e le <b>chiamate di assistenza</b>: Impostazioni › Funzioni per i tecnici.</p>' : '');
   h += `<label class="tile" style="margin-top:16px"><input type="checkbox" id="chk-completo"${infoUff.completo ? ' checked' : ''}><span>Invia tutto, anche i documenti già mandati<small>per un dispositivo nuovo, o se il tecnico non vede più i documenti. Senza questa spunta l'aggiornamento è più leggero.</small></span></label>`;
   h += `<p class="aiuto" id="msg-consegna" role="status" style="margin-top:12px">${esc(infoUff.messaggio || '')}</p>`;
   h += `<div class="sez" style="margin-top:22px"><h2>Su questo dispositivo</h2><button class="btn sec pieno" id="b-usa-qui" type="button">Usa questi dati qui (tutti i tecnici)</button></div>`;
   esito.innerHTML = h;
   try { squadreCollega(esito); } catch(e) {}
+  esito.querySelectorAll('details.tec-altri').forEach(d => { d.ontoggle = () => { apertiInv['__altri'] = d.open; }; });
   esito.querySelectorAll('details.tec-comp').forEach(d => { d.firstChild.onclick = () => { apertiInv[d.dataset.tid] = !d.open; }; });
   esito.querySelectorAll('[data-invia]').forEach(b => b.onclick = () => consegna(b.dataset.invia, true));
   esito.querySelectorAll('[data-email]').forEach(i => i.onchange = () => { (impostazioni.emailTecnici = impostazioni.emailTecnici || {})[i.dataset.email] = i.value.trim(); salvaImpostazioni(); disegnaUfficio(); });
@@ -8975,7 +8994,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.120.6 (02/12/2026)';
+const VERSIONE_APP = '1.121.0 (03/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -10252,7 +10271,7 @@ function disegnaAvvisiUff(){
   box.querySelectorAll('[data-avv-tolgi]').forEach(b => b.onclick = () => { delete impostazioni.avvisi[b.dataset.avvTolgi]; salvaImpostazioni(true); disegnaAvvisiUff(); });
 }
 function datiIntervento(w, pdf, cliFile){
-  return {assist: 'intervento', v: 1, avv: impostazioni.avvSub || undefined, id: w.id, data: w.data, cliente: w.cliente, indirizzo: w.indirizzo || '', tecnico: w.tecnico || '', esito: w.esito,
+  return {assist: 'intervento', v: 1, avv: impostazioni.avvSub || undefined, id: w.id, data: w.data, cliente: w.cliente, indirizzo: w.indirizzo || '', tecnico: w.tecnico || String(impostazioni.tecnico || '').trim(), esito: w.esito,
     li: (w.levante && w.levante.li) || '', tipoInt: w.tipo || '', pratica: w.pratica ? {id: w.pratica.id, c: w.pratica.c || '', n: w.pratica.n || ''} : undefined,
     squadra: (w.squadra && (w.squadra.nome || (w.squadra.membri || []).some(m => m.p !== false))) ? {nome: w.squadra.nome || '', capoOp: w.squadra.capoOp != null ? w.squadra.capoOp : null, membri: (w.squadra.membri || []).filter(m => m.p !== false).map(m => ({n: m.n, dal: m.dal || '', al: m.al || '', ore: m.ore || '', op: m.op != null ? m.op : null}))} : undefined,
     orari: orariDaMostrare(w).map(o => { const x = {data: o.data || w.data, dal: o.dal || '', al: o.al || ''}; if (pausaMin(o)) { x.pausa = String(pausaMin(o)); if (o.pdal && o.pal) { x.pdal = o.pdal; x.pal = o.pal; } } return x; }), ore: w.oreMan || '',
@@ -12253,6 +12272,7 @@ function avvia(){
   $('#s-oggi').onclick = () => { periodo = 'oggi'; disegnaAgenda(); };
   $('#s-sett').onclick = () => { periodo = 'sett'; disegnaAgenda(); };
   $('#s-scorsa').onclick = () => { periodo = 'scorsa'; disegnaAgenda(); };
+  $('#s-nonesg').onclick = () => { periodo = 'nonesg'; disegnaAgenda(); };
   $('#s-chiamate').onclick = () => { periodo = 'chiamate'; disegnaAgenda(); };
   $('#s-cantieri').onclick = () => { periodo = 'cantieri'; disegnaAgenda(); };
   avviaCantieri(); avviaCalendario();
