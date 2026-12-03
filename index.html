@@ -5547,7 +5547,7 @@ async function preparaAllegati(){
   }
   try {
     const ci = impCalcola(lavoro);
-    if (impHaDati(ci)) { const blobR = await costruisciPdfRicevuta(lavoro, ci); lista.push({id: 'ricevuta-pdf', nome: `Ricevuta_${lavoro.ric ? lavoro.ric.t + '_' : ''}${slugNome(lavoro.cliente || 'intervento')}_${lavoro.data || isoGiorno(new Date())}.pdf`, mime: 'application/pdf', blob: blobR, on: true, onCli: true, base: true, etichetta: 'Riepilogo importi e ricevuta di pagamento (non fiscale)'}); }
+    if (!sezOff('importi') && impHaDati(ci)) { const blobR = await costruisciPdfRicevuta(lavoro, ci); lista.push({id: 'ricevuta-pdf', nome: `Ricevuta_${lavoro.ric ? lavoro.ric.t + '_' : ''}${slugNome(lavoro.cliente || 'intervento')}_${lavoro.data || isoGiorno(new Date())}.pdf`, mime: 'application/pdf', blob: blobR, on: true, onCli: true, base: true, etichetta: 'Riepilogo importi e ricevuta di pagamento (non fiscale)'}); }
   } catch(e) { const m = $('#pdf-msg'); if (m) m.textContent = 'Non sono riuscito a preparare la ricevuta (' + e.message + ').'; }
   for (const d of docs) {
     try {
@@ -8994,7 +8994,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.121.0 (03/12/2026)';
+const VERSIONE_APP = '1.121.1 (03/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -10138,7 +10138,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.id ===
 document.addEventListener('change', e => { if (e.target && e.target.id === 'pass-col') { const a = document.getElementById('pass-altro'); if (a) a.hidden = e.target.value !== '__altro'; } });
 function nomeDati(w){ return 'Dati_' + slugNome(w.cliente) + '_' + (w.data || isoGiorno(new Date())) + '.txt'; }
 function impPerUfficio(w){
-  try { const c = impCalcola(w); if (!impHaDati(c)) return undefined;
+  try { if (sezOff('importi')) return undefined; const c = impCalcola(w); if (!impHaDati(c)) return undefined;
     return {tot: c.tot, imponibile: c.imponibile, iva: c.iva, modo: c.modo, incassato: c.inc, residuo: c.residuo, canone: (w.imp && w.imp.canone) || 'ora',
       righe: c.righe.map(x => ({d: x.d, q: x.q, p: x.p, iva: ivaDi(x.iv)[0], ive: ivaCorta(x.iv), imp: x.imp, k: x.k, on: x.k === 'ctr' ? !!x.on : undefined, c: x.c || '', um: x.um || '', pk: x.k === 'man' ? ((w.imp.righe[x.n] || {}).k || '') : ''})), incluse: c.incluse}; } catch(e) { return undefined; }
 }
