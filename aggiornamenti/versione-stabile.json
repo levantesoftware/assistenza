@@ -1,12 +1,12 @@
 {
- "versione": "1.122.1",
+ "versione": "1.124.3",
  "canale": "stabile",
- "data": "2026-12-03",
+ "data": "2026-12-15",
  "novita": [
-  "Aggiunto in agenda visualizzazione rapportini di cantiere"
+  "Bug Fix"
  ],
- "pacchetto": "aggiornamento_1.122.1.zip",
- "sha256": "fb77f97484a52d76afc61ebacf33315ad7a39736bebfe084974325f109530ad4",
- "firma": "h3ptTnYBRLag_OZcxyXayxnKj2IlDwVPPsHidcygFW2Dr8a7edp3zeYwrptlGLHc_gld8StjqLvkVvdtsQfVBA",
- "dimensione": 1646820
+ "pacchetto": "aggiornamento_1.124.3.zip",
+ "sha256": "1546a1c63390b134f0abf2ede13ec40f4734fdf24f4829a7f468dafa20d6211f",
+ "firma": "M73dzgRhU_0zViYSvsstc_JPk8rjRT6EzFJ3BbPwbghCouEFxs4BQNjk6cZdV0oxL0F3smM70FMA5iJ2jIqbCA",
+ "dimensione": 1660418
 }
