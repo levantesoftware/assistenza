@@ -537,6 +537,40 @@ body.uff #b-indietro-cal{display:none}
 .cal-ch.urg{border-color:var(--rosso);color:var(--rosso)}
 .cal-ch.rc{border-left:4px solid var(--fiamma);border-color:var(--fiamma);background:var(--fiamma-c);white-space:normal;line-height:1.25}
 .cal-ch.rc small{font-weight:500;font-size:11px}
+
+/* rapportini di cantiere (ufficio) */
+.rp-mx,.rp-mm{display:grid;gap:4px;align-items:center;margin-top:12px;overflow-x:auto}
+.rp-h{font-size:13px;font-weight:700;color:var(--acciaio-s,#4A6068);text-align:center;padding:4px 2px;background:none;border:0;line-height:1.2}
+button.rp-gh{cursor:pointer;border-radius:8px}button.rp-gh:hover{background:#E9EEF0}
+.rp-h.oggi{color:var(--petrolio,#0B6B7C)}.rp-h small{display:block;font-weight:600;font-size:11px}
+.rp-n{font-size:14px;font-weight:600;line-height:1.2;min-height:38px;display:flex;align-items:center;overflow:hidden;overflow-wrap:anywhere}
+.rp-d{text-align:right;justify-content:flex-end}
+.rp-c{height:38px;border-radius:8px;font-size:13.5px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;border:2px solid transparent;padding:0 2px;box-sizing:border-box;font-family:inherit;overflow:hidden;line-height:1.1}
+button.rp-c{cursor:pointer}
+.rp-c.r,.rp-k.r,.rp-q.r{background:#E1E8EA;color:#6B7F86}.rp-c.r{text-decoration:line-through}
+.rp-c.a,.rp-k.a,.rp-q.a{background:#FCE0BC;border-color:#D9822B;color:#6A3A05}
+.rp-c.m,.rp-k.m,.rp-q.m{background:#F8D2CE;border-color:#C0392B;color:#8A1F14}
+.rp-c.x,.rp-k.x,.rp-q.x{background:#DCE8F5;border-color:#DCE8F5;color:#1F4E79}
+.rp-c.w,.rp-k.w,.rp-q.w{background:var(--fondo,#F4F7F7);border:2px dashed #9FB0B6;color:#566A71}
+.rp-c.c,.rp-k.c,.rp-q.c{background:#E7F0EE;border-color:#E7F0EE;color:#25594F}
+.rp-c.i,.rp-k.i,.rp-q.i{background:#D6EBF0;border-color:#6FB3C2;color:#0B4A58}
+.rp-c.v,.rp-k.v,.rp-q.v{background:#EEF6F8;border:2px dashed #6FB3C2;color:#0B4A58}
+.rp-it.i{border-left-color:#6FB3C2;background:#E4F1F4}
+.rp-c.f,.rp-q.f{background:#EBF0F1;color:#EBF0F1}.rp-c.s,.rp-q.s{background:transparent;color:#9FB0B6}.rp-c.o,.rp-k.o,.rp-q.o{background:#F1F4F5;color:#9FB0B6;border-color:#E1E8EA}
+.rp-c span{display:block;line-height:1.15}.rp-c small{display:block;font-size:11px;font-weight:600}
+.rp-sm{border-top:2px solid #C9D5D8;padding-top:4px;margin-top:2px}
+.rp-q{height:26px;min-width:20px;border-radius:6px;border:2px solid transparent;padding:0;cursor:pointer;box-sizing:border-box}
+.rp-q.r{border-color:#CBD6D9;background:#CBD6D9}.rp-dn{font-size:12px;padding:0}.rp-d.mm{color:#8A1F14}
+.rp-leg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;font-size:13px;color:var(--acciaio-s,#4A6068)}
+.rp-k{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid transparent;vertical-align:-3px;margin-right:4px;box-sizing:border-box}
+.rp-tg{font-size:22px;margin:14px 0 4px}
+.rp-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.rp-col{background:#fff;border:2px solid #D5DEE0;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rp-col.bad{border-color:#C0392B;background:#FFF8F7}.rp-col.neu{background:#EEF3F4}.rp-col h3{margin:0 0 2px;font-size:17px}
+.rp-it{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:10px;border:0;border-left:8px solid #9FB0B6;background:#F4F7F7;text-align:left;font-family:inherit;font-size:14px;width:100%;box-sizing:border-box;color:inherit}
+button.rp-it{cursor:pointer}.rp-it b{font-size:15px}.rp-it span{color:var(--acciaio-s,#4A6068)}
+.rp-it.a{border-left-color:#D9822B;background:#FDF0DD}.rp-it.r{background:#EDF1F2}.rp-it.m{border-left-color:#C0392B;background:#FBE4E1}
+.rp-az{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .cal-ch.rc.chiuso{background:#E9EDEF;border-color:var(--acciaio-s);opacity:.62;text-decoration:line-through}
 .cal-ch.trasc{cursor:grab}
 .chip.pass{background:#EDE7F6;color:#4527A0}
@@ -846,6 +880,7 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   <button type="button" data-nav="posta" aria-pressed="false">Interventi in arrivo<span class="badge" id="nav-badge" hidden></span></button>
   <button type="button" data-nav="richieste" aria-pressed="false">Richieste dei tecnici<span class="badge" id="nav-badge-rq" hidden></span></button>
   <button type="button" data-nav="carichi" aria-pressed="false">Carico/Scarico cantiere<span class="badge" id="nav-badge-car" hidden></span></button>
+  <button type="button" data-nav="rapportini" aria-pressed="false">Rapportini di cantiere<span class="badge" id="nav-badge-rp" hidden></span></button>
   <button type="button" data-nav="ufficio" aria-pressed="false">Invio ai tecnici<span class="badge" id="nav-badge-inv" hidden></span></button>
   <button type="button" data-nav="incassi" aria-pressed="false">Incassi</button>
   <button type="button" data-nav="impostazioni" aria-pressed="false">Impostazioni</button>
@@ -1215,6 +1250,31 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     </div>
     </div>
     <div class="solo-uff">
+    <h2 class="giorno" style="margin-top:26px">Chi compare nell'app</h2>
+    <div id="nasc-imp" hidden style="margin:0 0 12px">
+      <p class="aiuto" style="margin:0 0 8px">Togli la spunta alle persone che non devono comparire: né nel calendario, né in «Invio ai tecnici», né tra gli operai dei cantieri (e non contano nella licenza). Si possono rimettere quando vuoi; gli appuntamenti già assegnati restano. Chi in Levante ha il segno «Attivo» tolto non viene più portato dall'esportazione.</p>
+      <div class="azioni" style="margin:0 0 6px;flex-wrap:wrap;gap:8px"><input type="search" id="nasc-q" placeholder="Cerca un nome" aria-label="Cerca un nome" style="flex:1;min-width:160px"><button type="button" class="btn sec piccolo" id="nasc-op">Togli tutti gli operai senza agenda</button><button type="button" class="btn sec piccolo" id="nasc-tutti">Rimetti tutti</button></div>
+      <p class="aiuto" id="nasc-n" role="status" style="margin:0 0 4px"></p>
+      <div id="nasc-lista" style="max-height:340px;overflow:auto"></div>
+    </div>
+    </div>
+    <div class="solo-uff">
+    <h2 class="giorno" style="margin-top:26px">Rapportini di cantiere: chi deve inviarli</h2>
+    <div id="rapp-imp" hidden style="margin:0 0 12px">
+      <p class="aiuto" style="margin:0 0 8px">Spunta le persone che devono mandare il rapportino di cantiere: nella voce di menu «Rapportini di cantiere» vedi chi ha inviato e chi manca. Un rapportino del capo squadra con i colleghi indicati copre anche loro. I festivi nazionali non contano. Gli interventi inviati dai tecnici (con le loro ore) e gli appuntamenti in agenda contano come assistenza: non fanno risultare «manca» e le ore si sommano a quelle di cantiere.</p>
+      <div id="rp-i-lista"></div>
+      <div class="azioni" style="margin:8px 0"><button type="button" class="btn sec piccolo" id="rp-i-proponi">Proponi chi ha già mandato rapportini (ultimi 15 giorni)</button></div>
+      <p class="aiuto" style="margin:10px 0 2px"><b>Giorni in cui si aspetta il rapportino</b></p>
+      <div id="rp-i-giorni"></div>
+      <p style="margin:10px 0 0"><label>Segnala «manca» per gli ultimi <input type="number" id="rp-i-indietro" min="1" max="60" style="width:70px"> giorni</label></p>
+      <label class="spunta"><input type="checkbox" id="rp-i-avviso"> Mostra il pulsante «Manda avviso» (notifica sul telefono di chi non ha inviato)</label>
+      <p class="aiuto" style="margin:10px 0 2px"><b>Assenze</b> (ferie, malattia: non si aspetta il rapportino)</p>
+      <div id="rp-i-ass"></div>
+      <div class="azioni" style="align-items:end;flex-wrap:wrap;gap:8px;margin:6px 0"><select id="rp-i-ass-n" aria-label="Chi"></select><label>Dal <input type="date" id="rp-i-ass-dal"></label><label>al <input type="date" id="rp-i-ass-al"></label><button type="button" class="btn sec piccolo" id="rp-i-aggass">Segna assenza</button></div>
+      <p class="aiuto" id="rp-i-msg" role="status" style="margin:4px 0 0"></p>
+    </div>
+    </div>
+    <div class="solo-uff">
     <h2 class="giorno" style="margin-top:26px">Sezioni dell'app dei tecnici</h2>
     <p class="aiuto" style="margin:0 0 8px">Scegli quali parti della scheda vede il tecnico: per tutta l'azienda e, se serve, diverse per ogni tecnico (per esempio chi fa solo F-gas). Le sezioni partono con il prossimo file che gli mandi. Se non imposti niente, tutti vedono tutto. Una sezione spenta compare comunque se contiene già dei dati o se la richiede Levante. «Chi e dove», «Relazione», «Orari» ed «Esito e firma» ci sono sempre.</p>
     <label class="spunta" style="margin:0 0 10px"><input type="checkbox" id="blocca-inv"> <span><b>Intervento inviato = solo lettura.</b> Dopo l'invio in ufficio il tecnico lo può consultare e rifare i PDF, ma non modificare; per correggere deve premere «Sblocca per correggere» in fondo alla scheda. Parte col prossimo file che gli mandi.</span></label>
@@ -1471,6 +1531,8 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
   </section>
 
   <!-- UFFICIO: CARICHI E SCARICHI DEI CANTIERI -->
+  <section id="v-rapportini" class="view"></section>
+
   <section id="v-carichi" class="view">
     <header class="barra fissa">
       <button class="btn chiaro piccolo" id="b-indietro-carichi" type="button">Indietro</button>
@@ -1846,10 +1908,11 @@ function rinfresca(){
   try { if (vistaCorrente === 'posta') disegnaPosta(); } catch(e) {}
   try { if (vistaCorrente === 'richieste') disegnaRichieste(); } catch(e) {}
   try { if (vistaCorrente === 'carichi') disegnaCarichi(); } catch(e) {}
+  try { if (vistaCorrente === 'rapportini') disegnaRapp(); } catch(e) {}
   try { if (vistaCorrente === 'ufficio' && datiLevante) disegnaUfficio(); } catch(e) {}
   try { disegnaAutoInvio(); } catch(e) {}
   try { disegnaAutoLev(); } catch(e) {}
-  try { disegnaMenuUff(); applicaMenuUff(); } catch(e) {}
+  try { disegnaMenuUff(); applicaMenuUff(); disegnaRappImp(); disegnaNascImp(); } catch(e) {}
   try { if (vistaCorrente === 'agenda') disegnaAgenda(); } catch(e) {}
   try { if (vistaCorrente === 'calendario') disegnaCalendario(); } catch(e) {}
 }
@@ -1944,7 +2007,7 @@ function mostra(vista, push = true){
   if (vista !== 'dettaglio' && vista !== 'calendario') tornaCal = false;
   if (vista !== 'posta') tornaCalPosta = false;
   document.body.classList.toggle('da-cal', !!tornaCalPosta && vista === 'posta');
-  { const bp = $('#b-indietro-posta'); if (bp) bp.textContent = tornaCalPosta && vista === 'posta' ? 'Torna al calendario' : 'Indietro'; }
+  { const bp = $('#b-indietro-posta'); if (bp) bp.textContent = tornaCalPosta && vista === 'posta' ? (tornaCalPosta === 'rapp' ? 'Torna ai rapportini' : 'Torna al calendario') : 'Indietro'; }
   document.body.classList.toggle('cal-det', !!tornaCal && vista === 'dettaglio');
   if (push && vista !== vistaCorrente && vista !== 'agenda') { try { history.pushState({v: vista}, ''); storia = true; } catch(e){} }
   vistaCorrente = vista;
@@ -2114,7 +2177,7 @@ let campanelloPrima = null;
 function aggiornaNav(){
   document.body.classList.toggle('uff', !!inUfficio);
   try { applicaMenuUff(); } catch(e) {}
-  const att = (vistaCorrente === 'calendario' || (tornaCal && vistaCorrente === 'dettaglio')) ? 'calendario' : vistaCorrente === 'posta' ? 'posta' : vistaCorrente === 'ufficio' ? 'ufficio' : vistaCorrente === 'impostazioni' ? 'impostazioni' : vistaCorrente === 'incassi' ? 'incassi' : vistaCorrente === 'richieste' ? 'richieste' : vistaCorrente === 'carichi' ? 'carichi' : 'agenda';
+  const att = (vistaCorrente === 'calendario' || (tornaCal && vistaCorrente === 'dettaglio')) ? 'calendario' : vistaCorrente === 'posta' ? 'posta' : vistaCorrente === 'ufficio' ? 'ufficio' : vistaCorrente === 'impostazioni' ? 'impostazioni' : vistaCorrente === 'incassi' ? 'incassi' : vistaCorrente === 'richieste' ? 'richieste' : vistaCorrente === 'carichi' ? 'carichi' : vistaCorrente === 'rapportini' ? 'rapportini' : 'agenda';
   document.querySelectorAll('#nav-uff [data-nav]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nav === att));
   let nPs = 0; try { nPs = inUfficio ? passaggiAttivi().length : 0; } catch(e) {}
   const n = posta.filter(r => !r.fatto && !r.rich).length + nPs, bd = $('#nav-badge');
@@ -2122,6 +2185,7 @@ function aggiornaNav(){
   const nq = posta.filter(r => !r.fatto && r.rich).length, bq = $('#nav-badge-rq');
   if (bq) { bq.hidden = !nq; bq.textContent = nq; }
   try { const nc = inUfficio ? carichi.filter(x => !x.mandato && !x.nascosto).length : 0, bc = $('#nav-badge-car'); if (bc) { bc.hidden = !nc; bc.textContent = nc; } } catch(e) {}
+  try { const nm = (inUfficio && menuOn('rapportini')) ? rappMancanti() : 0, br = $('#nav-badge-rp'); if (br) { br.hidden = !nm; br.textContent = nm; br.title = nm ? nm + (nm === 1 ? ' rapportino mancante' : ' rapportini mancanti') + ' negli ultimi giorni' : ''; } } catch(e) {}
   const bi = $('#nav-badge-inv');
   if (bi) { let k = 0; try { if (inUfficio && datiLevante) { const per = costruisciPer(); const inv = leggiInviati(), og = isoGiorno(new Date()); k = Object.keys(per).filter(id => haNovita(id, per, inv, og)).length; } } catch(e) {} bi.hidden = !k; bi.textContent = '🔔 ' + k; bi.title = k + (k === 1 ? ' tecnico con novità da inviare' : ' tecnici con novità da inviare'); if (typeof campanelloPrima === 'number' && k > campanelloPrima && inUfficio) { try { avvisaDesktop('Novità da inviare', k + (k === 1 ? ' tecnico ha' : ' tecnici hanno') + ' novità: apri «Invio ai tecnici».'); } catch(e) {} } campanelloPrima = k; }
 }
@@ -8140,8 +8204,8 @@ function costruisciDaLevante(T){
   const imp = indicizza(T.impianti, 'ID'), cli = indicizza(T.clienti, 'CODICE'), app = indicizza(T.apparecchi, 'IDPRATICA'),
         opp = indicizza(T.operazioni_pianificate, 'IDPRATICA'), opa = indicizza(T.operazioni_appuntamento, 'IDIMPEGNO'),
         sto = indicizza(T.storico_interventi, 'IDPRATICA'), ctr = indicizza(T.contratti, 'IDPRATICA'), opi = indicizza(T.operazioni_importi, 'IDOPPRATICA'), pcI = indicizza(T.pratiche_cantiere || [], 'ID');
-  const tecnici = {};
-  (T.tecnici || []).forEach(t => { tecnici[t.RESOURCEID] = t.RESOURCENAME || t.NOME || ('Tecnico ' + t.RESOURCEID); });
+  const tecnici = {}, tecDisab = new Set();
+  (T.tecnici || []).forEach(t => { tecnici[t.RESOURCEID] = t.RESOURCENAME || t.NOME || ('Tecnico ' + t.RESOURCEID); if (String(t.ABILITATO || '').trim().toUpperCase() === 'F') tecDisab.add(String(t.RESOURCEID)); });
   const out = [], stat = {totale: 0, fatti: 0, vecchi: 0};
   const crea = (a, inizio, fine) => {
     const i0 = (imp[a.IDPRATICA] || [null])[0], c0 = (cli[a.CLIENTE] || [null])[0], p0 = i0 ? null : (pcI[a.IDPRATICA] || [null])[0];       // p0: la pratica dell'appuntamento e' un cantiere (tipo P) e non un impianto
@@ -8216,7 +8280,8 @@ function costruisciDaLevante(T){
   const tipiOre = (T.tipiore || []).filter(r => String(r.TIPO || '').toUpperCase() === 'OREDIP1' && r.DESCRIZIONE).map(r => r.DESCRIZIONE);
   const iva = {}; (T.aliquote_iva || []).forEach(a => { if (a.CODICEIVA) iva[a.CODICEIVA] = [parseFloat(a.ALIQUOTAIVA) || 0, a.DESCRIZIONEIVA || '', a.PA_NATURA || '']; });
   const pratiche = (T.pratiche_cantiere || []).filter(c => c.ID && !(dt10(c.DATACHIUSURA) && dt10(c.DATACHIUSURA) <= oggiC)).sort((a, b) => String(dt10(b.DATAAPERTURA)).localeCompare(String(dt10(a.DATAAPERTURA)))).slice(0, 300).map(praticaCantiere).sort((a, b) => String(a.c || '').localeCompare(String(b.c || '')));          // se sono piu' di 300 restano i piu' recenti
-  return {appuntamenti: out, chiamate, tecnici, cantieri, pratiche, dipendenti, tecNomi, tipiOre, iva, stat, modelli: T.modelli || {}, azienda: (T.azienda || [])[0] || null, files,
+  const tecniciAttivi = {}; Object.keys(tecnici).forEach(id => { if (!tecDisab.has(String(id)) || out.some(a => String(a.tecnico_id) === String(id))) tecniciAttivi[id] = tecnici[id]; });      // disabilitato in Levante = non compare (se non ha appuntamenti)
+  return {appuntamenti: out, chiamate, tecnici: tecniciAttivi, cantieri, pratiche, dipendenti, tecNomi, tipiOre, iva, stat, modelli: T.modelli || {}, azienda: (T.azienda || [])[0] || null, files,
     articoli: (T.articoli || []).filter(r => r.CODICE || r.DESCRIZIONE).map(r => [r.CODICE || '', r.DESCRIZIONE || '', r.UM || '', r.PREZZO || '', r.PREZZO2 || '', r.PREZZO3 || '', r.PREZZO4 || '']),
     listino: (T.listino || []).filter(r => r.CODICE).map(r => [r.CODICE, r.DESCRIZIONE || '', r.UM || '', r.PREZZO || '', r.PREZZO2 || '', r.PREZZO3 || '', r.PREZZO4 || '']),
     listinoG: (T.listino || []).filter(r => r.CODICE).map(r => grpKey([r.G1, r.G2, r.G3, r.G4, r.G5, r.G6])),          // gruppo di ogni articolo (stesso ordine di «listino»): codici dei livelli uniti da «|»
@@ -8289,11 +8354,13 @@ function operaiSolo(d){                             // dipendenti che non sono t
   const presi = new Set(); Object.keys(d.tecniciBase || d.tecnici || {}).forEach(t => { const x = dipDiTecnico(t, d); if (x) presi.add(x.k); });
   return (d.dipendenti || []).filter(x => !presi.has(x.k));
 }
+function nascosti(){ return new Set((Array.isArray(impostazioni.nascosti) ? impostazioni.nascosti : []).map(String)); }       // persone che l'ufficio non vuole vedere: id tecnico oppure d-<codice dipendente>
 function aggiornaTecniciOperai(){                   // con i cantieri attivi gli operai entrano tra i destinatari (e contano nella licenza)
   const d = datiLevanteTutti; if (!d) return;
   if (!d.tecniciBase) d.tecniciBase = d.tecnici || {};
-  const t = Object.assign({}, d.tecniciBase);
-  if (cantieriAttivi() && (d.cantieri || []).length) operaiSolo(d).forEach(x => { t['d-' + x.k] = x.n; });
+  const nas = nascosti(), t = {};
+  Object.keys(d.tecniciBase).forEach(id => { if (!nas.has(String(id))) t[id] = d.tecniciBase[id]; });
+  if (cantieriAttivi() && (d.cantieri || []).length) operaiSolo(d).forEach(x => { if (!nas.has('d-' + x.k)) t['d-' + x.k] = x.n; });
   d.tecnici = t;
 }
 function ricalcolaOperai(){ aggiornaTecniciOperai(); applicaLimiteTecnici(); }
@@ -9040,7 +9107,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.122.1 (03/12/2026)';
+const VERSIONE_APP = '1.124.3 (07/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -10757,10 +10824,10 @@ function scaricaIncassi(){
 }
 const ESITI_BREVI = {concluso: 'Concluso', da_completare: 'Da completare', non_eseguito: 'Non eseguito'};
 async function leggiPosta(files){
-  let nuovi = 0, nuoviRq = 0, agg = 0, pdf = 0, altri = 0, nZip = 0, protetti = 0, motivoProt = '', nPass = 0, nAvv = 0, nCar = 0;
+  let nuovi = 0, nuoviRq = 0, agg = 0, pdf = 0, altri = 0, nZip = 0, protetti = 0, motivoProt = '', nPass = 0, nAvv = 0, nCar = 0; const bloccati = [];
   if (files.length) {            // i file protetti si aprono col codice di sicurezza; quelli che non si riescono ad aprire restano nella cartella «arrivo»
     const aperti = [];
-    for (const f of files) { try { aperti.push(await decifraSeCifrato(f)); } catch(e) { protetti++; motivoProt = e.codice === 'manca' ? 'manca il codice di sicurezza (Impostazioni)' : (e.codice === 'errato' ? 'il codice di sicurezza non corrisponde' : 'file protetto danneggiato'); } }
+    for (const f of files) { try { aperti.push(await decifraSeCifrato(f)); } catch(e) { protetti++; if (f.arrivo) bloccati.push(f.arrivo); motivoProt = e.codice === 'manca' ? 'manca il codice di sicurezza (Impostazioni)' : (e.codice === 'errato' ? 'il codice di sicurezza non corrisponde' : 'file protetto danneggiato'); } }
     files = aperti;
   }
   if (files.some(f => /\.zip$/i.test(f.name))) {            // la mail con piu' file arriva in un unico zip: lo apro e leggo quello che contiene
@@ -10818,7 +10885,7 @@ async function leggiPosta(files){
   disegnaPosta();
   try { disegnaRichieste(); } catch(e) {}
   try { disegnaCarichi(); } catch(e) {}
-  return {nuovi, agg, rich: nuoviRq, pass: nPass, car: nCar};
+  return {nuovi, agg, rich: nuoviRq, pass: nPass, car: nCar, bloccati, motivoProt};
 }
 let archiviando = false;
 async function archiviaRegistrati(){
@@ -10875,7 +10942,7 @@ function schedaCantiere(r, i){
   const pdf = (r.file || []).map(n => (pdfPosta[n] || allegatiSalvati.has(String(n).normalize('NFC'))) ? `<span class="pdf-trasc"><button class="btn sec piccolo" type="button" draggable="true" data-pdf="${esc(n)}" title="Trascina questo file dentro Levante">⠿ ${esc(n)}</button><button class="btn chiaro piccolo solo-server" type="button" data-mostra="${esc(n)}" title="Mostra il file nella cartella">Cartella</button></span>` : `<span class="chip">${esc(n)} (non caricato)</span>`).join(' ');
   const avanti = codaOn && !r.fatto ? `<button class="btn pieno" type="button" data-coda="avanti" data-i="${i}" style="margin-top:12px">Registrato in Levante: passa al prossimo</button>` : '';
   const rel = r.relazione ? `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Cosa è stato fatto</b><button class="btn sec piccolo" type="button" data-copia="${i}|relazione">Copia</button></div><div style="white-space:pre-wrap">${esc(r.relazione)}</div></div>` : '';
-  return `<details${(aperte[chiavePosta(r)] || codaOn) ? ' open' : ''} data-pk="${esc(chiavePosta(r))}" class="avviso ${r.fatto ? 'info' : ''}${deOggi(r) ? ' oggi' : ''}" style="background:var(--foglio);border-color:var(--riga)"><summary>${deOggi(r) ? '<span class="chip oggi">Oggi</span> ' : ''}<b>${esc(r.cliente)}</b> · ${esc(dataIT(r.data))} · ${esc(op ? op.n : (r.tecnico || ''))} <span class="chip tec">Cantiere</span>${ore ? ` <span class="chip">${esc(fmtOreDec(ore))} h</span>` : ''}${r.fatto ? ' <span class="chip pdf">Registrato</span>' : ''}${cliAperto(r) ? ' <span class="chip urg">Non inviato al cliente</span>' : ''}${ctrlChip}</summary>
+  return `<details${(aperte[chiavePosta(r)] || codaOn) ? ' open' : ''} data-pk="${esc(chiavePosta(r))}" class="avviso ${r.fatto ? 'info' : ''}${deOggi(r) ? ' oggi' : ''}" style="background:var(--foglio);border-color:var(--riga)"><summary>${deOggi(r) ? '<span class="chip oggi">Oggi</span> ' : ''}<b>${esc(r.cliente)}</b> · ${esc(dataIT(r.data))} · ${esc(op ? op.n : (r.tecnico || ''))} <span class="chip tec">Cantiere</span>${(() => { const co = colCantiere(r); if (!co.length) return ore ? ` <span class="chip">${esc(fmtOreDec(ore))} h</span>` : ''; const tot = (ore || 0) + co.reduce((q, x) => q + x.ore, 0), det = [(op ? op.n : (r.tecnico || '')) + ' ' + fmtOreDec(ore || 0) + ' h'].concat(co.map(x => x.n + ' ' + fmtOreDec(x.ore) + ' h')).join(' · '); return ` <span class="chip" title="${esc(det)}">${esc(fmtOreDec(tot))} h totali (${co.length + 1} persone)</span>`; })()}${r.fatto ? ' <span class="chip pdf">Registrato</span>' : ''}${cliAperto(r) ? ' <span class="chip urg">Non inviato al cliente</span>' : ''}${ctrlChip}</summary>
       ${cliHtml(r, i)}${ctrlHtml}
       <p style="margin:8px 0">${esc(r.indirizzo || '')}</p>
       ${r.cantiere && r.cantiere.sub && r.cantiere.sub.n ? `<p style="margin:8px 0"><b>Sottocantiere:</b> ${esc(r.cantiere.sub.n)}</p>` : ''}
@@ -10902,7 +10969,7 @@ function etichettaPosta(){ const b = $('#b-posta'); if (!b) return; const nt = p
 function avviaPosta(){
   $('#nascondi-gestiti').onchange = e => { nascondiGestiti = e.target.checked; store.set('ass_nascondi', nascondiGestiti); disegnaAgenda(); };
   $('#b-posta').onclick = () => { $('#posta-msg').textContent = ''; caricaAllegati(); disegnaPosta(); mostra('posta'); try { if (typeof caricaPostaAuto === 'function' && postaAutoAvviata) caricaPostaAuto(); } catch(e) {} };
-  $('#b-indietro-posta').onclick = () => { if (tornaCalPosta) { tornaCalPosta = false; mostra('calendario', false); disegnaCalendario(); } else indietro(); };
+  $('#b-indietro-posta').onclick = () => { if (tornaCalPosta === 'rapp') { tornaCalPosta = false; mostra('rapportini', false); disegnaRapp(); } else if (tornaCalPosta) { tornaCalPosta = false; mostra('calendario', false); disegnaCalendario(); } else indietro(); };
   $('#b-posta-carica').onclick = () => $('#in-posta').click();
   $('#in-posta').onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; if (fl.length) await leggiPosta(fl); };
   $('#posta-fatti').onchange = disegnaPosta;
@@ -11090,7 +11157,9 @@ async function giroPostaAuto(){
     if (!files.length) return;
     const ris = await leggiPosta(files.map(x => x.file));
     if (!ris) return;                                   // lettura non riuscita (es. zip non valido): i file restano in «arrivo», non vanno tra gli importati
-    for (const x of files) { try { await chiamaJson('posta-fatto', {nome: x.nome}); } catch(e) {} }
+    const blocc = new Set(ris.bloccati || []);          // i file protetti che non si riescono ad aprire restano in «arrivo» (si rileggono quando il codice e' giusto)
+    for (const x of files) { if (blocc.has(x.nome)) continue; try { await chiamaJson('posta-fatto', {nome: x.nome}); } catch(e) {} }
+    if (blocc.size && giroPostaAuto.avvBloccati !== blocc.size) { giroPostaAuto.avvBloccati = blocc.size; mostraAvviso(blocc.size + (blocc.size === 1 ? ' file dei tecnici è protetto e non si apre' : ' file dei tecnici sono protetti e non si aprono') + ': ' + (ris.motivoProt || 'codice di sicurezza') + '. Restano in attesa.', 'Impostazioni', () => { try { mostra('impostazioni'); } catch(e) {} }, 20000); }
     if (ris && ris.rich) avvisaDesktop('Un tecnico è libero', ris.rich === 1 ? 'Nuova richiesta di chiamate dai tecnici.' : ris.rich + ' nuove richieste di chiamate dai tecnici.');
     if (ris && ris.nuovi) avvisaDesktop('Nuovo intervento in arrivo', ris.nuovi === 1 ? 'Un intervento da registrare.' : ris.nuovi + ' interventi da registrare.');
     if (ris && ris.pass) { avvisaDesktop('Intervento passato tra tecnici', ris.pass === 1 ? 'Un tecnico ha passato un intervento a un collega.' : ris.pass + ' interventi passati tra tecnici.'); if (!(ris.nuovi || ris.agg)) mostraAvviso('Posta dei tecnici: ' + (ris.pass === 1 ? 'un intervento passato a un collega' : ris.pass + ' interventi passati tra tecnici') + '.', 'Apri', () => { disegnaPosta(); mostra('posta'); }, 15000); }
@@ -11641,8 +11710,335 @@ function cliBacheca(r){          // codice del cliente in Levante: dall'appuntam
   } catch(e) {}
   return '';
 }
+/* ---- RAPPORTINI DI CANTIERE (ufficio): chi li ha mandati e chi manca. Voce di menu «rapportini», spegnibile come le altre.
+   Impostazioni in impostazioni.rapp = {attesi: [{n, k}], giorni: [1..5], indietro: 7, avviso: true, assenze: [{n, dal, al}]} ---- */
+const RP_NG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'], RP_N3 = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+const RP_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+let rappVista = (() => { const v = store.get('ass_rapp_vista', 'sett'); return ['sett', 'giorno', 'mese', 'cant'].indexOf(v) >= 0 ? v : 'sett'; })(), rappGiorno = '', rappMsg = '';
+const rpData = iso => new Date(iso + 'T12:00:00');
+const rpPiu = (iso, n) => { const d = rpData(iso); d.setDate(d.getDate() + n); return isoGiorno(d); };
+const rpLun = iso => { const d = rpData(iso); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoGiorno(d); };
+const rpDiff = (a, b) => Math.round((rpData(a) - rpData(b)) / 86400000);
+const rpGM = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+function rappCfg(){
+  const c = (impostazioni.rapp && typeof impostazioni.rapp === 'object') ? impostazioni.rapp : {};
+  const ok = a => Array.isArray(a) ? a : [];
+  return {attesi: ok(c.attesi).filter(a => a && a.n), giorni: Array.isArray(c.giorni) ? c.giorni.map(Number) : [1, 2, 3, 4, 5], indietro: (c.indietro >= 1 && c.indietro <= 60) ? Math.round(c.indietro) : 7,
+    avviso: c.avviso !== false, assenze: ok(c.assenze).filter(z => z && z.n && z.dal)};
+}
+function rappSalva(c){ impostazioni.rapp = {attesi: c.attesi, giorni: c.giorni, indietro: c.indietro, avviso: c.avviso, assenze: c.assenze}; salvaImpostazioni(); try { aggiornaNav(); } catch(e) {} }
+function rappFestivo(iso){          // festivi nazionali italiani (con Pasquetta)
+  const y = +iso.slice(0, 4), md = iso.slice(5);
+  if (['01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26'].indexOf(md) >= 0) return true;
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mese = Math.floor((h + l - 7 * m + 114) / 31), giorno = ((h + l - 7 * m + 114) % 31) + 1;
+  return isoGiorno(new Date(y, mese - 1, giorno + 1)) === iso;
+}
+function rappAbbina(nomi, k, lista){          // quale persona della lista e' questa: prima per il dipendente di Levante, poi per il nome (anche invertito o parziale, solo se univoco)
+  if (k !== undefined && k !== null && k !== '') { const t = lista.filter(a => a.k && String(a.k) === String(k)); if (t.length === 1) return t[0].n; }
+  const L = (nomi || []).map(v => normNome(v)).filter(Boolean), incl = (x, y) => x.every(t => y.indexOf(t) >= 0);
+  for (let i = 0; i < L.length; i++) {
+    const n = L[i], tn = n.split(' ');
+    const e = lista.filter(a => normNome(a.n) === n); if (e.length === 1) return e[0].n;
+    const c = lista.filter(a => { const ta = normNome(a.n).split(' '); return ta[0] && (incl(ta, tn) || incl(tn, ta)); }); if (c.length === 1) return c[0].n;
+  }
+  return '';
+}
+function rappIndice(cfg){
+  const inv = {}, cop = {}, int = {}, app = {}, cache = {}, colF = {};
+  posta.forEach(r => {          // interventi dei tecnici (assistenza): ore per persona dal giorno dell'intervento
+    if (!r || r.cant || r.rich || !r.data) return; const g = String(r.data).slice(0, 10); let P = null;
+    try { P = sqPersone(r) || [{n: r.tecnico, min: minutiTotali(r)}]; } catch(e) { P = [{n: r.tecnico, min: 0}]; }
+    P.forEach(q => { const chi = q && q.n ? rappAbbina([q.n], null, cfg.attesi) : ''; if (!chi) return; const d = int[g] = int[g] || {}, o = d[chi] = d[chi] || {min: 0, rs: []}; o.min += q.min || 0; if (o.rs.indexOf(r) < 0) o.rs.push(r); });
+  });
+  (typeof appuntamenti !== 'undefined' ? appuntamenti : []).forEach(a => {          // appuntamenti in agenda: chi e' in assistenza quel giorno
+    if (!a || !a.tecnico_nome || !(a.inizio instanceof Date)) return; const q = a.tecnico_nome;
+    if (cache[q] === undefined) cache[q] = rappAbbina([q], null, cfg.attesi); if (!cache[q]) return;
+    const g = isoGiorno(a.inizio), d = app[g] = app[g] || {}; d[cache[q]] = (d[cache[q]] || 0) + 1; });
+  posta.forEach(r => {
+    if (!r || !r.cant || r.rich) return; const g = String(r.data || '').slice(0, 10); if (!g) return;
+    const chi = rappAbbina([r.operaio && r.operaio.n, r.tecnico], r.operaio && r.operaio.k, cfg.attesi);
+    (inv[g] = inv[g] || []).push({r, chi});
+    (r.colleghi || []).forEach(c => { const m = rappAbbina([c.n], null, cfg.attesi);
+      if (!m) { if (c.op != null && c.n && numOre(c.ore) > 0) { const L = colF[g] = colF[g] || []; const e = L.filter(z => normNome(z.n) === normNome(c.n) && z.r === r)[0]; if (!e) L.push({n: c.n, capo: nomeTecPosta(r), ore: numOre(c.ore), r}); } return; }          // scelto dall'elenco ma non nella lista di chi deve inviare: si mostra lo stesso
+      if (m === chi) return; cop[g] = cop[g] || {}; if (!cop[g][m]) cop[g][m] = {capo: nomeTecPosta(r), ore: 0, r}; cop[g][m].ore += numOre(c.ore); });
+  });
+  return {inv, cop, int, app, colF};
+}
+function rappCella(a, g, oggi, cfg, ix){
+  const mine = (ix.inv[g] || []).filter(x => x.chi === a.n), it = ix.int[g] && ix.int[g][a.n], oreA = it ? Math.round(it.min / 60 * 100) / 100 : 0;
+  if (mine.length) { const oreC = mine.reduce((s, x) => s + numOre(x.r.ore), 0); return {st: mine.every(x => x.r.fatto) ? 'r' : 'a', rs: mine.map(x => x.r), ore: oreC + oreA, oreC, oreA, ri: it ? it.rs : []}; }
+  const z = cfg.assenze.filter(q => q.n === a.n && q.dal <= g && g <= (q.al || q.dal)); if (z.length) return {st: 'x', z: z[0]};
+  if (it) return {st: 'i', rs: [], ri: it.rs, ore: oreA, oreA};
+  const cp = ix.cop[g] && ix.cop[g][a.n]; if (cp) return {st: 'c', capo: cp.capo, ore: cp.ore, rs: [cp.r]};
+  const na = ix.app[g] && ix.app[g][a.n]; if (na) return {st: 'v', na};
+  if (cfg.giorni.indexOf(rpData(g).getDay()) < 0 || rappFestivo(g)) return {st: 's'};
+  if (g > oggi) return {st: 'f'}; if (g === oggi) return {st: 'w'};
+  return {st: rpDiff(oggi, g) <= cfg.indietro ? 'm' : 'o'};
+}
+function rappMancanti(){          // quanti rapportini mancano negli ultimi giorni (per il numero sul menu)
+  const cfg = rappCfg(); if (!cfg.attesi.length) return 0;
+  const ix = rappIndice(cfg), oggi = isoGiorno(new Date()); let n = 0;
+  for (let d = 1; d <= cfg.indietro; d++) { const g = rpPiu(oggi, -d); cfg.attesi.forEach(a => { if (rappCella(a, g, oggi, cfg, ix).st === 'm') n++; }); }
+  return n;
+}
+const rpTxtCella = (c, cfg) => c.st === 'a' || c.st === 'r' ? (c.ore > 0 ? fmtOreDec(c.ore) + ' h' : (c.st === 'a' ? 'arrivato' : 'registrato')) : c.st === 'm' ? 'manca' : c.st === 'w' ? 'attesa' : c.st === 'x' ? 'assente' : c.st === 'c' ? 'con ' + String(c.capo || '').split(' ')[0].slice(0, 9) : c.st === 'i' ? (c.ore > 0 ? fmtOreDec(c.ore) + ' h' : 'assistenza') : c.st === 'v' ? 'assistenza' : c.st === 's' ? '–' : c.st === 'o' ? '·' : '';
+function rpTit(c, a, g, cfg){
+  const gg = RP_NG[rpData(g).getDay()] + ' ' + rpGM(g);
+  const base = a.n + ' · ' + gg + ': ';
+  if (c.st === 'a' || c.st === 'r') return base + c.rs.map(r => calRappTit(r)).join(', ') + (c.st === 'a' ? ' · da registrare in Levante' : ' · registrato in Levante') + (c.oreA > 0 ? ' · cantiere ' + fmtOreDec(c.oreC) + ' h + assistenza ' + fmtOreDec(c.oreA) + ' h' : '');
+  if (c.st === 'i') return base + 'assistenza: ' + c.ri.length + (c.ri.length === 1 ? ' intervento arrivato' : ' interventi arrivati') + (c.ore > 0 ? ' (' + fmtOreDec(c.ore) + ' h)' : ' (senza ore)') + ' · nessun rapportino di cantiere';
+  if (c.st === 'v') return base + 'in assistenza: ' + c.na + (c.na === 1 ? ' appuntamento' : ' appuntamenti') + ' in agenda, intervento non ancora arrivato';
+  if (c.st === 'm') return base + 'nessun rapportino arrivato';
+  if (c.st === 'w') return base + 'oggi, ancora da arrivare';
+  if (c.st === 'x') return base + 'assente';
+  if (c.st === 'c') return base + 'coperto dal rapportino di ' + c.capo;
+  if (c.st === 'o') return base + 'nessun rapportino (oltre ' + cfg.indietro + ' giorni fa: non segnalato)';
+  if (c.st === 's') return base + 'giorno non lavorativo';
+  return base;
+}
+function rpCellaHtml(c, a, g, cfg){
+  const cl = 'rp-c ' + c.st, tit = esc(rpTit(c, a, g, cfg)), t = esc(rpTxtCella(c, cfg));
+  if (c.st === 'f' || c.st === 's') return '<div class="' + cl + '" title="' + tit + '">' + t + '</div>';
+  const un = (c.st === 'a' || c.st === 'r') && c.rs.length === 1 && !(c.ri && c.ri.length) ? ' data-rp-r="' + esc(chiavePosta(c.rs[0])) + '"' : (c.st === 'i' && c.ri.length === 1 ? ' data-rp-r="' + esc(chiavePosta(c.ri[0])) + '"' : '');
+  return '<button type="button" class="' + cl + '" data-rp-g="' + g + '"' + un + ' title="' + tit + '">' + t + '</button>';
+}
+function rpAgg(c){ return c.st === 'a' || c.st === 'r' || c.st === 'c'; }
+function rappSett(cfg, ix, oggi){
+  const lun = rpLun(rappGiorno), gg = [0, 1, 2, 3, 4, 5, 6].map(i => rpPiu(lun, i));
+  let h = '<div class="rp-mx" style="grid-template-columns:minmax(120px,1.3fr) repeat(7,minmax(68px,1fr)) 64px"><div class="rp-h"></div>';
+  gg.forEach(g => { h += '<button type="button" class="rp-h rp-gh' + (g === oggi ? ' oggi' : '') + '" data-rp-g="' + g + '" title="Apri il giorno">' + RP_N3[rpData(g).getDay()] + ' ' + rpGM(g) + (g === oggi ? '<small>oggi</small>' : '') + '</button>'; });
+  h += '<div class="rp-h rp-d">Ore</div>';
+  const tot = gg.map(() => ({att: 0, arr: 0, man: 0, att0: 0})); let n = 0;
+  cfg.attesi.forEach(a => {
+    let ore = 0; h += '<div class="rp-n" title="' + esc(a.n) + '">' + esc(a.n) + '</div>';
+    gg.forEach((g, i) => { const c = rappCella(a, g, oggi, cfg, ix); ore += c.ore || 0; h += rpCellaHtml(c, a, g, cfg);
+      if (['a', 'r', 'c', 'm', 'w', 'o'].indexOf(c.st) >= 0) { tot[i].att++; if (rpAgg(c)) tot[i].arr++; if (c.st === 'm') tot[i].man++; } });
+    h += '<div class="rp-d rp-n">' + (ore ? fmtOreDec(ore) : '') + '</div>';
+  });
+  h += '<div class="rp-n rp-sm">Arrivati</div>';
+  gg.forEach((g, i) => { const t = tot[i]; h += '<div class="rp-c rp-sm ' + (t.man ? 'm' : g === oggi ? 'w' : 's') + '">' + (g > oggi || !t.att ? '' : t.arr + ' su ' + t.att) + '</div>'; });
+  h += '<div class="rp-sm"></div></div>';
+  const nomiCol = []; gg.forEach(g => { ((ix.colF && ix.colF[g]) || []).forEach(x => { if (!nomiCol.some(q => normNome(q) === normNome(x.n))) nomiCol.push(x.n); }); });
+  if (nomiCol.length) {
+    h += '<p class="aiuto" style="margin:12px 0 4px"><b>Colleghi indicati nei rapportini</b> (non sono nella lista di chi deve inviare)</p><div class="rp-mx" style="grid-template-columns:minmax(120px,1.3fr) repeat(7,minmax(68px,1fr)) 64px">';
+    nomiCol.forEach(nm => { let ore = 0; h += '<div class="rp-n" title="' + esc(nm) + '">' + esc(nm) + '</div>';
+      gg.forEach(g => { const L = ((ix.colF && ix.colF[g]) || []).filter(x => normNome(x.n) === normNome(nm)), o = L.reduce((q, x) => q + x.ore, 0); ore += o;
+        h += L.length ? '<button type="button" class="rp-c c" data-rp-g="' + g + '" title="' + esc(nm + ': con ' + L.map(x => x.capo).join(', ') + ' · ' + fmtOreDec(o) + ' h') + '">' + esc(fmtOreDec(o)) + ' h</button>' : '<div class="rp-c s"></div>'; });
+      h += '<div class="rp-d rp-n">' + (ore ? fmtOreDec(ore) : '') + '</div>'; });
+    h += '</div>';
+  }
+  let fuori = 0; gg.forEach(g => { (ix.inv[g] || []).forEach(x => { if (!x.chi) fuori++; }); });
+  if (fuori) h += '<p class="aiuto" style="margin:8px 0 0">' + fuori + (fuori === 1 ? ' rapportino è di una persona' : ' rapportini sono di persone') + ' che non sono nella lista di chi deve inviarli: li vedi nella vista Giorno.</p>';
+  h += '<div class="rp-leg"><span class="rp-k a"></span>Arrivato, da registrare <span class="rp-k r"></span>Registrato in Levante <span class="rp-k m"></span>Manca <span class="rp-k w"></span>Attesa (oggi) <span class="rp-k x"></span>Assente <span class="rp-k c"></span>Coperto dal capo squadra <span class="rp-k i"></span>Assistenza: intervento arrivato <span class="rp-k v"></span>In assistenza, intervento non ancora arrivato <span class="rp-k o"></span>Più vecchio di ' + cfg.indietro + ' giorni, non segnalato</div>';
+  return {titolo: 'Settimana dal ' + rpGM(lun) + ' al ' + rpGM(gg[6]), html: h};
+}
+function rpDipDe(g){ return RP_NG[rpData(g).getDay()] + ' ' + rpGM(g); }
+function rappGiornoVista(cfg, ix, oggi){
+  const g = rappGiorno, d = rpData(g), inv = ix.inv[g] || [];
+  const celle = cfg.attesi.map(a => ({a, c: rappCella(a, g, oggi, cfg, ix)}));
+  const arr = inv.filter(x => x.chi), fuori = inv.filter(x => !x.chi), intG = ix.int[g] || {};
+  const man = celle.filter(x => x.c.st === 'm' || x.c.st === 'w'), vecchi = celle.filter(x => x.c.st === 'o'), nonAtt = celle.filter(x => x.c.st === 'x' || x.c.st === 'c' || x.c.st === 'v' || (x.c.st === 's' && !arr.some(y => y.chi === x.a.n)));
+  const voce = x => { const r = x.r, cn = r.cantiere || {}, n = x.chi || nomeTecPosta(r), ore = numOre(r.ore) + colCantiere(r).reduce((s, q) => s + q.ore, 0), co = colCantiere(r);
+    return '<button type="button" class="rp-it ' + (r.fatto ? 'r' : 'a') + '" data-rp-r="' + esc(chiavePosta(r)) + '"><b>' + esc(n) + '</b><span>' + esc(calRappTit(r)) + (ore ? ' · ' + fmtOreDec(ore) + ' h' : '') + (co.length ? ' · con ' + co.map(q => esc(q.n) + ' ' + fmtOreDec(q.ore) + ' h').join(', ') : '') + (r.fatto ? ' · registrato' : '') + '</span></button>'; };
+  const voceInt = (nome, o) => o.rs.map(r => '<button type="button" class="rp-it i" data-rp-r="' + esc(chiavePosta(r)) + '"><b>' + esc(nome) + '</b><span>assistenza · ' + esc(r.cliente || 'intervento') + (o.rs.length === 1 && o.min ? ' · ' + fmtOreDec(Math.round(o.min / 60 * 100) / 100) + ' h' : '') + (r.fatto ? ' · registrato' : '') + '</span></button>').join('');
+  const puoAvv = cfg.avviso && inUfficio && pushChiaveUff, nlav = cfg.giorni.indexOf(d.getDay()) < 0 || rappFestivo(g);
+  const btnMan = (x, conAvv) => { const reg = puoAvv && avvNomeRegistrato(x.a.n);
+    return '<div class="rp-it ' + (x.c.st === 'm' ? 'm' : 'w') + '"><b>' + esc(x.a.n) + '</b><span>' + (x.c.st === 'w' ? 'oggi, ancora da arrivare' : 'nessun rapportino') + '</span><span class="rp-az">' +
+      (conAvv && puoAvv ? (reg ? '<button type="button" class="btn piccolo" data-rp-avv="' + esc(x.a.n) + '">Manda avviso</button>' : '<small>avvisi non attivi sul suo telefono</small>') : '') +
+      (inRemoto ? '' : '<button type="button" class="btn chiaro piccolo" data-rp-ass="' + esc(x.a.n) + '">Segna assente</button>') + '</span></div>'; };
+  const nM = celle.filter(x => x.c.st === 'm').length, nW = celle.filter(x => x.c.st === 'w').length, nAtt = celle.filter(x => ['a', 'r', 'c', 'm', 'w'].indexOf(x.c.st) >= 0).length, nArr = celle.filter(x => rpAgg(x.c)).length;
+  const tit = !cfg.attesi.length ? 'Nessuno nella lista' : nlav && !arr.length ? 'Giorno non lavorativo' : nM ? 'Mancano ' + nM + (nM === 1 ? ' rapportino' : ' rapportini') + ' su ' + nAtt + ' attesi' : nW && g === oggi ? (nArr + ' su ' + nAtt + ' arrivati finora') : 'Sono arrivati tutti (' + celle.filter(x => rpAgg(x.c)).length + ' su ' + nAtt + ')';
+  let h = '<h2 class="rp-tg">' + esc(tit) + '</h2><div class="rp-cols">';
+  h += '<div class="rp-col"><h3>Hanno inviato (' + (arr.length + Object.keys(intG).length) + ')</h3>' + (arr.length || Object.keys(intG).length ? arr.map(voce).join('') + Object.keys(intG).map(n => voceInt(n, intG[n])).join('') : '<p class="aiuto">Nessun rapportino in questo giorno.</p>') + '</div>';
+  const allAvv = puoAvv && man.filter(x => x.c.st === 'm' && avvNomeRegistrato(x.a.n)).length > 1;
+  h += '<div class="rp-col' + (nM ? ' bad' : '') + '"><h3>' + (g === oggi ? 'Da arrivare' : 'Mancano') + ' (' + man.length + ')</h3>' +
+    (allAvv ? '<div class="azioni" style="margin:0 0 8px"><button type="button" class="btn sec piccolo" data-rp-avv-tutti="1">Manda avviso a tutti i mancanti</button></div>' : '') +
+    (man.length ? man.map(x => btnMan(x, true)).join('') : '<p class="aiuto">' + (nlav ? 'Giorno non lavorativo.' : 'Nessuno.') + '</p>') +
+    (vecchi.length ? '<p class="aiuto" style="margin:10px 0 4px">Senza rapportino, più vecchi di ' + cfg.indietro + ' giorni (non segnalati):</p>' + vecchi.map(x => btnMan(x, false)).join('') : '') + '</div>';
+  h += '<div class="rp-col neu"><h3>Non attesi (' + nonAtt.length + ')</h3>' + (nonAtt.length ? nonAtt.map(x => '<div class="rp-it"><b>' + esc(x.a.n) + '</b><span>' + (x.c.st === 'v' ? 'in assistenza: ' + x.c.na + (x.c.na === 1 ? ' appuntamento' : ' appuntamenti') + ' in agenda' : x.c.st === 'x' ? 'assente' + (x.c.z && x.c.z.al && x.c.z.al !== x.c.z.dal ? ' dal ' + rpGM(x.c.z.dal) + ' al ' + rpGM(x.c.z.al) : '') : x.c.st === 'c' ? 'coperto dal rapportino di ' + esc(x.c.capo) : 'giorno non lavorativo') + '</span>' +
+    (x.c.st === 'x' && !inRemoto ? '<span class="rp-az"><button type="button" class="btn chiaro piccolo" data-rp-togli="' + esc(x.a.n) + '">Togli assenza</button></span>' : '') + '</div>').join('') : '<p class="aiuto">Nessuno.</p>') + '</div></div>';
+  const colG = (ix.colF && ix.colF[g]) || [];
+  if (colG.length) h += '<div class="rp-col neu" style="margin-top:12px"><h3>Colleghi indicati nei rapportini (' + colG.length + ')</h3><p class="aiuto" style="margin:0 0 6px">Scelti dall\'elenco dal capo cantiere, ma non nella lista di chi deve inviare i rapportini: le loro ore sono nel rapportino del capo.</p>' + colG.map(x => '<div class="rp-it"><b>' + esc(x.n) + '</b><span>con ' + esc(x.capo) + ' · ' + fmtOreDec(x.ore) + ' h</span>' + (inRemoto ? '' : '<span class="rp-az"><button type="button" class="btn chiaro piccolo" data-rp-agg="' + esc(x.n) + '|">Aggiungi alla lista</button></span>') + '</div>').join('') + '</div>';
+  if (fuori.length) h += '<div class="rp-col" style="margin-top:12px"><h3>Fuori lista (' + fuori.length + ')</h3><p class="aiuto" style="margin:0 0 6px">Hanno inviato, ma non sono nella lista di chi deve inviare i rapportini.</p>' + fuori.map(x => voce(x) + (inRemoto ? '' : '<div class="azioni" style="margin:-2px 0 8px"><button type="button" class="btn chiaro piccolo" data-rp-agg="' + esc(nomeTecPosta(x.r)) + '|' + esc(x.r.operaio && x.r.operaio.k != null ? x.r.operaio.k : '') + '">Aggiungi alla lista</button></div>')).join('') + '</div>';
+  return {titolo: giornoLungo(d), html: h};
+}
+function rappMese(cfg, ix, oggi){
+  const base = rpData(rappGiorno), y = base.getFullYear(), m = base.getMonth(), ult = new Date(y, m + 1, 0).getDate(), gg = [];
+  for (let i = 1; i <= ult; i++) { const g = y + '-' + pad(m + 1) + '-' + pad(i); if (cfg.giorni.indexOf(rpData(g).getDay()) >= 0 && !rappFestivo(g)) gg.push(g); }
+  let h = '<div class="rp-mm" style="grid-template-columns:minmax(120px,1.3fr) repeat(' + gg.length + ',minmax(20px,1fr)) 96px"><div class="rp-h"></div>';
+  gg.forEach(g => { h += '<div class="rp-h rp-dn' + (g === oggi ? ' oggi' : '') + '" title="' + esc(rpDipDe(g)) + '">' + (+g.slice(8)) + '</div>'; });
+  h += '<div class="rp-h rp-d">Mancano</div>';
+  cfg.attesi.forEach(a => {
+    let nm = 0; h += '<div class="rp-n" title="' + esc(a.n) + '">' + esc(a.n) + '</div>';
+    gg.forEach(g => { const c = rappCella(a, g, oggi, cfg, ix); if (c.st === 'm') nm++; h += '<button type="button" class="rp-q ' + c.st + '" data-rp-g="' + g + '" title="' + esc(rpTit(c, a, g, cfg)) + '" aria-label="' + esc(rpTit(c, a, g, cfg)) + '"></button>'; });
+    h += '<div class="rp-d rp-n' + (nm ? ' mm' : '') + '">' + (nm ? nm + (nm === 1 ? ' manca' : ' mancano') : 'nessuno') + '</div>';
+  });
+  h += '</div><div class="rp-leg"><span class="rp-k r"></span>Arrivato <span class="rp-k a"></span>Arrivato, da registrare <span class="rp-k m"></span>Manca <span class="rp-k x"></span>Assente <span class="rp-k c"></span>Coperto <span class="rp-k i"></span>Assistenza (intervento arrivato) <span class="rp-k v"></span>In assistenza <span class="rp-k o"></span>Più vecchio di ' + cfg.indietro + ' giorni, non segnalato</div><p class="aiuto" style="margin:8px 0 0">Sono mostrati solo i giorni lavorativi. Tocca una casella per aprire quel giorno.</p>';
+  return {titolo: maius(RP_MESI[m]) + ' ' + y, html: h};
+}
+function rappCant(cfg, ix, oggi){
+  const lun = rpLun(rappGiorno), gg = [0, 1, 2, 3, 4, 5, 6].map(i => rpPiu(lun, i)), set = new Set(gg), C = {};
+  posta.forEach(r => {
+    if (!r || !r.cant || r.rich) return; const g = String(r.data || '').slice(0, 10); if (!set.has(g)) return;
+    const cn = r.cantiere || {}, k = String(cn.id != null ? cn.id : (cn.cod || cn.nome || r.cliente || '?')), o = C[k] = C[k] || {t: calRappTit(r), g: {}, ore: 0, nr: 0};
+    const d = o.g[g] = o.g[g] || {p: {}, ore: 0, nr: 0}, add = (n, ore) => { const q = d.p[normNome(n)] = d.p[normNome(n)] || {n, ore: 0}; q.ore += ore; d.ore += ore; o.ore += ore; };
+    add(nomeTecPosta(r) || '?', numOre(r.ore)); colCantiere(r).forEach(c => add(c.n, c.ore)); if (!r.fatto) { d.nr++; o.nr++; }
+  });
+  const ch = Object.keys(C).sort((a, b) => C[a].t.localeCompare(C[b].t, 'it'));
+  if (!ch.length) return {titolo: 'Settimana dal ' + rpGM(lun) + ' al ' + rpGM(gg[6]), html: '<p class="aiuto">Nessun rapportino di cantiere in questa settimana.</p>'};
+  let h = '<div class="rp-mx" style="grid-template-columns:minmax(130px,1.4fr) repeat(7,minmax(68px,1fr)) 60px"><div class="rp-h"></div>';
+  gg.forEach(g => { h += '<button type="button" class="rp-h rp-gh' + (g === oggi ? ' oggi' : '') + '" data-rp-gc="' + g + '">' + RP_N3[rpData(g).getDay()] + ' ' + rpGM(g) + '</button>'; });
+  h += '<div class="rp-h rp-d">Ore</div>'; const tg = gg.map(() => 0); let to = 0;
+  ch.forEach(k => { const o = C[k]; h += '<div class="rp-n" title="' + esc(o.t) + '">' + esc(o.t) + '</div>';
+    gg.forEach((g, i) => { const d = o.g[g]; if (!d) { h += '<div class="rp-c s"></div>'; return; } const P = Object.keys(d.p).map(q => d.p[q]); tg[i] += d.ore;
+      h += '<div class="rp-c ' + (d.nr ? 'a' : 'r') + '" title="' + esc(P.map(q => q.n + (q.ore ? ' ' + fmtOreDec(q.ore) + ' h' : '')).join(', ')) + '"><span>' + (d.ore ? fmtOreDec(d.ore) + ' h' : '–') + '<small>' + P.length + (P.length === 1 ? ' persona' : ' persone') + '</small></span></div>'; });
+    to += o.ore; h += '<div class="rp-d rp-n">' + (o.ore ? fmtOreDec(o.ore) : '') + '</div>'; });
+  h += '<div class="rp-n rp-sm">Ore del giorno</div>' + tg.map(x => '<div class="rp-c rp-sm s">' + (x ? fmtOreDec(x) + ' h' : '') + '</div>').join('') + '<div class="rp-d rp-n rp-sm">' + fmtOreDec(to) + '</div></div>';
+  h += '<div class="rp-leg"><span class="rp-k a"></span>C’è almeno un rapportino da registrare <span class="rp-k r"></span>Tutti registrati in Levante</div><p class="aiuto" style="margin:8px 0 0">Per ogni cantiere: quante persone hanno lavorato e le ore dichiarate (capo e colleghi). Passa sopra una casella per vedere i nomi.</p>';
+  return {titolo: 'Settimana dal ' + rpGM(lun) + ' al ' + rpGM(gg[6]), html: h};
+}
+function disegnaRapp(){
+  const box = $('#v-rapportini'); if (!box) return;
+  const oggi = isoGiorno(new Date()); if (!rappGiorno) rappGiorno = oggi;
+  const cfg = rappCfg(), ix = rappIndice(cfg);
+  const out = rappVista === 'giorno' ? rappGiornoVista(cfg, ix, oggi) : rappVista === 'mese' ? rappMese(cfg, ix, oggi) : rappVista === 'cant' ? rappCant(cfg, ix, oggi) : rappSett(cfg, ix, oggi);
+  const senza = !cfg.attesi.length && rappVista !== 'cant';
+  const V = [['sett', 'Settimana'], ['giorno', 'Giorno'], ['mese', 'Mese'], ['cant', 'Cantieri']];
+  box.innerHTML = '<header class="barra fissa"><button class="btn chiaro piccolo" id="b-indietro-rapp" type="button">Indietro</button><h1>Rapportini di cantiere</h1></header>' +
+    '<div class="cal-barra"><div class="seg" role="tablist" aria-label="Vista">' + V.map(v => '<button type="button" data-rp-v="' + v[0] + '" aria-pressed="' + (rappVista === v[0]) + '">' + v[1] + '</button>').join('') + '</div>' +
+    '<span class="cal-nav"><button class="btn chiaro piccolo" type="button" data-rp-n="-1" aria-label="Precedente">‹</button><button class="btn chiaro piccolo" type="button" data-rp-n="0">Oggi</button><button class="btn chiaro piccolo" type="button" data-rp-n="1" aria-label="Successivo">›</button></span>' +
+    '<b class="cal-tit">' + esc(out.titolo) + '</b><input type="date" id="rp-data" value="' + esc(rappGiorno) + '" aria-label="Vai alla data"></div>' +
+    (rappMsg ? '<p class="aiuto" id="rp-msg" role="status" style="margin:8px 0 0;font-weight:600">' + esc(rappMsg) + '</p>' : '') +
+    (senza ? '<div class="vuoto" style="margin:12px 0">Non hai ancora scelto chi deve inviare il rapportino di cantiere. <button type="button" class="btn sec piccolo" data-rp-proponi="1">Proponi chi ha già mandato rapportini</button> <button type="button" class="btn chiaro piccolo" data-rp-imp="1">Scegli nelle Impostazioni</button></div>' : '') +
+    '<div class="rp-corpo">' + (senza ? '' : out.html) + '</div>';
+}
+function rappProponi(){          // aggiunge alla lista chi ha mandato rapportini negli ultimi 15 giorni
+  const cfg = rappCfg(), da = rpPiu(isoGiorno(new Date()), -15); let n = 0;
+  posta.forEach(r => {
+    if (!r || !r.cant || r.rich || String(r.data || '').slice(0, 10) < da) return;
+    const nome = nomeTecPosta(r), k = r.operaio && r.operaio.k != null ? String(r.operaio.k) : ''; if (!nome) return;
+    if (rappAbbina([nome], k, cfg.attesi)) return; cfg.attesi.push({n: nome, k}); n++;
+  });
+  if (n) rappSalva(cfg); return n;
+}
+async function rappAvvisa(nome, g){
+  const r = await avvisaTecnico(nome, 'Rapportino di cantiere', 'Manca il tuo rapportino di ' + rpDipDe(g) + '. Appena puoi invialo all\'ufficio.');
+  return r && r.ok ? 'Avviso mandato a ' + nome + '.' : r && r.nessuno ? nome + ' non ha attivato gli avvisi sul telefono.' : r && r.scaduta ? 'Il collegamento di ' + nome + ' è scaduto: deve riattivare gli avvisi dal telefono.' : 'Avviso a ' + nome + ' non partito' + (r && r.messaggio ? ': ' + r.messaggio : '.');
+}
+function rappApri(chiave){
+  for (let i = posta.length - 1; i >= 0; i--) if (chiavePosta(posta[i]) === chiave) { tornaCalPosta = 'rapp'; apriRisultatoPosta(i); return; }
+}
+function rappVai(d){
+  if (d === 0) { rappGiorno = isoGiorno(new Date()); return; }
+  if (rappVista === 'giorno') rappGiorno = rpPiu(rappGiorno, d);
+  else if (rappVista === 'mese') { const b = rpData(rappGiorno); rappGiorno = isoGiorno(new Date(b.getFullYear(), b.getMonth() + d, 1, 12)); }
+  else rappGiorno = rpPiu(rappGiorno, 7 * d);
+}
+function rappTogliGiorno(cfg, nome, g){
+  const out = [];
+  cfg.assenze.forEach(z => {
+    if (z.n !== nome || !(z.dal <= g && g <= (z.al || z.dal))) { out.push(z); return; }
+    const al = z.al || z.dal; if (z.dal < g) out.push({n: nome, dal: z.dal, al: rpPiu(g, -1)}); if (al > g) out.push({n: nome, dal: rpPiu(g, 1), al});
+  });
+  cfg.assenze = out;
+}
+function avviaRapp(){
+  const box = $('#v-rapportini'); if (!box || box.dataset.pronto) return; box.dataset.pronto = '1';
+  box.addEventListener('click', async e => {
+    const t = e.target.closest ? e.target : e.target.parentNode; if (!t || !t.closest) return;
+    let b = t.closest('[data-rp-v]'); if (b) { rappVista = b.dataset.rpV; store.set('ass_rapp_vista', rappVista); rappMsg = ''; disegnaRapp(); return; }
+    b = t.closest('[data-rp-n]'); if (b) { rappVai(+b.dataset.rpN); rappMsg = ''; disegnaRapp(); return; }
+    b = t.closest('[data-rp-r]'); if (b) { rappApri(b.dataset.rpR); return; }
+    b = t.closest('[data-rp-g]'); if (b) { rappGiorno = b.dataset.rpG; rappVista = 'giorno'; store.set('ass_rapp_vista', rappVista); rappMsg = ''; disegnaRapp(); return; }
+    b = t.closest('[data-rp-gc]'); if (b) { rappGiorno = b.dataset.rpGc; rappVista = 'giorno'; store.set('ass_rapp_vista', rappVista); disegnaRapp(); return; }
+    b = t.closest('[data-rp-proponi]'); if (b) { const n = rappProponi(); rappMsg = n ? 'Aggiunti alla lista: ' + n + '. Puoi togliere o aggiungere nomi dalle Impostazioni.' : 'Negli ultimi 15 giorni non ci sono rapportini da persone nuove.'; disegnaRapp(); return; }
+    b = t.closest('[data-rp-imp]'); if (b) { $('#b-impostazioni').click(); return; }
+    b = t.closest('[data-rp-avv]'); if (b) { b.disabled = true; rappMsg = await rappAvvisa(b.dataset.rpAvv, rappGiorno); disegnaRapp(); return; }
+    b = t.closest('[data-rp-avv-tutti]'); if (b) {
+      b.disabled = true; const cfg = rappCfg(), ix = rappIndice(cfg), oggi = isoGiorno(new Date()), L = cfg.attesi.filter(a => rappCella(a, rappGiorno, oggi, cfg, ix).st === 'm' && avvNomeRegistrato(a.n)), R = [];
+      for (let i = 0; i < L.length; i++) R.push(await rappAvvisa(L[i].n, rappGiorno)); rappMsg = R.join(' '); disegnaRapp(); return; }
+    b = t.closest('[data-rp-ass]'); if (b) { if (inRemoto) return; const cfg = rappCfg(); cfg.assenze.push({n: b.dataset.rpAss, dal: rappGiorno, al: rappGiorno}); rappSalva(cfg); rappMsg = b.dataset.rpAss + ': segnato assente il ' + rpDipDe(rappGiorno) + '.'; disegnaRapp(); return; }
+    b = t.closest('[data-rp-togli]'); if (b) { if (inRemoto) return; const cfg = rappCfg(); rappTogliGiorno(cfg, b.dataset.rpTogli, rappGiorno); rappSalva(cfg); rappMsg = ''; disegnaRapp(); return; }
+    b = t.closest('[data-rp-agg]'); if (b) { if (inRemoto) return; const p = b.dataset.rpAgg.split('|'), cfg = rappCfg(); if (p[0] && !rappAbbina([p[0]], p[1], cfg.attesi)) { cfg.attesi.push({n: p[0], k: p[1] || ''}); rappSalva(cfg); } rappMsg = p[0] + ' è nella lista.'; disegnaRapp(); return; }
+    if (t.closest('#b-indietro-rapp')) { mostra('agenda', false); disegnaAgenda(); }
+  });
+  box.addEventListener('change', e => { if (e.target.id === 'rp-data' && e.target.value) { rappGiorno = e.target.value; rappMsg = ''; disegnaRapp(); } });
+  const imp = $('#rapp-imp'); if (!imp) return;
+  imp.addEventListener('change', e => {
+    if (inRemoto) return; const t = e.target, cfg = rappCfg();
+    if (t.dataset.rpIa !== undefined) { const i = +t.dataset.rpIa, c = rappCandidati()[i]; if (!c) return; const gia = rappAbbina([c.n], c.k, cfg.attesi); if (t.checked && !gia) cfg.attesi.push({n: c.n, k: c.k}); if (!t.checked) cfg.attesi = cfg.attesi.filter(a => a.n !== gia); }
+    else if (t.dataset.rpIg !== undefined) { const d = +t.dataset.rpIg; cfg.giorni = cfg.giorni.filter(x => x !== d); if (t.checked) cfg.giorni.push(d); }
+    else if (t.id === 'rp-i-indietro') { const v = Math.round(+t.value); cfg.indietro = v >= 1 && v <= 60 ? v : 7; }
+    else if (t.id === 'rp-i-avviso') cfg.avviso = t.checked;
+    else return;
+    rappSalva(cfg); disegnaRappImp(); if (vistaCorrente === 'rapportini') disegnaRapp();
+  });
+  imp.addEventListener('click', e => {
+    if (inRemoto) return; const t = e.target.closest ? e.target : e.target.parentNode; if (!t || !t.closest) return;
+    let b = t.closest('#rp-i-proponi'); if (b) { const n = rappProponi(); $('#rp-i-msg').textContent = n ? 'Aggiunti: ' + n + '.' : 'Negli ultimi 15 giorni non ci sono rapportini da persone nuove.'; disegnaRappImp(); return; }
+    b = t.closest('[data-rp-itogli]'); if (b) { const cfg = rappCfg(); cfg.assenze.splice(+b.dataset.rpItogli, 1); rappSalva(cfg); disegnaRappImp(); return; }
+    b = t.closest('#rp-i-aggass'); if (b) {
+      const cfg = rappCfg(), n = $('#rp-i-ass-n').value, dal = $('#rp-i-ass-dal').value, al = $('#rp-i-ass-al').value || dal, m = $('#rp-i-msg');
+      if (!n || !dal) { m.textContent = 'Scegli la persona e il primo giorno di assenza.'; return; } if (al < dal) { m.textContent = 'L\'ultimo giorno non può essere prima del primo.'; return; }
+      cfg.assenze.push({n, dal, al}); rappSalva(cfg); disegnaRappImp(); if (vistaCorrente === 'rapportini') disegnaRapp(); }
+  });
+}
+function rappCandidati(){          // persone che si possono mettere nella lista: tecnici, dipendenti di Levante e chi ha gia' mandato rapportini
+  const m = {}, add = (n, k) => { n = String(n || '').trim(); if (!n) return; const q = normNome(n); if (!m[q]) m[q] = {n, k: (k === undefined || k === null) ? '' : String(k)}; else if (!m[q].k && k !== undefined && k !== null && k !== '') m[q].k = String(k); };
+  const d = datiLevante || {};
+  try { calRisorse().forEach(r => { let o = null; try { o = operaioDi(r.id); } catch(e) {} add(r.nome, o && o.k); }); } catch(e) {}
+  (d.dipendenti || []).forEach(x => add(x.n, x.k));
+  posta.forEach(r => { if (r && r.cant && !r.rich) add(nomeTecPosta(r), r.operaio && r.operaio.k); });
+  rappCfg().attesi.forEach(a => add(a.n, a.k));
+  return Object.keys(m).map(q => m[q]).sort((a, b) => a.n.localeCompare(b.n, 'it'));
+}
+function disegnaRappImp(){
+  const box = $('#rapp-imp'); if (!box) return; box.hidden = !inUfficio; if (!inUfficio) return;
+  if (box.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox') return;
+  const cfg = rappCfg(), C = rappCandidati(), dis = inRemoto ? ' disabled' : '';
+  $('#rp-i-lista').innerHTML = C.length ? C.map((c, i) => '<label class="spunta"><input type="checkbox" data-rp-ia="' + i + '"' + (rappAbbina([c.n], c.k, cfg.attesi) ? ' checked' : '') + dis + '> ' + esc(c.n) + '</label>').join('') : '<p class="aiuto">Nessun nome disponibile: dopo la prima esportazione da Levante o il primo rapportino ricevuto compaiono qui.</p>';
+  $('#rp-i-giorni').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label class="spunta" style="display:inline-block;margin-right:12px"><input type="checkbox" data-rp-ig="' + d + '"' + (cfg.giorni.indexOf(d) >= 0 ? ' checked' : '') + dis + '> ' + RP_N3[d] + '</label>').join('');
+  $('#rp-i-indietro').value = cfg.indietro; $('#rp-i-indietro').disabled = !!inRemoto; $('#rp-i-avviso').checked = cfg.avviso; $('#rp-i-avviso').disabled = !!inRemoto;
+  $('#rp-i-ass').innerHTML = cfg.assenze.length ? cfg.assenze.map((z, i) => '<div class="azioni" style="align-items:center;margin:4px 0"><span style="flex:1">' + esc(z.n) + ' <span class="aiuto">· ' + (z.al && z.al !== z.dal ? 'dal ' + esc(dataIT(z.dal)) + ' al ' + esc(dataIT(z.al)) : esc(dataIT(z.dal))) + '</span></span>' + (inRemoto ? '' : '<button type="button" class="btn chiaro piccolo" data-rp-itogli="' + i + '">Togli</button>') + '</div>').join('') : '<p class="aiuto">Nessuna assenza segnata.</p>';
+  const sel = $('#rp-i-ass-n'); if (sel) { const v = sel.value; sel.innerHTML = '<option value="">Chi</option>' + cfg.attesi.map(a => '<option value="' + esc(a.n) + '">' + esc(a.n) + '</option>').join(''); sel.value = v; sel.disabled = !!inRemoto; }
+  ['#rp-i-ass-dal', '#rp-i-ass-al', '#rp-i-aggass', '#rp-i-proponi'].forEach(q => { const el = $(q); if (el) el.disabled = !!inRemoto; });
+}
+/* ---- CHI COMPARE NELL'APP: l'ufficio toglie tecnici e operai che non servono (impostazioni.nascosti) ---- */
+function personeNasc(){
+  const d = datiLevanteTutti; if (!d) return [];
+  const base = d.tecniciBase || d.tecnici || {}, L = [];
+  Object.keys(base).forEach(id => { if (!eSquadra(id)) L.push({id: String(id), n: String(base[id]), op: false}); });
+  if (cantieriAttivi()) operaiSolo(d).forEach(x => L.push({id: 'd-' + x.k, n: x.n, op: true}));
+  return L.sort((a, b) => a.n.localeCompare(b.n, 'it'));
+}
+function disegnaNascImp(){
+  const box = $('#nasc-imp'); if (!box) return; box.hidden = !inUfficio || !datiLevanteTutti; if (box.hidden) return;
+  const q = (($('#nasc-q') || {}).value || '').trim().toLowerCase(), nas = nascosti(), P = personeNasc(), dis = inRemoto ? ' disabled' : '';
+  const vis = P.filter(x => !q || x.n.toLowerCase().indexOf(q) >= 0);
+  $('#nasc-lista').innerHTML = vis.length ? vis.map(x => '<label class="spunta" style="margin:3px 0"><input type="checkbox" data-nasc="' + esc(x.id) + '"' + (nas.has(x.id) ? '' : ' checked') + dis + '> ' + esc(x.n) + ' <span class="aiuto">' + (x.op ? 'solo operaio' : 'in agenda') + '</span></label>').join('') : '<p class="aiuto">Nessun nome.</p>';
+  const nn = P.filter(x => nas.has(x.id)).length;
+  $('#nasc-n').textContent = P.length + ' persone, ' + (P.length - nn) + ' visibili' + (nn ? ', ' + nn + ' nascoste' : '') + '.';
+  ['#nasc-op', '#nasc-tutti'].forEach(k => { const e = $(k); if (e) e.disabled = !!inRemoto; });
+}
+function nascApplica(lista){
+  impostazioni.nascosti = lista; salvaImpostazioni(); ricalcolaOperai();
+  try { limiteTecniciCambiato(); } catch(e) {}
+  disegnaNascImp();
+  try { if (vistaCorrente === 'rapportini') disegnaRapp(); } catch(e) {}
+}
+function avviaNascImp(){
+  const box = $('#nasc-imp'); if (!box || box.dataset.pronto) return; box.dataset.pronto = '1';
+  box.addEventListener('change', e => { const t = e.target; if (inRemoto || t.dataset.nasc === undefined) return; const s = nascosti(); if (t.checked) s.delete(t.dataset.nasc); else s.add(t.dataset.nasc); nascApplica([...s]); });
+  box.addEventListener('input', e => { if (e.target.id === 'nasc-q') disegnaNascImp(); });
+  box.addEventListener('click', e => {
+    if (inRemoto) return; const t = e.target;
+    if (t.closest('#nasc-op')) { const s = nascosti(); personeNasc().forEach(x => { if (x.op) s.add(x.id); }); nascApplica([...s]); }
+    else if (t.closest('#nasc-tutti')) nascApplica([]);
+  });
+}
 /* ---- MENU IN ALTO dell'app ufficio: le voci che l'azienda non usa si possono spegnere (impostazioni.menuOff) ---- */
-const MENU_UFF = [['calendario', 'Calendario'], ['agenda', 'Riepilogo'], ['posta', 'Interventi in arrivo'], ['richieste', 'Richieste dei tecnici'], ['carichi', 'Carico/Scarico cantiere'], ['ufficio', 'Invio ai tecnici'], ['incassi', 'Incassi']];
+const MENU_UFF = [['calendario', 'Calendario'], ['agenda', 'Riepilogo'], ['posta', 'Interventi in arrivo'], ['richieste', 'Richieste dei tecnici'], ['carichi', 'Carico/Scarico cantiere'], ['rapportini', 'Rapportini di cantiere'], ['ufficio', 'Invio ai tecnici'], ['incassi', 'Incassi']];
 function menuOn(k){ return !(Array.isArray(impostazioni.menuOff) && impostazioni.menuOff.indexOf(k) >= 0); }
 function applicaMenuUff(){
   document.querySelectorAll('#nav-uff [data-nav]').forEach(b => { const k = b.dataset.nav; b.style.display = (k === 'impostazioni' || menuOn(k)) ? '' : 'none'; });
@@ -12332,18 +12728,19 @@ function avvia(){
     else if (v === 'incassi') { disegnaIncassi(); mostra('incassi'); }
     else if (v === 'richieste') { disegnaRichieste(); mostra('richieste'); }
     else if (v === 'carichi') { disegnaCarichi(); mostra('carichi'); }
+    else if (v === 'rapportini') { disegnaRapp(); mostra('rapportini'); }
     else $('#b-impostazioni').click();
   });
   $('#b-indietro-scheda').onclick = indietro;
   $('#b-indietro-incassi').onclick = indietro; $('#b-indietro-richieste').onclick = indietro; $('#b-indietro-carichi').onclick = indietro;
-  avviaCarichi();
+  avviaCarichi(); avviaRapp();
   $('#rq-gestite').onchange = disegnaRichieste;
   $('#rq-elenco').addEventListener('change', e => { const d = e.target.dataset; if (d.fatto !== undefined && posta[+d.fatto]) { posta[+d.fatto].fatto = e.target.checked; salvaPosta(); if (e.target.checked) archiviaRegistrati(); setTimeout(disegnaRichieste, 200); } });
   ['#inc-per', '#inc-tec'].forEach(q => { $(q).onchange = disegnaIncassi; });
   $('#b-inc-csv').onclick = scaricaIncassi;
   $('#b-pdf').onclick = creaPdf;
   /* impostazioni: le sezioni principali si aprono e chiudono col triangolino (all'inizio chiuse) */
-  const IMP_SEZ = ['Protezione dei file', 'Voci predefinite della ricevuta', 'Tipi di intervento', 'Voci del menu in alto (app ufficio)', 'Sezioni dell\'app dei tecnici', 'Schede di manutenzione', 'Squadre', 'Numero delle ricevute', 'Funzioni per i tecnici', 'Pulizia dei file vecchi', 'Postazioni in rete', 'Licenza', 'Aggiornamenti del programma', 'Copia di sicurezza', 'Ufficio', 'Agenda in ufficio', 'Backup completo', 'Bacheca di Levante'];
+  const IMP_SEZ = ['Protezione dei file', 'Voci predefinite della ricevuta', 'Tipi di intervento', 'Voci del menu in alto (app ufficio)', 'Sezioni dell\'app dei tecnici', 'Schede di manutenzione', 'Squadre', 'Chi compare nell\'app', 'Rapportini di cantiere: chi deve inviarli', 'Numero delle ricevute', 'Funzioni per i tecnici', 'Pulizia dei file vecchi', 'Postazioni in rete', 'Licenza', 'Aggiornamenti del programma', 'Copia di sicurezza', 'Ufficio', 'Agenda in ufficio', 'Backup completo', 'Bacheca di Levante'];
   (function impSezioni(){
     const v = document.getElementById('v-impostazioni'); if (!v) return;
     Array.prototype.slice.call(v.querySelectorAll('h2.giorno')).forEach(h => {
@@ -12360,7 +12757,7 @@ function avvia(){
     try { aggiornaPulizia(); } catch(e) {}
     try { aggiornaBackupCompleto(true); aggiornaUnitaBackup(); } catch(e) {}
     try { aggiornaBacheca(true); } catch(e) {}
-    try { avviaMenuUff(); disegnaMenuUff(); } catch(e) {}
+    try { avviaMenuUff(); disegnaMenuUff(); disegnaRappImp(); avviaNascImp(); disegnaNascImp(); } catch(e) {}
     $('#i-azienda').value = impostazioni.azienda; $('#i-tecnico').value = impostazioni.tecnico; $('#i-email-ufficio').value = impostazioni.emailUfficio || ''; $('#i-posizione').checked = !!impostazioni.posizione;
     $('#i-privacy-on').checked = impostazioni.privacyOn !== false; $('#i-privacy').value = testoPrivacy(); $('#i-codice').value = impostazioni.codiceSic || ''; aggiornaCodiceStato();
     $('#i-frasi').value = frasiRapide().join('\n'); $('#i-frase-std').value = impostazioni.fraseStandard || FRASE_TUTTO_PREDEFINITA;
