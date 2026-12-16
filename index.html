@@ -1325,6 +1325,8 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     <h2 class="giorno" style="margin-top:26px">Agenda in ufficio</h2>
     <p class="aiuto" style="margin:0 0 8px">Di solito l'agenda in ufficio è solo in visualizzazione, su tutti i PC: serve per vedere gli appuntamenti, cosa è stato inviato e cosa manca. Solo in caso di emergenza (un intervento da compilare in ufficio) puoi abilitare la compilazione, e solo da questo PC: l'intervento chiuso entra fra quelli ricevuti e lo vedono tutte le postazioni.</p>
     <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="mod-uff"> Abilita la compilazione degli interventi su questo PC (emergenza)</label>
+    <div class="campo solo-uff" style="margin:12px 0 0"><label for="ag-indietro-g">Appuntamenti passati che restano nell'agenda dell'ufficio</label><select id="ag-indietro-g"><option value="7">Gli ultimi 7 giorni</option><option value="14">Gli ultimi 14 giorni</option><option value="21">Gli ultimi 21 giorni</option><option value="30">Gli ultimi 30 giorni</option><option value="60">Gli ultimi 60 giorni</option></select>
+    <p class="aiuto" style="margin:6px 0 0">Vale solo per il calendario e il riepilogo dell'ufficio: ai telefoni dei tecnici non va niente di più vecchio di 7 giorni. L'esportazione da Levante deve portare almeno altrettanti giorni (<b>giorni_indietro</b> in esporta_levante.py, ora 30 nel Setup): se ne porta meno, i più vecchi non ci sono.</p></div>
     </div>
     <div class="solo-server">
     <h2 class="giorno" style="margin-top:26px">Licenza</h2>
@@ -8197,16 +8199,18 @@ function importoOp(righe){
   const pz = parseFloat(x.PRZUNITNETTO), sino = v => String(v || '').toUpperCase() === 'T' ? 1 : '';
   return {ab: sino(x.INABBONAMENTO), ad: sino(x.ADDEBITA), pz: pz > 0 ? String(pz) : '', iv: x.CODICEIVA || ''};
 }
+let ultimaTLev = null;
 function costruisciDaLevante(T){
   const sette = new Date(); sette.setHours(0,0,0,0); sette.setDate(sette.getDate() - 7);
-  const da = isoGiorno(sette);
+  const gAg = Math.max(7, Math.min(60, +(impostazioni && impostazioni.agIndietro) || 7)), dAg = new Date(); dAg.setHours(0,0,0,0); dAg.setDate(dAg.getDate() - gAg);
+  const daTec = isoGiorno(sette), da = isoGiorno(dAg);          // da = quanto indietro resta nell'agenda dell'ufficio; daTec = oltre questo giorno l'appuntamento non va ai telefoni dei tecnici (sempre 7 giorni)
   const allIdx = indicizza(T.allegati, 'APPUNTAMENTO_ID');
   const imp = indicizza(T.impianti, 'ID'), cli = indicizza(T.clienti, 'CODICE'), app = indicizza(T.apparecchi, 'IDPRATICA'),
         opp = indicizza(T.operazioni_pianificate, 'IDPRATICA'), opa = indicizza(T.operazioni_appuntamento, 'IDIMPEGNO'),
         sto = indicizza(T.storico_interventi, 'IDPRATICA'), ctr = indicizza(T.contratti, 'IDPRATICA'), opi = indicizza(T.operazioni_importi, 'IDOPPRATICA'), pcI = indicizza(T.pratiche_cantiere || [], 'ID');
   const tecnici = {}, tecDisab = new Set();
   (T.tecnici || []).forEach(t => { tecnici[t.RESOURCEID] = t.RESOURCENAME || t.NOME || ('Tecnico ' + t.RESOURCEID); if (String(t.ABILITATO || '').trim().toUpperCase() === 'F') tecDisab.add(String(t.RESOURCEID)); });
-  const out = [], stat = {totale: 0, fatti: 0, vecchi: 0};
+  const out = [], stat = {totale: 0, fatti: 0, vecchi: 0, giorni: Math.max(7, Math.min(60, +(impostazioni && impostazioni.agIndietro) || 7))};
   const crea = (a, inizio, fine) => {
     const i0 = (imp[a.IDPRATICA] || [null])[0], c0 = (cli[a.CLIENTE] || [null])[0], p0 = i0 ? null : (pcI[a.IDPRATICA] || [null])[0];       // p0: la pratica dell'appuntamento e' un cantiere (tipo P) e non un impianto
     const opsApp = opa[a.ID] || [], selOp = {}, selApp = new Set();
@@ -8254,7 +8258,7 @@ function costruisciDaLevante(T){
     const inizio = (a.START_EVENT || '').replace(' ', 'T').slice(0, 19);
     if (!inizio || inizio.slice(0, 10) < da) { stat.vecchi++; return; }
     const fine = (a.FINISH_EVENT || a.START_EVENT || '').replace(' ', 'T').slice(0, 19) || inizio;
-    out.push(crea(a, inizio, fine));
+    const o = crea(a, inizio, fine); if (inizio.slice(0, 10) < daTec) o.soloUff = true; out.push(o);
   });
   // chiamate aperte in Levante (senza appuntamento): stesso record, ma senza data di inizio
   const chiamate = (T.chiamate || []).filter(a => (a.TIPOIMPEGNO || 'Chiamata') === 'Chiamata' && (a.FATTO || '').toUpperCase() !== 'T').map(a => {
@@ -8434,7 +8438,7 @@ function sqComp(sq, g){ const c = sqCfg(); if (!c) return null; const x = ((c.gi
 const sqNomeTec = id => ((datiLevanteTutti && datiLevanteTutti.tecnici) || {})[id] || ('Tecnico ' + id);
 function distribuisciApp(){          // id tecnico -> appuntamenti, con le squadre scomposte nei loro membri
   const per = {}, add = (k, a) => { (per[k] = per[k] || []).push(a); };
-  datiLevante.appuntamenti.filter(a => !a.fatto && !eseguito(a)).forEach(a => {
+  datiLevante.appuntamenti.filter(a => !a.fatto && !a.soloUff && !eseguito(a)).forEach(a => {
     const t = String(a.tecnico_id || '');
     if (!t || !eSquadra(t)) { add(t, a); return; }
     const c = sqComp(t, sqGiorno(a.inizio));
@@ -8671,7 +8675,7 @@ async function leggiFileLevante(files){
   const esito = $('#esito-uff');
   letturaOk = false;
   if (!T.appuntamenti) { esito.innerHTML = '<div class="avviso rosso" style="margin-top:14px"><b>Manca appuntamenti.csv</b>Scegli tutti i file della cartella creata da Esporta_Levante.bat.</div>'; return; }
-  datiLevanteTutti = costruisciDaLevante(T); aggiornaTecniciOperai(); applicaLimiteTecnici();
+  ultimaTLev = T; datiLevanteTutti = costruisciDaLevante(T); aggiornaTecniciOperai(); applicaLimiteTecnici();
   letturaOk = true;
   infoUff.trovati = trovati;
   infoUff.mancanti = ['impianti','apparecchi','operazioni_pianificate','clienti','tecnici'].filter(n => !trovati.includes(n));
@@ -8711,7 +8715,7 @@ function disegnaUfficio(){
   const {trovati, mancanti} = infoUff;
   const per = costruisciPer();   // i chiusi in Levante non vanno ai tecnici
   const st = datiLevante.stat, esclusi = [];
-  if (st.vecchi) esclusi.push(`${st.vecchi} ${st.vecchi === 1 ? 'precedente' : 'precedenti'} agli ultimi 7 giorni`);
+  if (st.vecchi) esclusi.push(`${st.vecchi} ${st.vecchi === 1 ? 'precedente' : 'precedenti'} agli ultimi ${st.giorni || 7} giorni`);
   let origine = '';
   if (infoUff.origine) {
     const m = infoUff.origine.match(/^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})/);
@@ -9107,7 +9111,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.124.3 (07/12/2026)';
+const VERSIONE_APP = '1.125.0 (16/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -12758,6 +12762,7 @@ function avvia(){
     try { aggiornaBackupCompleto(true); aggiornaUnitaBackup(); } catch(e) {}
     try { aggiornaBacheca(true); } catch(e) {}
     try { avviaMenuUff(); disegnaMenuUff(); disegnaRappImp(); avviaNascImp(); disegnaNascImp(); } catch(e) {}
+    try { const g = $('#ag-indietro-g'); if (g) { g.value = String(impostazioni.agIndietro || 7); g.disabled = !!inRemoto; if (!g.dataset.pronto) { g.dataset.pronto = '1'; g.onchange = () => { impostazioni.agIndietro = +g.value || 7; salvaImpostazioni(); try { if (ultimaTLev) { datiLevanteTutti = costruisciDaLevante(ultimaTLev); aggiornaTecniciOperai(); applicaLimiteTecnici(); disegnaUfficio(); try { disegnaCalendario(); } catch(e) {} } } catch(e) {} }; } } } catch(e) {}
     $('#i-azienda').value = impostazioni.azienda; $('#i-tecnico').value = impostazioni.tecnico; $('#i-email-ufficio').value = impostazioni.emailUfficio || ''; $('#i-posizione').checked = !!impostazioni.posizione;
     $('#i-privacy-on').checked = impostazioni.privacyOn !== false; $('#i-privacy').value = testoPrivacy(); $('#i-codice').value = impostazioni.codiceSic || ''; aggiornaCodiceStato();
     $('#i-frasi').value = frasiRapide().join('\n'); $('#i-frase-std').value = impostazioni.fraseStandard || FRASE_TUTTO_PREDEFINITA;
