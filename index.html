@@ -1259,6 +1259,16 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
     </div>
     </div>
     <div class="solo-uff">
+    <h2 class="giorno" style="margin-top:26px">Automezzi</h2>
+    <div id="auto-imp" hidden style="margin:0 0 12px">
+      <p class="aiuto" style="margin:0 0 8px">Il tecnico sceglie l'automezzo accanto ai km percorsi, e l'app calcola il costo del carburante (km ÷ km al litro × prezzo). Il tecnico lo può correggere o scrivere a mano. Nel file per Levante e nella bacheca arriva una riga descrittiva con mezzo, km e costo, a prezzo zero: la sistema l'ufficio nell'intervento. Gli automezzi vengono dalla tabella Automezzi di Levante (con l'esportazione); dopo ogni modifica va rimandata l'agenda ai tecnici.</p>
+      <label class="spunta" style="margin:0 0 8px"><input type="checkbox" id="auto-on"> Chiedi l'automezzo ai tecnici</label>
+      <div class="campo" style="margin:0 0 8px;max-width:260px"><label for="auto-carb">Prezzo del carburante (€ al litro)</label><input type="text" id="auto-carb" inputmode="decimal" autocomplete="off" placeholder="es. 1,85"></div>
+      <p class="aiuto" id="auto-n" role="status" style="margin:0 0 4px"></p>
+      <div id="auto-lista"></div>
+    </div>
+    </div>
+    <div class="solo-uff">
     <h2 class="giorno" style="margin-top:26px">Rapportini di cantiere: chi deve inviarli</h2>
     <div id="rapp-imp" hidden style="margin:0 0 12px">
       <p class="aiuto" style="margin:0 0 8px">Spunta le persone che devono mandare il rapportino di cantiere: nella voce di menu «Rapportini di cantiere» vedi chi ha inviato e chi manca. Un rapportino del capo squadra con i colleghi indicati copre anche loro. I festivi nazionali non contano. Gli interventi inviati dai tecnici (con le loro ore) e gli appuntamenti in agenda contano come assistenza: non fanno risultare «manca» e le ore si sommano a quelle di cantiere.</p>
@@ -1914,7 +1924,7 @@ function rinfresca(){
   try { if (vistaCorrente === 'ufficio' && datiLevante) disegnaUfficio(); } catch(e) {}
   try { disegnaAutoInvio(); } catch(e) {}
   try { disegnaAutoLev(); } catch(e) {}
-  try { disegnaMenuUff(); applicaMenuUff(); disegnaRappImp(); disegnaNascImp(); } catch(e) {}
+  try { disegnaMenuUff(); applicaMenuUff(); disegnaRappImp(); disegnaNascImp(); disegnaAutoImp(); } catch(e) {}
   try { if (vistaCorrente === 'agenda') disegnaAgenda(); } catch(e) {}
   try { if (vistaCorrente === 'calendario') disegnaCalendario(); } catch(e) {}
 }
@@ -3593,6 +3603,7 @@ function disegnaScheda(){
       ${squadraHtml()}
       <button class="btn sec piccolo" type="button" id="b-add-orario"${w.orari.length >= 5 ? ' disabled' : ''}>Aggiungi una fascia</button>
       <div style="margin-top:14px;max-width:200px">${campoTesto('km', 'Km percorsi', {inputmode:'decimal'})}</div>
+      ${autoHtml()}
     </details>
     ${portatoLHtml()}
     <details class="passo rcee-blocco" id="mat-d"${matApr[ptKey()] !== false ? ' open' : ''}><summary><h2>Materiali</h2><span class="aiuto">Cerca, scansiona o detta quello che hai usato</span></summary>${cercaMatHtml()}<div id="mat-frequenti">${chipsMat()}</div><div id="materiali">${righeMateriali()}</div>
@@ -3887,12 +3898,26 @@ function salvaBozza(mantieniPannello){
   if (!mantieniPannello) { const p = $('#pdf-fatto'); if (p) p.hidden = true; }
 }
 
+/* ---- AUTOMEZZO accanto ai km (se l'ufficio l'ha attivato): scelta del mezzo e costo del carburante, calcolato o scritto a mano ---- */
+const autoMezzi = () => (typeof datiReali !== 'undefined' && datiReali && datiReali.auto && Array.isArray(datiReali.auto.mezzi)) ? datiReali.auto.mezzi : [];
+function autoRicalcola(){
+  if (lavoro.carbMan) return;
+  const m = autoMezzi().find(x => x.k === lavoro.auto), km = numDec(lavoro.km);
+  lavoro.carb = (m && m.c && km) ? eurTesto(m.c * km) : '';
+  const i = $('#f-carb'); if (i && i !== document.activeElement) i.value = lavoro.carb;
+}
+function autoHtml(){
+  const L = autoMezzi(); if (!L.length) return '';
+  if (lavoro.auto === undefined) { let u = ''; try { u = localStorage.getItem('ass_auto_ult') || ''; } catch(e) {} lavoro.auto = L.length === 1 ? L[0].k : (L.some(m => m.k === u) ? u : ''); if (lavoro.auto && !lavoro.carbMan) { const m = L.find(x => x.k === lavoro.auto), km = numDec(lavoro.km); lavoro.carb = (m && m.c && km) ? eurTesto(m.c * km) : (lavoro.carb || ''); } }
+  return `<div class="campo" style="margin:12px 0 0;max-width:340px"><label for="f-auto">Automezzo</label><select id="f-auto" data-autosel="1"><option value="">— nessuno —</option>${L.map(m => `<option value="${esc(m.k)}"${m.k === lavoro.auto ? ' selected' : ''}>${esc(m.n + (m.t ? ' · ' + m.t : ''))}</option>`).join('')}</select></div>
+    <div style="margin-top:10px;max-width:240px">${campoTesto('carb', 'Carburante € (calcolato: puoi correggerlo)', {inputmode:'decimal'})}</div>`;
+}
 /* ---- gestione dei campi (un solo ascoltatore) ---- */
 function collegaForm(){
   const f = $('#form'); try { collegaCtrl(); collegaEsf(); collegaFg(); } catch(e) {}
   f.addEventListener('input', e => {
     const t = e.target, d = t.dataset;
-    if (d.k) { lavoro[d.k] = t.value; if (d.k === 'km' || d.k === 'oreMan') { const sm = $('#or-sum'); if (sm) sm.textContent = orariSommario(); } const n = $('#n-' + d.k); if (n) n.textContent = t.value.length + '/' + t.getAttribute('maxlength');
+    if (d.k) { lavoro[d.k] = t.value; if (d.k === 'km') autoRicalcola(); else if (d.k === 'carb') { lavoro.carbMan = t.value.trim() !== ''; if (!lavoro.carbMan) autoRicalcola(); } if (d.k === 'km' || d.k === 'oreMan') { const sm = $('#or-sum'); if (sm) sm.textContent = orariSommario(); } const n = $('#n-' + d.k); if (n) n.textContent = t.value.length + '/' + t.getAttribute('maxlength');
       if (d.k === 'email') { const x = $('#inv-email-cli'); if (x && x !== t) x.value = t.value; const o = $('#email-opz'); if (o) o.innerHTML = righeEmailOpz(); } }
     else if (d.orario !== undefined) { lavoro.orari[+d.orario][d.c] = t.value; aggiornaOre(); }
     else if (d.sqt !== undefined) { const q = d.sqt.split('|'); if (lavoro.squadra && lavoro.squadra.membri[+q[0]]) { lavoro.squadra.membri[+q[0]][q[1]] = t.value; bozzaModificata(); } }
@@ -3909,6 +3934,7 @@ function collegaForm(){
   });
   f.addEventListener('change', e => {
     const t = e.target, d = t.dataset;
+    if (d.autosel !== undefined) { lavoro.auto = t.value; try { localStorage.setItem('ass_auto_ult', t.value); } catch(er) {} autoRicalcola(); bozzaModificata(); return; }
     if (d.tipoSel !== undefined) { const x = $('#f-tipo'); if (t.value === '__altro') { lavoro.tipoLibero = true; if (x) { x.hidden = false; x.value = ''; try { x.focus(); } catch(er) {} } lavoro.tipo = ''; } else { lavoro.tipoLibero = false; lavoro.tipo = t.value; if (x) { x.hidden = true; x.value = ''; } } bozzaModificata(); return; }
     if (d.allega !== undefined) { ultimiAllegati[+d.allega][destInvio === 'cli' ? 'onCli' : 'on'] = t.checked; aggiornaPulsantiInvio(); }
     else if (d.orecli !== undefined) { lavoro.oreNoCli = !t.checked; bozzaModificata(); }
@@ -4194,6 +4220,7 @@ function costruisciPdf(w, ctx){
   });
   if (senzaOre) { if (w.km) { titolo('Viaggio'); coppia('Km percorsi', w.km, '', ''); } }
   else coppia('Ore totali', tot ? fmtOre(tot) : '', 'Km percorsi', w.km);
+  if (!ctx.perCliente && w.auto) { const am = autoMezzi().find(m => m.k === w.auto); if (am) coppia('Automezzo', am.n + (am.t ? ' ' + am.t : ''), 'Carburante', w.carb ? w.carb + ' €' : ''); }
 
   titolo('Materiali');
   const mats = (w.materiali || []).filter(m => m.descr || m.codice || m.qta);
@@ -8285,7 +8312,8 @@ function costruisciDaLevante(T){
   const iva = {}; (T.aliquote_iva || []).forEach(a => { if (a.CODICEIVA) iva[a.CODICEIVA] = [parseFloat(a.ALIQUOTAIVA) || 0, a.DESCRIZIONEIVA || '', a.PA_NATURA || '']; });
   const pratiche = (T.pratiche_cantiere || []).filter(c => c.ID && !(dt10(c.DATACHIUSURA) && dt10(c.DATACHIUSURA) <= oggiC)).sort((a, b) => String(dt10(b.DATAAPERTURA)).localeCompare(String(dt10(a.DATAAPERTURA)))).slice(0, 300).map(praticaCantiere).sort((a, b) => String(a.c || '').localeCompare(String(b.c || '')));          // se sono piu' di 300 restano i piu' recenti
   const tecniciAttivi = {}; Object.keys(tecnici).forEach(id => { if (!tecDisab.has(String(id)) || out.some(a => String(a.tecnico_id) === String(id))) tecniciAttivi[id] = tecnici[id]; });      // disabilitato in Levante = non compare (se non ha appuntamenti)
-  return {appuntamenti: out, chiamate, tecnici: tecniciAttivi, cantieri, pratiche, dipendenti, tecNomi, tipiOre, iva, stat, modelli: T.modelli || {}, azienda: (T.azienda || [])[0] || null, files,
+  const automezzi = (T.automezzi || []).filter(m => m.CODICE != null && String(m.CODICE).trim() !== '').map(m => senzaVuoti({k: String(m.CODICE).trim(), n: [m.MARCA, m.MODELLO].map(x => String(x || '').trim()).filter(Boolean).join(' ') || ('Mezzo ' + String(m.CODICE).trim()), t: String(m.TARGA || '').trim().toUpperCase()}));
+  return {appuntamenti: out, chiamate, tecnici: tecniciAttivi, cantieri, pratiche, dipendenti, automezzi, tecNomi, tipiOre, iva, stat, modelli: T.modelli || {}, azienda: (T.azienda || [])[0] || null, files,
     articoli: (T.articoli || []).filter(r => r.CODICE || r.DESCRIZIONE).map(r => [r.CODICE || '', r.DESCRIZIONE || '', r.UM || '', r.PREZZO || '', r.PREZZO2 || '', r.PREZZO3 || '', r.PREZZO4 || '']),
     listino: (T.listino || []).filter(r => r.CODICE).map(r => [r.CODICE, r.DESCRIZIONE || '', r.UM || '', r.PREZZO || '', r.PREZZO2 || '', r.PREZZO3 || '', r.PREZZO4 || '']),
     listinoG: (T.listino || []).filter(r => r.CODICE).map(r => grpKey([r.G1, r.G2, r.G3, r.G4, r.G5, r.G6])),          // gruppo di ogni articolo (stesso ordine di «listino»): codici dei livelli uniti da «|»
@@ -8614,7 +8642,7 @@ async function leggiUltimaEsportazione(cambia){
 }
 let datiLevante = null;                 // quello che si usa: dati di Levante limitati ai tecnici compresi nella licenza
 let datiLevanteTutti = null;            // tutto quello che c'e' in Levante
-const NOMI_FILE = ['appuntamenti','chiamate','impianti','apparecchi','operazioni_pianificate','operazioni_appuntamento','storico_interventi','clienti','tecnici','allegati','azienda','articoli','listino','codici_barre','cantieri','pratiche_cantiere','dipendenti','tipiore','contratti','operazioni_importi','aliquote_iva','sottocantieri1','sottocantieri2','sottocantieri3','gruppi'];
+const NOMI_FILE = ['appuntamenti','chiamate','impianti','apparecchi','operazioni_pianificate','operazioni_appuntamento','storico_interventi','clienti','tecnici','allegati','azienda','articoli','listino','codici_barre','cantieri','pratiche_cantiere','automezzi','dipendenti','tipiore','contratti','operazioni_importi','aliquote_iva','sottocantieri1','sottocantieri2','sottocantieri3','gruppi'];
 const COL_MODELLO = [['RCEE1B','TERM_RCEE1B_STMMOD_FILENAME'],['RCEE1','TERM_RCEE1_STMMOD_FILENAME'],['RCEE2','FRIGO_RCEE2_STMMOD_FILENAME'],['RCEE3','SCAMB_RCEE3_STMMOD_FILENAME'],['RCEE4','COGEN_RCEE4_STMMOD_FILENAME']];
 /* legge un .zip (quello creato da Esporta_Levante.bat) e restituisce i file che contiene */
 async function espandiZip(file){
@@ -8911,7 +8939,7 @@ function pacchettoPer(id, completo){
   apps.forEach(a => (a.rc || []).forEach(r => { if (r._tpl && datiLevante.modelli[r._tpl]) modelli[r._tpl] = datiLevante.modelli[r._tpl]; }));
   const files = {};
   apps.forEach(a => (a.docs || []).forEach(d => { if (datiLevante.files[d.id] && !giaMandati.has(d.id)) files[d.id] = datiLevante.files[d.id]; }));
-  return {formato:'assistenza-v1', blocca: impostazioni.bloccaInviati ? 1 : undefined, emailUff: (impostazioni.emailUffTec && emailValida(String(impostazioni.emailUffTec).trim())) ? String(impostazioni.emailUffTec).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? barrePer() : [], listinoZ: listinoPer(nome),
+  return {formato:'assistenza-v1', blocca: impostazioni.bloccaInviati ? 1 : undefined, emailUff: (impostazioni.emailUffTec && emailValida(String(impostazioni.emailUffTec).trim())) ? String(impostazioni.emailUffTec).trim() : undefined, push: pushChiaveUff ? {k: pushChiaveUff} : undefined, tipo: leggero ? 'aggiornamento' : 'completo', generato:new Date().toISOString(), tecnico: id ? {id, nome} : null, appuntamenti: apps, chiamate: chiamateDi(id), modelli, azienda: datiLevante.azienda, files, iva: datiLevante.iva || {}, voci: impostazioni.voci || {}, tipiInt: impostazioniTipi(), passGiorni: passGiorni(), cfg: cfgPer(id), cm: cmPer(id), auto: autoPerTecnico(), colleghi: conOperai(id, id ? sqReali().filter(x => x !== String(id)).map(x => { let dd = null; try { dd = dipDiTecnico(x); } catch(e) {} return {n: sqNomeTec(x), op: dd ? (dd.op || 0) : null}; }) : []), meOp: (() => { let dd = null; try { dd = id ? dipDiTecnico(String(id)) : null; } catch(e) {} return dd ? (dd.op || 0) : null; })(), reg: ctrlRegPer(apps), ric: ricPerTecnico(id, nome), articoli: lstAttivo(nome) ? (datiLevante.articoli || []) : [], barre: lstAttivo(nome) ? barrePer() : [], listinoZ: listinoPer(nome),
     pratiche: datiLevante.pratiche || [], cantieri: cantieriAttivi() ? (datiLevante.cantieri || []) : [], operaio: (cantieriAttivi() && operaioDi(id)) ? (({k, n, op}) => ({k, n, op: op || 0}))(operaioDi(id)) : null, tipiOre: (cantieriAttivi() && (datiLevante.cantieri || []).length) ? (datiLevante.tipiOre || []) : []};
 }
 let salvataggioDati = {ok: true, kb: 0, senzaModelli: false};
@@ -9078,7 +9106,7 @@ async function caricaPacchetto(file){
     try { ricImporta(d.ric); } catch(e) {}
     let nListino = 0, tsvL = ''; try { if (typeof d.listinoZ === 'string' && d.listinoZ.length > 10) { await caricaScript(['pako.min.js']); tsvL = pako.inflate(bytesDaB64(d.listinoZ), {to: 'string'}); } else if (typeof d.listino === 'string') tsvL = d.listino; } catch(e) { esitoImport += ' Attenzione: listino non leggibile.'; }
     if (tsvL.length > 10) { try { nListino = await salvaListino(tsvL); } catch(e) { esitoImport += ' Attenzione: il listino non si è salvato su questo dispositivo.'; } }
-    await salvaDati({generato:d.generato, push: (d.push && d.push.k) ? {k: String(d.push.k)} : undefined, tecnico:d.tecnico || null, appuntamenti:d.appuntamenti, chiamate:Array.isArray(d.chiamate) ? d.chiamate : [], cantieri:Array.isArray(d.cantieri) ? d.cantieri : [], pratiche: Array.isArray(d.pratiche) ? d.pratiche.slice(0, 300) : [], operaio:d.operaio || null, colleghi: Array.isArray(d.colleghi) ? d.colleghi.filter(c => c && c.n).slice(0, 150).map(c => ({n: String(c.n).slice(0, 60), op: c.op != null ? +c.op : null})) : [], meOp: d.meOp != null ? +d.meOp : null, tipiOre:Array.isArray(d.tipiOre) ? d.tipiOre : [], iva:(d.iva && typeof d.iva === 'object') ? d.iva : {}, blocca: d.blocca ? 1 : undefined, cfg: cfgPulita(d.cfg), cm: (d.cm && typeof d.cm === 'object') ? d.cm : undefined, voci:(d.voci && typeof d.voci === 'object') ? d.voci : {}, tipiInt:Array.isArray(d.tipiInt) ? d.tipiInt.map(x => String(x).trim()).filter(Boolean).slice(0, 30) : [], modelli:d.modelli || {}, azienda:d.azienda || null, files:d.files || {}}, leggero);
+    await salvaDati({generato:d.generato, push: (d.push && d.push.k) ? {k: String(d.push.k)} : undefined, tecnico:d.tecnico || null, appuntamenti:d.appuntamenti, chiamate:Array.isArray(d.chiamate) ? d.chiamate : [], cantieri:Array.isArray(d.cantieri) ? d.cantieri : [], pratiche: Array.isArray(d.pratiche) ? d.pratiche.slice(0, 300) : [], operaio:d.operaio || null, colleghi: Array.isArray(d.colleghi) ? d.colleghi.filter(c => c && c.n).slice(0, 150).map(c => ({n: String(c.n).slice(0, 60), op: c.op != null ? +c.op : null})) : [], meOp: d.meOp != null ? +d.meOp : null, auto: (d.auto && Array.isArray(d.auto.mezzi)) ? {mezzi: d.auto.mezzi.filter(m => m && m.k).slice(0, 40).map(m => ({k: String(m.k).slice(0, 20), n: String(m.n || '').slice(0, 60), t: String(m.t || '').slice(0, 14), c: +m.c > 0 ? +m.c : undefined}))} : undefined, tipiOre:Array.isArray(d.tipiOre) ? d.tipiOre : [], iva:(d.iva && typeof d.iva === 'object') ? d.iva : {}, blocca: d.blocca ? 1 : undefined, cfg: cfgPulita(d.cfg), cm: (d.cm && typeof d.cm === 'object') ? d.cm : undefined, voci:(d.voci && typeof d.voci === 'object') ? d.voci : {}, tipiInt:Array.isArray(d.tipiInt) ? d.tipiInt.map(x => String(x).trim()).filter(Boolean).slice(0, 30) : [], modelli:d.modelli || {}, azienda:d.azienda || null, files:d.files || {}}, leggero);
     try { ctrlRegUnisci(d.reg); } catch(e) {}
     if (d.tecnico && d.tecnico.nome && !impostazioni.tecnico) { impostazioni.tecnico = d.tecnico.nome; salvaImpostazioni(); }
     const chNuove = (Array.isArray(d.chiamate) ? d.chiamate : []).filter(c => !((prima && prima.chiamate) || []).some(x => x.id === c.id));
@@ -9111,7 +9139,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.125.0 (16/12/2026)';
+const VERSIONE_APP = '1.126.0 (16/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -10392,7 +10420,7 @@ function datiIntervento(w, pdf, cliFile){
     li: (w.levante && w.levante.li) || '', tipoInt: w.tipo || '', pratica: w.pratica ? {id: w.pratica.id, c: w.pratica.c || '', n: w.pratica.n || ''} : undefined,
     squadra: (w.squadra && (w.squadra.nome || (w.squadra.membri || []).some(m => m.p !== false))) ? {nome: w.squadra.nome || '', capoOp: w.squadra.capoOp != null ? w.squadra.capoOp : null, membri: (w.squadra.membri || []).filter(m => m.p !== false).map(m => ({n: m.n, dal: m.dal || '', al: m.al || '', ore: m.ore || '', op: m.op != null ? m.op : null}))} : undefined,
     orari: orariDaMostrare(w).map(o => { const x = {data: o.data || w.data, dal: o.dal || '', al: o.al || ''}; if (pausaMin(o)) { x.pausa = String(pausaMin(o)); if (o.pdal && o.pal) { x.pdal = o.pdal; x.pal = o.pal; } } return x; }), ore: w.oreMan || '',
-    km: w.km || '', dc: !!w.dc, relazione: w.relazione || '', osservazioni: ossUnite(w, 'osservazioni'), raccomandazioni: ossUnite(w, 'raccomandazioni'), prescrizioni: ossUnite(w, 'prescrizioni'), note: w.note || '',
+    km: w.km || '', auto: (w.auto && autoMezzi().some(m => m.k === w.auto)) ? (m => ({k: m.k, n: m.n, t: m.t || '', carb: w.carb || ''}))(autoMezzi().find(m => m.k === w.auto)) : undefined, dc: !!w.dc, relazione: w.relazione || '', osservazioni: ossUnite(w, 'osservazioni'), raccomandazioni: ossUnite(w, 'raccomandazioni'), prescrizioni: ossUnite(w, 'prescrizioni'), note: w.note || '',
     materiali: (w.materiali || []).filter(m => m.descr || m.codice || m.qta).map(m => ({codice: m.codice || '', descr: m.descr || '', qta: m.qta || '', um: m.um || '', prezzo: m.prezzo || ''})),
     rcee: (w.rc ? Object.keys(w.rc).map(k => w.rc[k] && w.rc[k]._tipo).filter(Boolean) : []),
     importi: impPerUfficio(w),
@@ -10510,11 +10538,17 @@ function righeCsvRicevuta(r, c, cp){     // con la ricevuta del tecnico: stesse 
   return rows;
 }
 const colCantiere = r => (r.colleghi || []).map(c => ({n: c.n, op: c.op, ore: numOre(c.ore)})).filter(c => c.n && c.ore > 0);          // nel file dati le ore dei colleghi sono gia' risolte (vuoto = ore del capo)
+function autoDescrizione(r){
+  const a = r.auto || {}, carb = numDec(String(a.carb || '').replace(',', '.'));
+  return 'Trasferta ' + a.n + (a.t ? ' ' + a.t : '') + ' - ' + r.km + ' km' + (r.tecnico ? ' - ' + r.tecnico : '') + (carb ? ' - carburante circa ' + eurTesto(carb) + ' euro' : '');
+}
 function righeCsv(r){
   const c = csvImp(), cp = v => String(v == null ? '' : v).replace(/[;\r\n]+/g, ' ').trim(), rows = [];
   if (c.intest) rows.push(['codice', 'descrizione', 'unità di misura', 'quantità', 'prezzo unitario']);
   const nomeMan = k => { const m = c.man.find(x => x.cod === k); return m && m.desc ? m.desc : 'Manodopera'; };
-  if (!r.cant && r.importi && (r.importi.righe || []).length) return rows.concat(righeCsvRicevuta(r, c, cp));
+  const kmN = parseFloat(String(r.km || '').replace(',', '.')) || 0;
+  const rigaAuto = () => (!r.cant && r.auto && r.auto.n && kmN > 0) ? [['', cp(autoDescrizione(r)), 'km', c.kmCod ? '' : csvNum(r.km, c.virgola), '']] : [];   // riga descrittiva a prezzo zero: la sistema l'ufficio
+  if (!r.cant && r.importi && (r.importi.righe || []).length) return rows.concat(righeCsvRicevuta(r, c, cp), rigaAuto());
   if (r.cant) {                                           // cantiere: le ore vanno sul codice di manodopera del dipendente (indice di Levante), altrimenti sul primo codice impostato
     const op = r.operaio, mc = (op && c.man[op.op] && c.man[op.op].cod) ? c.man[op.op] : (codiciMan(c)[0] || {cod: 'M0', desc: 'Manodopera'}), o = numOre(r.ore);
     if (o > 0 && mc.cod) rows.push([cp(mc.cod), cp(mc.desc || nomeMan(mc.cod)), cp(c.um), csvNum(o, c.virgola), '']);
@@ -10522,6 +10556,7 @@ function righeCsv(r){
   } else ripartizione(r).forEach(x => { const o = parseFloat(String(x.o || '').replace(',', '.')); if (x.c && o > 0) rows.push([cp(x.c), cp(nomeMan(x.c)), cp(c.um), csvNum(o, c.virgola), '']); });
   if (!r.cant && c.kmCod && parseFloat(String(r.km || '').replace(',', '.')) > 0) rows.push([cp(c.kmCod), cp(c.kmDesc), 'km', csvNum(r.km, c.virgola), '']);
   if (!r.cant && c.dcCod && r.dc) rows.push([cp(c.dcCod), cp(c.dcDesc), 'nr', '1', '']);
+  rigaAuto().forEach(x => rows.push(x));
   (r.materiali || []).forEach(m => rows.push([cp(m.codice), cp(m.descr), cp(m.um), csvNum(m.qta, c.virgola), c.prezzo ? csvPrezzo(m.prezzo, c.virgola) : '']));
   return rows;
 }
@@ -10663,7 +10698,7 @@ function disegnaPosta(){
     const man = codiciMan(csvImp()), rip = ripartizione(r), somma = rip.reduce((s, x) => s + (parseFloat(String(x.o || '').replace(',', '.')) || 0), 0), att = minutiAttesi(r), diff = Math.abs(somma - att / 60) > 0.011;
     const ripHtml = (min > 0 && !(r.importi && (r.importi.righe || []).length)) ? `<div style="margin:10px 0"><b>Manodopera per il CSV</b>${sqPersone(r) ? ' <span class="aiuto">una riga per persona</span>' : ''}${rip.map((x, j) => `<div style="display:flex;gap:8px;align-items:center;margin:6px 0">${x.p ? '<b style="min-width:84px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(x.p) + '">' + esc(x.p) + '</b>' : ''}<select data-rcod="${i}|${j}" style="flex:1;min-width:0">${man.map(m => `<option value="${esc(m.cod)}"${m.cod === x.c ? ' selected' : ''}>${esc(m.cod + (m.desc ? ' – ' + m.desc : ''))}</option>`).join('')}</select><input type="text" inputmode="decimal" data-rore="${i}|${j}" value="${esc(x.o)}" style="width:80px"> h${rip.length > 1 ? `<button class="btn chiaro piccolo" type="button" data-rtogli="${i}|${j}">×</button>` : ''}</div>`).join('')}<button class="btn sec piccolo" type="button" data-raggiungi="${i}">Aggiungi un altro codice</button>${diff ? `<p class="aiuto" style="margin:6px 0;color:#b3261e">Le ore divise (${esc(csvNum(somma, true))} h) non coincidono con il totale (${esc(csvNum(att / 60, true))} h).</p>` : ''}</div>` : '';
     const conTab = !!(r.importi && (r.importi.righe || []).length);
-    const extra = conTab ? '' : (csvImp().kmCod && r.km ? '<li>Km ' + esc(r.km) + ' → ' + esc(csvImp().kmCod) + '</li>' : '') + (csvImp().dcCod && r.dc ? '<li>Diritto di chiamata → ' + esc(csvImp().dcCod) + '</li>' : '');
+    const extra = conTab ? '' : (csvImp().kmCod && r.km ? '<li>Km ' + esc(r.km) + ' → ' + esc(csvImp().kmCod) + '</li>' : '') + (csvImp().dcCod && r.dc ? '<li>Diritto di chiamata → ' + esc(csvImp().dcCod) + '</li>' : '') + (r.auto && r.auto.n && parseFloat(String(r.km || '').replace(',', '.')) > 0 ? '<li>Riga trasferta senza prezzo: ' + esc(autoDescrizione(r)) + '</li>' : '');
     const pdf = (r.file || []).filter(n => !cliSoloUff(r, n)).map(n => (pdfPosta[n] || allegatiSalvati.has(String(n).normalize('NFC'))) ? `<span class="pdf-trasc"><button class="btn sec piccolo" type="button" draggable="true" data-pdf="${esc(n)}" title="Trascina questo file dentro Levante">⠿ ${esc(n)}</button><button class="btn chiaro piccolo solo-server" type="button" data-mostra="${esc(n)}" title="Mostra il file nella cartella">Cartella</button></span>` : `<span class="chip">${esc(n)} (non caricato)</span>`).join(' ');
     const ctrl = controlliIntervento(r), nGravi = ctrl.filter(x => x.grave).length;
     const ctrlHtml = r.fatto || !ctrl.length ? '' : `<div class="avviso ${nGravi ? 'rosso' : 'info'}" style="margin:8px 0"><b>Da controllare prima di registrare (${ctrl.length})</b><ul style="margin:4px 0 0;padding-left:20px">${ctrl.map(x => '<li>' + esc(x.t) + '</li>').join('')}</ul></div>`;
@@ -10672,7 +10707,7 @@ function disegnaPosta(){
     return intest + `<details${(aperte[chiavePosta(r)] || codaOn) ? ' open' : ''} data-pk="${esc(chiavePosta(r))}" class="avviso ${r.fatto ? 'info' : ''}${deOggi(r) ? ' oggi' : ''}" style="background:var(--foglio);border-color:var(--riga)"><summary>${deOggi(r) ? '<span class="chip oggi">Oggi</span> ' : ''}<b>${esc(r.cliente)}</b>${r.li ? ' · N. ' + esc(r.li) : ''} · ${esc(dataIT(r.data))} · ${esc(r.tecnico)} <span class="chip ${r.esito === 'concluso' ? 'pdf' : 'bozza'}">${esc(ESITI_BREVI[r.esito] || '')}</span>${r.tipoInt ? ' <span class="chip info">' + esc(r.tipoInt) + '</span>' : ''}${r.pratica && r.pratica.c ? ' <span class="chip info">Cantiere ' + esc(r.pratica.c) + '</span>' : ''}${r.fatto ? ' <span class="chip pdf">Registrato</span>' : ''}${cliAperto(r) ? ' <span class="chip urg">Non inviato al cliente</span>' : ''}${ctrlChip}</summary>
       ${cliHtml(r, i)}${ctrlHtml}
       <p style="margin:8px 0">${esc(r.indirizzo)}${r.li ? ' · appuntamento <b>N. ' + esc(r.li) + '</b>' : ''}</p>
-      <p style="margin:8px 0"><b>Ore:</b> ${esc(fasce) || '—'}${h ? ' · totale <b>' + esc(h) + '</b> (' + esc(csvNum(min / 60, true)) + ' h)' : ''}${r.km ? ' · <b>Km:</b> ' + esc(r.km) : ''}${r.dc ? ' · <b>Diritto di chiamata</b>' : ''}</p>
+      <p style="margin:8px 0"><b>Ore:</b> ${esc(fasce) || '—'}${h ? ' · totale <b>' + esc(h) + '</b> (' + esc(csvNum(min / 60, true)) + ' h)' : ''}${r.km ? ' · <b>Km:</b> ' + esc(r.km) : ''}${r.auto && r.auto.n ? ' · <b>Automezzo:</b> ' + esc(r.auto.n + (r.auto.t ? ' ' + r.auto.t : '')) + (numDec(String(r.auto.carb || '').replace(',', '.')) ? ' · carburante ' + esc(r.auto.carb) + ' €' : '') : ''}${r.dc ? ' · <b>Diritto di chiamata</b>' : ''}</p>
       ${storiaHtml(r)}
       ${r.squadra ? '<p style="margin:8px 0"><b>' + esc(r.squadra.nome || 'Con') + ':</b> ' + ((r.squadra.membri || []).map(m => esc(m.n) + (sqOre(m) ? ' (' + esc(sqOre(m)) + ')' : '')).join(', ') || 'solo il capo') + '</p>' : ''}
       ${impUffHtml(r)}
@@ -12041,6 +12076,50 @@ function avviaNascImp(){
     else if (t.closest('#nasc-tutti')) nascApplica([]);
   });
 }
+/* ---- AUTOMEZZI: elenco da Levante (tabella AUTOMEZZI), km al litro e prezzo del carburante (impostazioni.auto); il tecnico sceglie il mezzo accanto ai km ---- */
+const numDec = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+const autoCfg = () => { const a = impostazioni.auto || {}; return {on: !!a.on, carb: a.carb || '', mezzi: (a.mezzi && typeof a.mezzi === 'object') ? a.mezzi : {}}; };
+const autoElenco = () => ((datiLevanteTutti || datiLevante || {}).automezzi || []);
+const autoCostoKm = k => { const c = autoCfg(), x = c.mezzi[k] || {}, kml = numDec(x.kml), pr = numDec(x.carb) || numDec(c.carb); return kml && pr ? pr / kml : 0; };
+const eurTesto = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
+function autoPerTecnico(){            // cosa viaggia nel file dei tecnici: solo i mezzi visibili, con il costo per km gia' calcolato
+  const c = autoCfg(); if (!c.on) return undefined;
+  const L = autoElenco().filter(m => !(c.mezzi[m.k] || {}).off).map(m => { const ck = autoCostoKm(m.k); return senzaVuoti({k: m.k, n: m.n, t: m.t, c: ck ? Math.round(ck * 10000) / 10000 : ''}); });
+  return L.length ? {mezzi: L} : undefined;
+}
+function autoRiga(m){
+  const c = autoCfg(), x = c.mezzi[m.k] || {}, ck = autoCostoKm(m.k), dis = inRemoto ? ' disabled' : '';
+  return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;padding:6px 0;border-top:1px solid var(--riga)">' +
+    '<label class="spunta" style="margin:0;flex:1 1 200px"><input type="checkbox" data-auto-vis="' + esc(m.k) + '"' + (x.off ? '' : ' checked') + dis + '> <b>' + esc(m.n) + '</b>' + (m.t ? ' <span class="aiuto">' + esc(m.t) + '</span>' : '') + '</label>' +
+    '<label class="aiuto" style="display:flex;gap:4px;align-items:center;margin:0">km/litro <input type="text" inputmode="decimal" data-auto-kml="' + esc(m.k) + '" value="' + esc(x.kml || '') + '" style="width:64px"' + dis + '></label>' +
+    '<label class="aiuto" style="display:flex;gap:4px;align-items:center;margin:0">€/litro <input type="text" inputmode="decimal" data-auto-carb="' + esc(m.k) + '" value="' + esc(x.carb || '') + '" placeholder="come sopra" style="width:108px"' + dis + '></label>' +
+    '<span class="aiuto" data-auto-ck="' + esc(m.k) + '" style="min-width:90px">' + (ck ? '≈ ' + eurTesto(ck) + ' €/km' : 'senza costo') + '</span></div>';
+}
+function disegnaAutoImp(){
+  const box = $('#auto-imp'); if (!box) return; box.hidden = !inUfficio; if (box.hidden) return;
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text') return;
+  const c = autoCfg(), L = autoElenco(), dis = inRemoto ? ' disabled' : '';
+  $('#auto-on').checked = c.on; $('#auto-on').disabled = !!inRemoto;
+  const cb = $('#auto-carb'); if (cb !== document.activeElement) cb.value = c.carb; cb.disabled = !!inRemoto;
+  $('#auto-n').textContent = L.length ? L.length + (L.length === 1 ? ' automezzo' : ' automezzi') + ' in Levante.' : 'Nessun automezzo nell\'ultima esportazione: inseriscili in Levante (tabella Automezzi), installa l\'esportatore aggiornato e rilancia l\'esportazione.';
+  $('#auto-lista').innerHTML = L.map(autoRiga).join('');
+}
+function avviaAutoImp(){
+  const box = $('#auto-imp'); if (!box || box.dataset.pronto) return; box.dataset.pronto = '1';
+  const salva = () => { salvaImpostazioni(); };
+  const conf = () => { impostazioni.auto = autoCfg(); return impostazioni.auto; };
+  const agg = k => { const e = box.querySelector('[data-auto-ck="' + k + '"]'); if (e) { const ck = autoCostoKm(k); e.textContent = ck ? '≈ ' + eurTesto(ck) + ' €/km' : 'senza costo'; } };
+  box.addEventListener('change', e => {
+    if (inRemoto) return; const t = e.target;
+    if (t.id === 'auto-on') { conf().on = t.checked; salva(); }
+    else if (t.dataset.autoVis !== undefined) { const a = conf(); (a.mezzi[t.dataset.autoVis] = a.mezzi[t.dataset.autoVis] || {}).off = t.checked ? undefined : true; salva(); }
+  });
+  box.addEventListener('input', e => {
+    if (inRemoto) return; const t = e.target;
+    if (t.id === 'auto-carb') { conf().carb = t.value.trim(); salva(); (autoElenco() || []).forEach(m => agg(m.k)); }
+    else if (t.dataset.autoKml !== undefined || t.dataset.autoCarb !== undefined) { const k = t.dataset.autoKml !== undefined ? t.dataset.autoKml : t.dataset.autoCarb, a = conf(); (a.mezzi[k] = a.mezzi[k] || {})[t.dataset.autoKml !== undefined ? 'kml' : 'carb'] = t.value.trim(); salva(); agg(k); }
+  });
+}
 /* ---- MENU IN ALTO dell'app ufficio: le voci che l'azienda non usa si possono spegnere (impostazioni.menuOff) ---- */
 const MENU_UFF = [['calendario', 'Calendario'], ['agenda', 'Riepilogo'], ['posta', 'Interventi in arrivo'], ['richieste', 'Richieste dei tecnici'], ['carichi', 'Carico/Scarico cantiere'], ['rapportini', 'Rapportini di cantiere'], ['ufficio', 'Invio ai tecnici'], ['incassi', 'Incassi']];
 function menuOn(k){ return !(Array.isArray(impostazioni.menuOff) && impostazioni.menuOff.indexOf(k) >= 0); }
@@ -12744,7 +12823,7 @@ function avvia(){
   $('#b-inc-csv').onclick = scaricaIncassi;
   $('#b-pdf').onclick = creaPdf;
   /* impostazioni: le sezioni principali si aprono e chiudono col triangolino (all'inizio chiuse) */
-  const IMP_SEZ = ['Protezione dei file', 'Voci predefinite della ricevuta', 'Tipi di intervento', 'Voci del menu in alto (app ufficio)', 'Sezioni dell\'app dei tecnici', 'Schede di manutenzione', 'Squadre', 'Chi compare nell\'app', 'Rapportini di cantiere: chi deve inviarli', 'Numero delle ricevute', 'Funzioni per i tecnici', 'Pulizia dei file vecchi', 'Postazioni in rete', 'Licenza', 'Aggiornamenti del programma', 'Copia di sicurezza', 'Ufficio', 'Agenda in ufficio', 'Backup completo', 'Bacheca di Levante'];
+  const IMP_SEZ = ['Protezione dei file', 'Voci predefinite della ricevuta', 'Tipi di intervento', 'Voci del menu in alto (app ufficio)', 'Sezioni dell\'app dei tecnici', 'Schede di manutenzione', 'Squadre', 'Chi compare nell\'app', 'Automezzi', 'Rapportini di cantiere: chi deve inviarli', 'Numero delle ricevute', 'Funzioni per i tecnici', 'Pulizia dei file vecchi', 'Postazioni in rete', 'Licenza', 'Aggiornamenti del programma', 'Copia di sicurezza', 'Ufficio', 'Agenda in ufficio', 'Backup completo', 'Bacheca di Levante'];
   (function impSezioni(){
     const v = document.getElementById('v-impostazioni'); if (!v) return;
     Array.prototype.slice.call(v.querySelectorAll('h2.giorno')).forEach(h => {
@@ -12761,7 +12840,7 @@ function avvia(){
     try { aggiornaPulizia(); } catch(e) {}
     try { aggiornaBackupCompleto(true); aggiornaUnitaBackup(); } catch(e) {}
     try { aggiornaBacheca(true); } catch(e) {}
-    try { avviaMenuUff(); disegnaMenuUff(); disegnaRappImp(); avviaNascImp(); disegnaNascImp(); } catch(e) {}
+    try { avviaMenuUff(); disegnaMenuUff(); disegnaRappImp(); avviaNascImp(); disegnaNascImp(); avviaAutoImp(); disegnaAutoImp(); } catch(e) {}
     try { const g = $('#ag-indietro-g'); if (g) { g.value = String(impostazioni.agIndietro || 7); g.disabled = !!inRemoto; if (!g.dataset.pronto) { g.dataset.pronto = '1'; g.onchange = () => { impostazioni.agIndietro = +g.value || 7; salvaImpostazioni(); try { if (ultimaTLev) { datiLevanteTutti = costruisciDaLevante(ultimaTLev); aggiornaTecniciOperai(); applicaLimiteTecnici(); disegnaUfficio(); try { disegnaCalendario(); } catch(e) {} } } catch(e) {} }; } } } catch(e) {}
     $('#i-azienda').value = impostazioni.azienda; $('#i-tecnico').value = impostazioni.tecnico; $('#i-email-ufficio').value = impostazioni.emailUfficio || ''; $('#i-posizione').checked = !!impostazioni.posizione;
     $('#i-privacy-on').checked = impostazioni.privacyOn !== false; $('#i-privacy').value = testoPrivacy(); $('#i-codice').value = impostazioni.codiceSic || ''; aggiornaCodiceStato();
