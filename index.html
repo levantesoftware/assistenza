@@ -5574,7 +5574,7 @@ async function creaZip(files, nomeZip){
 }
 let zipCache = {chiave: '', file: null, zip: null, inCorso: false, noShare: false};
 const zipAttivo = () => destInvio !== 'cli' && impostazioni.zipUff !== false && scaricaPossibile;      // iOS vecchi: lo zip non si apre, quindi file separati
-function chiaveZip(sel){ return sel.map(a => a.id + ':' + (a.gruppo ? a.gruppo.length : (blobDi(a) ? blobDi(a).size : 0))).join('|'); }
+function chiaveZip(sel){ return sel.map(a => a.id + ':' + (a.gruppo ? a.gruppo.length : (blobDi(a) ? blobDi(a).size : 0))).join('|') + '|cli' + (lavoro && lavoro.inviatoCli || 0) + '|' + String(lavoro && lavoro.email || '').trim(); }          // il file dati dentro lo zip dipende da invio al cliente ed email: se cambiano, lo zip si rifa
 function avviaZip(k, comp){
   if (zipCache.chiave === k) return;
   zipCache = {chiave: k, file: null, zip: null, inCorso: true, noShare: false};
@@ -9139,7 +9139,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.126.0 (16/12/2026)';
+const VERSIONE_APP = '1.126.1 (17/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
