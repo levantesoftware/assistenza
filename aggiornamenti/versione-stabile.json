@@ -1,12 +1,12 @@
 {
- "versione": "1.126.1",
+ "versione": "1.127.1",
  "canale": "stabile",
- "data": "2026-12-17",
+ "data": "2026-12-20",
  "novita": [
-  "Possibilità di aggiungere automezzo usato negli interventi"
+  "Bug Fix"
  ],
- "pacchetto": "aggiornamento_1.126.1.zip",
- "sha256": "e0794acf7a0884533e85d0af3e3ac8ce518510a12fd33dcc74c6045814dfb153",
- "firma": "WZFRA_ivw0zB_WU-8u3mLHnVUqNc9lzN0i9fIif67GHl_7OUgmDMdGkH-YRQgcYfns799I71eVoqgUgSS5DUCw",
- "dimensione": 1664004
+ "pacchetto": "aggiornamento_1.127.1.zip",
+ "sha256": "63542db7a6d0a442f32f511158545baf2e7e14bad2bca4738254cdec169f54d2",
+ "firma": "MWcXBzcgm2TjOK2K172Cg3-v3KQJu7XzP9PrkVg5cXW56VI3umZxiWZUBwdpsLrAtEReHwKFxD7WqAPp8OyeAg",
+ "dimensione": 1664700
 }
