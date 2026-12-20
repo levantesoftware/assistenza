@@ -463,6 +463,19 @@ body.uff #tab-tec{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 #tab-tec button[aria-pressed="true"]{background:var(--petrolio);border-color:var(--petrolio);color:#fff}
 #tab-tec small{margin-left:5px;opacity:.75;font-weight:700}
 #tab-tec select{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--riga);background:var(--foglio);font-size:16px;font-weight:600;padding:0 10px}
+.uff-bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.uff-bt>div:not([hidden]),.uff-bt .azioni{display:contents}
+.uff-bt .btn{width:auto;min-height:40px;padding:8px 14px;font-size:14px}
+.uff-bt p{flex-basis:100%;margin:0}
+.uff-bt p:empty{display:none}
+.tec-comp>summary .tec-go{margin-left:auto;min-height:36px;padding:6px 16px;font-size:14px}
+.inv-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;justify-content:space-between;margin-top:14px;padding:10px 14px;border:1px solid var(--riga);border-radius:12px;background:var(--foglio)}
+.inv-t{flex:1 1 260px;font-size:15px}
+.inv-det{margin-top:8px}
+.inv-det>summary{cursor:pointer;font-size:13px;color:var(--acciaio-s);padding:4px 2px;list-style:none}
+.inv-det>summary::-webkit-details-marker{display:none}
+.inv-det>summary:before{content:"▸ "}
+.inv-det[open]>summary:before{content:"▾ "}
 .tec-comp{margin-top:10px;border:1px solid var(--riga);border-radius:12px;background:var(--foglio);padding:0 14px 12px}
 .tec-comp>summary{min-height:50px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;cursor:pointer;list-style:none;padding:6px 0}
 .tec-comp>summary::-webkit-details-marker{display:none}
@@ -1411,25 +1424,28 @@ details.passo.rcee-blocco>summary h2{font-size:21px;color:var(--petrolio-s)}
       <button type="button" role="tab" id="uff-tab-imp" data-uff-tab="imp" aria-pressed="false">Impostazioni</button>
     </div>
     <div id="uff-t-invio" role="tabpanel">
-    <details style="margin:0 0 14px"><summary><b>Come si usa</b> <span class="aiuto">(3 passi)</span></summary>
+    <details style="margin:0 0 14px"><summary><b>Come si usa</b> <span class="aiuto">(3 passi e cartella delle esportazioni)</span></summary>
     <ol class="aiuto" style="padding-left:20px;margin:0 0 14px;line-height:1.6">
       <li>Sul PC di Levante lancia <b>Esporta_Levante.bat</b>.</li>
       <li>Il .bat crea anche un unico file <b>Esportazione_….zip</b>: tocca <b>Scegli i file di Levante</b> e scegli solo quello. Oppure tocca <b>Leggi l'ultima esportazione</b> (Chrome o Edge sul computer), oppure apri la cartella che si crea (con data e ora) e scegli qui <b>tutti i file</b> (.csv e .json).</li>
       <li>Per ogni tecnico vedi cosa è cambiato dall'ultimo invio: manda il file solo a chi ha novità (è un file di testo <b>.txt</b>: il tecnico lo apre dall'app con "Carica i dati" e vede subito cosa è nuovo, spostato o annullato).</li>
     </ol>
+    <p id="p-cartella" hidden class="aiuto" style="margin:0 0 12px">La prima volta scegli la cartella <b>export_levante</b> (quella creata accanto a Esporta_Levante.bat): da quel momento l'app ricorda dove cercare e prende da sola l'esportazione più recente. <button class="btn chiaro piccolo" type="button" id="b-cambia-cartella">Cambia cartella</button></p>
     </details>
+    <div class="uff-bt">
     <div id="blocco-ultima" hidden>
       <button class="btn sec" id="b-ultima" type="button">Leggi l'ultima esportazione</button>
-      <p class="aiuto" id="msg-cartella" role="status" style="margin:6px 0 10px"></p>
-      <p class="aiuto" style="margin:0 0 12px">La prima volta scegli la cartella <b>export_levante</b> (quella creata accanto a Esporta_Levante.bat): da quel momento l'app ricorda dove cercare e prende da sola l'esportazione più recente. <button class="btn chiaro piccolo" type="button" id="b-cambia-cartella">Cambia cartella</button></p>
+      <p class="aiuto" id="msg-cartella" role="status" style="margin:0"></p>
+      
     </div>
 
-    <div class="uff-azioni" hidden style="margin:0 0 12px">
-      <div class="azioni" style="grid-template-columns:auto auto;justify-content:start;margin:0"><button class="btn js-esporta" type="button">Esporta ora da Levante</button><button class="btn chiaro js-cartella" type="button">Apri la cartella delle esportazioni</button></div>
-      <p class="aiuto js-msg" role="status" style="margin:6px 0 0"></p>
+    <div class="uff-azioni" hidden>
+      <div class="azioni" style="margin:0"><button class="btn js-esporta" type="button">Esporta ora da Levante</button><button class="btn chiaro js-cartella" type="button">Apri la cartella delle esportazioni</button></div>
+      <p class="aiuto js-msg" role="status" style="margin:0"></p>
     </div>
 
-    <button class="btn sec" id="b-scegli" type="button" style="margin:0 0 12px">Scegli i file di Levante</button>
+    <button class="btn sec" id="b-scegli" type="button">Scegli i file di Levante</button>
+    </div>
     <input type="file" id="in-levante" accept=".zip,.csv,.json,application/zip,application/x-zip-compressed,text/csv,application/json" multiple hidden>
     <div id="esito-uff"></div>
     <p class="aiuto" style="margin-top:18px">I file contengono dati dei clienti: mandali solo ai tecnici.</p>
@@ -8752,22 +8768,26 @@ function disegnaUfficio(){
       origine = `<br>Esportazione di Levante delle <b>${hhmm(quando)}</b> del ${dataIT(isoGiorno(quando))}.` + (minuti > 60 ? ` <span style="color:var(--rosso);font-weight:650">È vecchia di ${minuti >= 120 ? Math.round(minuti / 60) + ' ore' : minuti + ' minuti'}: per avere le ultime variazioni lancia di nuovo Esporta_Levante.bat e poi tocca di nuovo "Leggi l'ultima esportazione".</span>` : '');
     }
   }
-  let h = `<div class="avviso info" style="margin-top:14px"><b>${datiLevante.appuntamenti.filter(a => !a.fatto && !eseguito(a)).length} ${datiLevante.appuntamenti.filter(a => !a.fatto && !eseguito(a)).length === 1 ? 'appuntamento pronto' : 'appuntamenti pronti'}</b>Letti ${trovati.length} file${mancanti.length ? '. Mancano: ' + mancanti.join(', ') + ' (il dettaglio sarà incompleto)' : ''}.${origine}
+  let infoH = `<div class="avviso info" style="margin:8px 0 0"><b>${datiLevante.appuntamenti.filter(a => !a.fatto && !eseguito(a)).length} ${datiLevante.appuntamenti.filter(a => !a.fatto && !eseguito(a)).length === 1 ? 'appuntamento pronto' : 'appuntamenti pronti'}</b>Letti ${trovati.length} file${mancanti.length ? '. Mancano: ' + mancanti.join(', ') + ' (il dettaglio sarà incompleto)' : ''}.${origine}
     <br>Nel file c'${st.totale === 1 ? 'era 1 appuntamento' : 'erano ' + st.totale + ' appuntamenti'}${esclusi.length ? ': non inclusi ' + esclusi.join(' e ') : ''}${st.fatti ? ' (' + st.fatti + ' già ' + (st.fatti === 1 ? 'chiuso' : 'chiusi') + ' in Levante: non vanno ai tecnici)' : ''}.
     <br><span class="aiuto">L'esportazione di Levante prende di solito gli ultimi 7 e i prossimi 60 giorni.</span>${riepilogoRcee()}${riepilogoDocumenti()}${riepilogoArticoli()}</div>`;
-  if (!datiLevante.appuntamenti.length) h += '<p class="aiuto">Non ci sono appuntamenti da oggi in poi nell\'esportazione.</p>';
   const oggi = isoGiorno(new Date()), inviati = leggiInviati();
   const daMandare = idDaMandare(per, inviati, oggi);
+  const nNov = Object.keys(per).filter(id => haNovita(id, per, inviati, oggi)).length, nPronti = datiLevante.appuntamenti.filter(a => !a.fatto && !eseguito(a)).length;
+  let barraEsp = '';
+  if (infoUff.origine) { const m = infoUff.origine.match(/^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})/); if (m) { const q = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]), min = Math.round((Date.now() - q.getTime()) / 60000); barraEsp = ' · esportazione delle ' + hhmm(q) + (min > 60 ? ' <span style="color:var(--rosso);font-weight:650">(vecchia di ' + (min >= 120 ? Math.round(min / 60) + ' ore' : min + ' minuti') + ')</span>' : ''); } }
+  const sqH = inUfficio ? riquadroSquadre() : '', sqAvv = sqH.indexOf('Appuntamenti senza composizione') >= 0;
+  let h = `<div class="inv-barra"><div class="inv-t"><b>${nNov ? nNov + (nNov === 1 ? ' tecnico con novità' : ' tecnici con novità') : 'Nessun tecnico con novità'}</b><span class="aiuto"> · ${nPronti} ${nPronti === 1 ? 'appuntamento pronto' : 'appuntamenti pronti'}${inUfficio && smtpPronto && nNov > daMandare.length ? ' · ' + (nNov - daMandare.length) + ' senza email' : ''}${barraEsp}</span></div>${inUfficio && smtpPronto && daMandare.length ? `<button class="btn pieno" id="b-mail-tutti" type="button">Invia per mail a chi ha novità (${daMandare.length})</button>` : ''}</div>`;
+  if (sqAvv) h += '<p class="avviso rosso" style="margin:8px 0 0"><b>Squadre: appuntamenti senza composizione.</b> Finché non scegli chi c\'è, non partono a nessuno. <button class="btn chiaro piccolo" type="button" id="b-vai-sq">Vai alle squadre</button></p>';
+  h += `<details class="inv-det" id="inv-det"${apertiInv['__det'] ? ' open' : ''}><summary>Dettagli dell'esportazione</summary>${infoH}</details>`;
+  if (!datiLevante.appuntamenti.length) h += '<p class="aiuto">Non ci sono appuntamenti da oggi in poi nell\'esportazione.</p>';
   if (inUfficio) {
-    if (smtpPronto) h += daMandare.length
-      ? `<button class="btn pieno" id="b-mail-tutti" type="button" style="margin-top:14px">Invia per mail a chi ha novità (${daMandare.length})</button>`
-      : '<p class="aiuto" style="margin-top:14px">Nessun tecnico con novità e con l\'indirizzo email scritto qui sotto: non c\'è niente da inviare per mail.</p>';
+    if (smtpPronto) { if (!daMandare.length) h += '<p class="aiuto" style="margin:8px 0 0">Nessun tecnico con novità e con l\'indirizzo email scritto qui sotto: non c\'è niente da inviare per mail.</p>'; }
     else h += '<p class="aiuto" style="margin-top:14px">Per mandare i file ai tecnici con un clic, imposta la posta in uscita nella scheda <button class="btn chiaro piccolo" type="button" data-uff-tab="imp">Impostazioni</button> («Invio dei file per mail ai tecnici») e scrivi l\'email di ogni tecnico.</p>';
   }
-  if (inUfficio) h += riquadroSquadre();
   const compatto = moltiTecnici() || Object.keys(per).length > 1, nomeTec = id => id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : 'Senza tecnico';
   let ordineTec = Object.keys(per);
-  if (compatto) { const nv = {}; ordineTec.forEach(id => { nv[id] = haNovita(id, per, inviati, oggi) ? 0 : 1; }); ordineTec.sort((a, b) => nv[a] - nv[b] || nomeTec(a).localeCompare(nomeTec(b))); h += `<p class="aiuto" style="margin:16px 0 0">${ordineTec.filter(id => !nv[id]).length} ${ordineTec.filter(id => !nv[id]).length === 1 ? 'tecnico con novità' : 'tecnici con novità'} da inviare (in cima). Per mandarli tutti usa il pulsante qui sopra; tocca un nome per vedere i dettagli o inviare a uno solo.</p>`; }
+  if (compatto) { const nv = {}; ordineTec.forEach(id => { nv[id] = haNovita(id, per, inviati, oggi) ? 0 : 1; }); ordineTec.sort((a, b) => nv[a] - nv[b] || nomeTec(a).localeCompare(nomeTec(b))); h += `<p class="aiuto" style="margin:12px 0 0">I tecnici con novità sono in cima. Tocca un nome per vedere i dettagli o inviare a uno solo.</p>`; }
   const disegnaTec = id => {
     let r = '';
     const nome = nomeTec(id);
@@ -8788,7 +8808,7 @@ function disegnaUfficio(){
       <div class="azioni" style="margin-top:10px">${inUfficio && smtpPronto ? `<button class="btn${primario ? '' : ' sec'}" type="button" data-mail="${esc(id)}">${etichetta} per mail</button>` : ''}<button class="btn${primario && !(inUfficio && smtpPronto) ? '' : ' sec'}" type="button" data-invia="${esc(id)}">${inUfficio && smtpPronto ? 'Condividi' : etichetta}</button><button class="btn sec" type="button" data-scarica="${esc(id)}">Scarica</button></div></div>`;
     if (compatto) { const ap = !!apertiInv[id];
       const nvT = haNovita(id, per, inviati, oggi);
-      r += `<details class="tec-comp${nvT ? ' tec-nov' : ''}" data-tid="${esc(id)}"${ap ? ' open' : ''}><summary><b>${esc(nome)}</b>${nvT ? '<span class="tec-nv">' + (inviati[id] ? 'Novità' : 'Da inviare') + '</span>' : ''}<span class="n">${riga}</span>${stato}</summary>${blocco}</details>`; }
+      r += `<details class="tec-comp${nvT ? ' tec-nov' : ''}" data-tid="${esc(id)}"${ap ? ' open' : ''}><summary><b>${esc(nome)}</b>${nvT ? '<span class="tec-nv">' + (inviati[id] ? 'Novità' : 'Da inviare') + '</span>' : ''}<span class="n">${riga}</span>${stato}${inUfficio ? (smtpPronto ? `<button class="btn tec-go${nvT ? '' : ' sec'}" type="button" data-mail="${esc(id)}" data-go="1">Invia</button>` : `<button class="btn tec-go${nvT ? '' : ' sec'}" type="button" data-invia="${esc(id)}" data-go="1">Condividi</button>`) : ''}</summary>${blocco}</details>`; }
     else r += blocco;
     return r;
   };
@@ -8799,18 +8819,20 @@ function disegnaUfficio(){
     h += `<details class="tec-altri" style="margin-top:16px"${apertiInv['__altri'] ? ' open' : ''}><summary><b>Altri tecnici senza appuntamenti (${altriId.length})</b></summary><p class="aiuto" style="margin:8px 0">Qui puoi scrivere la loro email e mandare il listino o gli articoli, anche se oggi non hanno niente in agenda.</p>` + altriId.map(id => disegnaTec(id)).join('') + '</details>';
     altriId.forEach(id => { delete per[id]; });
   }
-  if (inUfficio) h += riquadroChiamate() + riquadroCantieri() + (!chiamateAttive() && !cantieriAttivi() ? '<p class="aiuto" style="margin:16px 0 0">Per i tecnici puoi attivare anche i <b>cantieri</b> e le <b>chiamate di assistenza</b>: Impostazioni › Funzioni per i tecnici.</p>' : '');
+  if (inUfficio) h += sqH + riquadroChiamate() + riquadroCantieri() + (!chiamateAttive() && !cantieriAttivi() ? '<p class="aiuto" style="margin:16px 0 0">Per i tecnici puoi attivare anche i <b>cantieri</b> e le <b>chiamate di assistenza</b>: Impostazioni › Funzioni per i tecnici.</p>' : '');
   h += `<label class="tile" style="margin-top:16px"><input type="checkbox" id="chk-completo"${infoUff.completo ? ' checked' : ''}><span>Invia tutto, anche i documenti già mandati<small>per un dispositivo nuovo, o se il tecnico non vede più i documenti. Senza questa spunta l'aggiornamento è più leggero.</small></span></label>`;
   h += `<p class="aiuto" id="msg-consegna" role="status" style="margin-top:12px">${esc(infoUff.messaggio || '')}</p>`;
   h += `<div class="sez" style="margin-top:22px"><h2>Su questo dispositivo</h2><button class="btn sec pieno" id="b-usa-qui" type="button">Usa questi dati qui (tutti i tecnici)</button></div>`;
   esito.innerHTML = h;
   try { squadreCollega(esito); } catch(e) {}
+  { const vd = esito.querySelector('#inv-det'); if (vd) vd.ontoggle = () => { apertiInv['__det'] = vd.open; }; const vs = esito.querySelector('#b-vai-sq'); if (vs) vs.onclick = () => { const x = $('#sq-box'); if (x) x.scrollIntoView({block: 'start', behavior: 'smooth'}); }; }
   esito.querySelectorAll('details.tec-altri').forEach(d => { d.ontoggle = () => { apertiInv['__altri'] = d.open; }; });
   esito.querySelectorAll('details.tec-comp').forEach(d => { d.firstChild.onclick = () => { apertiInv[d.dataset.tid] = !d.open; }; });
   esito.querySelectorAll('[data-invia]').forEach(b => b.onclick = () => consegna(b.dataset.invia, true));
   esito.querySelectorAll('[data-email]').forEach(i => i.onchange = () => { (impostazioni.emailTecnici = impostazioni.emailTecnici || {})[i.dataset.email] = i.value.trim(); salvaImpostazioni(); disegnaUfficio(); });
   esito.querySelectorAll('[data-mail]').forEach(b => b.onclick = async () => { b.disabled = true; const t0 = b.textContent; b.textContent = 'Invio in corso…'; mostraAvviso('Invio della mail in corso…', '', null, 60000); let r; try { r = await inviaMailTecnico(b.dataset.mail); } catch(e) { r = {ok: false, messaggio: 'Invio non riuscito.'}; } infoUff.messaggio = (r && r.messaggio) || (r && r.ok ? 'Mail inviata.' : 'Invio non riuscito: controlla la posta in uscita.'); mostraAvviso((r && r.ok ? '✔ ' : '✖ ') + infoUff.messaggio, '', null, r && r.ok ? 6000 : 12000); disegnaUfficio(); });
-  const bt = $('#b-mail-tutti'); if (bt) bt.onclick = async () => { bt.disabled = true; const out = []; for (const id of daMandare) { const nome = id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : 'Senza tecnico'; infoUff.messaggio = 'Invio a ' + nome + '…'; const m = $('#msg-consegna'); if (m) m.textContent = infoUff.messaggio; mostraAvviso(infoUff.messaggio, '', null, 60000); const r = await inviaMailTecnico(id); out.push((r.ok ? '✔ ' : '✘ ') + nome + (r.ok ? '' : ': ' + r.messaggio)); } infoUff.messaggio = out.join(' · '); mostraAvviso(infoUff.messaggio, '', null, 12000); disegnaUfficio(); };
+  const bt = $('#b-mail-tutti'); if (bt) bt.onclick = async () => { bt.disabled = true; const out = []; for (const id of daMandare) { const nome = id ? (datiLevante.tecnici[id] || 'Tecnico ' + id) : 'Senza tecnico'; infoUff.messaggio = 'Invio a ' + nome + '…'; const m = $('#msg-consegna'); if (m) m.textContent = infoUff.messaggio; mostraAvviso(infoUff.messaggio, '', null, 60000); const r = await inviaMailTecnico(id); out.push((r.ok ? '✔ ' : '✘ ') + nome + (r.ok ? (r.avviso ? ' (' + r.avviso + ')' : '') : ': ' + r.messaggio)); } infoUff.messaggio = out.join(' · '); mostraAvviso(infoUff.messaggio, '', null, 12000); disegnaUfficio(); };
+  esito.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); }));
   esito.querySelectorAll('[data-scarica]').forEach(b => b.onclick = () => consegna(b.dataset.scarica, false));
   $('#chk-completo').onchange = e => { infoUff.completo = e.target.checked; };
   esito.querySelectorAll('[data-lst]').forEach(c => c.onchange = () => { const m = impostazioni.listino = Object.assign({}, impostazioni.listino || {}); m[c.dataset.lst] = Object.assign({}, m[c.dataset.lst] || {}, {on: c.checked}); salvaImpostazioni(); disegnaUfficio(); });
@@ -8989,8 +9011,8 @@ async function inviaMailTecnico(id, auto){
         let ra = await avvisaTecnico(nome, tit, txt);
         for (let t = 0; t < 2 && !ra.ok && !ra.nessuno && !ra.scaduta && !(ra.stato >= 400 && ra.stato < 500); t++) { await new Promise(rs => setTimeout(rs, 20000)); ra = await avvisaTecnico(nome, tit, txt); }          // rete non ancora pronta (per esempio appena uscito dallo standby): riprova
         r.avviso = ra.ok ? 'avviso mandato' : ra.nessuno ? 'avviso: telefono non registrato' : ra.scaduta ? 'avviso: collegamento scaduto, va riattivato dal telefono' : 'avviso non partito (' + (ra.messaggio || 'errore') + ')';
-        if (typeof r.messaggio === 'string') r.messaggio += ra.ok ? ' Avviso mandato sul telefono.' : (ra.nessuno ? '' : ' Avviso sul telefono non partito: ' + (ra.messaggio || 'errore') );
-      }
+        if (typeof r.messaggio === 'string') r.messaggio += ra.ok ? ' Avviso mandato sul telefono.' : (ra.nessuno ? ' Avviso non mandato: nessun telefono attivato con questo nome.' : ' Avviso sul telefono non partito: ' + (ra.messaggio || 'errore') );
+      } else r.avviso = 'avviso non mandato: nessun telefono ha attivato gli avvisi';
     }
     return r;
   } catch(e) { return {ok: false, messaggio: 'Il servizio non risponde.'}; }
@@ -9139,7 +9161,7 @@ async function caricaPacchetto(file){
    Il file sw.js (accanto a index.html) memorizza l'app sul dispositivo; qui si registra, si controlla
    che sia tutto pronto e si offre l'installazione sulla schermata Home.
    ================================================================== */
-const VERSIONE_APP = '1.126.1 (17/12/2026)';
+const VERSIONE_APP = '1.127.1 (17/12/2026)';
 { const v = document.getElementById('vers-app'); if (v) v.textContent = 'v' + VERSIONE_APP.split(' ')[0]; }
 let richiestaInstalla = null;
 let erroreSW = '', tentativiStato = 0, timerStato = null;
@@ -12889,7 +12911,7 @@ function avvia(){
   $('#b-prova').onclick = () => { store.set('ass_dati', null); esitoImport = ''; appuntamenti = caricaAppuntamenti(); mostra('agenda', false); disegnaAgenda(); };
   caricaModificati();
   $('#b-installa').onclick = installaApp;
-  if (haSelettoreCartelle()) { $('#blocco-ultima').hidden = false; $('#b-ultima').onclick = () => leggiUltimaEsportazione(false); $('#b-cambia-cartella').onclick = () => leggiUltimaEsportazione(true); }
+  if (haSelettoreCartelle()) { $('#blocco-ultima').hidden = false; { const pc = $('#p-cartella'); if (pc) pc.hidden = false; } $('#b-ultima').onclick = () => leggiUltimaEsportazione(false); $('#b-cambia-cartella').onclick = () => leggiUltimaEsportazione(true); }
   $('#b-novita-ok').onclick = segnaNovitaLetta;
   // toccando fuori dalla finestra o premendo Esc si chiude senza segnare come letto: il riquadro in agenda resta
   $('#novita-modale').addEventListener('click', e => { if (e.target.id === 'novita-modale') $('#novita-modale').hidden = true; });
