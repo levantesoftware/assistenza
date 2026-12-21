@@ -1,12 +1,12 @@
 {
- "versione": "1.127.1",
+ "versione": "1.128.2",
  "canale": "stabile",
- "data": "2026-12-20",
+ "data": "2026-12-21",
  "novita": [
-  "Bug Fix"
+  "Possibilità di traferire in bacheca la Relazione di Intervento"
  ],
- "pacchetto": "aggiornamento_1.127.1.zip",
- "sha256": "63542db7a6d0a442f32f511158545baf2e7e14bad2bca4738254cdec169f54d2",
- "firma": "MWcXBzcgm2TjOK2K172Cg3-v3KQJu7XzP9PrkVg5cXW56VI3umZxiWZUBwdpsLrAtEReHwKFxD7WqAPp8OyeAg",
- "dimensione": 1664700
+ "pacchetto": "aggiornamento_1.128.2.zip",
+ "sha256": "b91b774373bffd55dc82cde6aaa4b18f7577827064728a9ba9713e85b1cc24e4",
+ "firma": "vuM_2lbLi-DWYIMGFH1d6KWKmCdPmL9pJY5ZGQG4VAbTF5qGQW4jTJFrPYRGc4GDklxu2cHC5vtONIybeU6fBg",
+ "dimensione": 1664997
 }
